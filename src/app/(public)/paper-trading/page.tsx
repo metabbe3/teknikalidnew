@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PaperTradingClient } from "@/components/paper-trading/paper-trading-client";
+import { ReturnTomorrowCta } from "@/components/return-tomorrow-cta";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/paper-trading" },
@@ -9,5 +10,11 @@ export const metadata: Metadata = {
 };
 
 export default function PaperTradingPage() {
-  return <PaperTradingClient />;
+  return (
+    <>
+      <PaperTradingClient />
+      {/* prd-2026-11-21-01 AC2: follow-up SSR utk landing panas one-visit (/paper-trading 10 first-seen 7d) */}
+      <ReturnTomorrowCta variant="paper-trading" />
+    </>
+  );
 }

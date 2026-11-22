@@ -24,6 +24,7 @@ import { articleRepository } from "@/domains/article/article.repository";
 import { SnapshotCard, type SnapshotCardData } from "@/components/berita/snapshot-card";
 import { DailyBriefHero } from "@/components/berita/daily-brief-hero";
 import { DailyBriefStrip } from "@/components/home/daily-brief-strip";
+import { ReturnTomorrowCta } from "@/components/return-tomorrow-cta";
 import { AgentKopiBanner } from "@/components/telegram/agent-kopi-banner";
 import { GuestSellModal } from "@/components/telegram/guest-sell-modal";
 import { MarketBreathStrip } from "@/components/ui/market-breath-strip";
@@ -406,6 +407,10 @@ export default async function HomePage() {
             <div className="mt-5">
               <DailyBriefStrip />
             </div>
+
+            {/* prd-2026-11-21-01 AC2: follow-up SSR utk landing panas one-visit
+                (/ 20 first-seen 7d) — janji nilai konkret "besok", bukan clickbait */}
+            <ReturnTomorrowCta variant="home" />
             {heroCards.length > 0 && (
               <div className="mt-6 grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 lg:hidden">
                 {heroCards.map((c) => (
