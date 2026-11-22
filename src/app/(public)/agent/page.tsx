@@ -10,6 +10,7 @@ import { PricingBox } from "@/components/telegram/pricing-box";
 import { getTierPrice } from "@/app/(public)/harga/pricing-data";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/agent" },
   title: "Agent Teknikal.id — Temanmu berinvestasi",
   description:
     "Chart profesional, sinyal objektif, bebas pompom — dan analisismu tidak pernah hilang.",
