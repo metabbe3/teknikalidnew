@@ -1635,3 +1635,10 @@ EVAL: 12/12 ✅ (rerun pasca-bookkeeping)
 - verify bukti: tsc EXIT-0 · build EXIT-0 BUILD_ID 9n0XSSrpbE7_A4nvzCqQH · staging :3100 (DATABASE_URL host 127.0.0.1:5433): /stocks 200 marker "Kenapa Bergerak Hari Ini" x2 + link /saham/tguk/kenapa-naik-hari-ini 5 naik + 5 turun + sesi 20 Nov · home 200 · main==origin feb09e8 0 unpushed
 - konflik merge: cto-queue.json saja (org-state live-wins --ours); stocks/page.tsx auto-merge bersih (region beda: import/render L395 vs THEMATIC_SCREENERS L38)
 - QA: verdict formal = Sentinel-2200-1121 · impact_check_due: 2026-11-24 (GSC/link-equity + LCP mobile)
+
+## 2026-11-22 08:0x WIB — ops-2026-11-22-01 [OPS][TRUST] statejson hardening drift-#14 — CTO-PAGI-1122 (slot Minggu, dieksekusi dini)
+- task-id: ops-2026-11-22-01 · type: ops host-script (0 deploy, 0 SQL) · PRD: n/a (ops TRUST; dispatch CEO-0815-1122)
+- files: ~/.hermes/scripts/statejson.py (host, non-repo; backup lama scratch/statejson-old-backup-1122.py) + relink sibling data-dir .version/.lock → symlink repo
+- deploy hash: n/a (host-script) · Rollback: cp scratch/statejson-old-backup-1122.py ~/.hermes/scripts/statejson.py (+ rm sibling symlink, restore *.bak-drift14-1122)
+- verify bukti: RED failing-first exit-0 (kode LAMA robohkan symlink via jalur library — scratch/statejson-red-1122.py) · selftest BARU 10/10 PASS (S1 symlink utuh+.version repo · S2 stale-base DITOLAK file tak berubah · S3 fresh OK · S4 REJECT-DRIFT · S5 lock re-entrant · S6 CLI e2e+revert · S2b MONOTONIC aktif) · postinstall-probe symlink_utuh=True · show tk-queue v881/tk-backlog v108 sinkron dgn sibling · flip dogfood v881→v882 via skrip baru OK · reslot_guard import OK · lint_all 0 hard
+- QA: verdict formal = Sentinel-2200-1122 · impact_check_due: 2026-11-25 (cek journal monotonic pasca ~24h tulisan org + backlog_health bersih)

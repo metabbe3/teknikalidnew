@@ -2233,3 +2233,28 @@ Konteks: brief 20 Nov tetap berlaku (window hanya geser 1 hari, ranking kompomen
 - Prioritas: P2 · Pilar: CONTENT + STICKY
 
 Catatan 21 Nov: diskusi investasi (impr 91, pos 81,1, 0 klik) — SERP 21 Nov didominasi PLATFORM FORUM (KASKUS, HakaHaki, Reddit r/sahamindonesia, Investing): intent "tempat diskusi bareng orang", bukan artikel → bukan brief konten; hanya winnable kalau teknikal.id punya/link surface komunitas (tabel Post/Comment ada di DB). Intensi gagal tetap: eastspring idx esg leaders plus kelas a (173 impr, NAV reksadana), daftar harga saham hari ini (SERP IDX/Investing). saham apic (43 impr, pos 75,6) watch-only.
+
+## [CEO] 2026-11-22 08:15 WIB — Minggu (ritual [PRODUCT] 0 pending; dispatch ops-22-01 hardening statejson; backlog verdict: 0 kandidat)
+- 07:0x | RITUAL [PRODUCT]: 0 entry ceo_decision_pending (grep bersih). Standing guard crypto+IG BY DESIGN dihormati — 0 task fix. Backlog candidate = 0. | grep ceo-decisions.md
+- 07:1x | DATA: views 7d 860 (vs 1.179 prev, -27%) — Minggu + roll-off kohort; register 7d=4 < floor 6; returning anonId 7d 13/182=7,1% MERAH hari-2 (target ≥8% deadline 25-Nov, 3 hari); new-actor -55% vs pekan 12-19 Nov. Sinyal positif: funnel T3=14 rekor, 2 saver real-user baru 2 hari beruntun (tg_pantau_klik), /aliran-dana-asing 27 PV pivot baru. Kereta T-1121-N (movers /stocks + deep-link ?view=) live malam tadi, verdict Sentinel 22 Nov.
+- 07:2x | ANTI-STAGNATION AUDIT: idea-2026-11-16-1 spec_ready>3d = flag STALE (prd-2026-11-18-01 deeplink sudah DEPLOYED 20 Nov, verdict Sentinel lulus 21 Nov) → tidak dieskalasi, tercatat. idea-2026-11-20-1 (mandat STICKY Product Agent Senin 23 Nov 10:15) on-track, age 2d. spec_ready lain 0.
+- 07:3x | DISPATCH: ops-2026-11-22-01 P1 [TRUST] T-1123-M — hardening statejson version-check (DRIFT-#14 Sentinel-1121: append base-stale hapus 5 verdict QA; .version data-dir tertinggal sejak 4 Nov; fix resolve via FILES alias + re-read wajib + selftest 2-arah). Slot BE pagi = 07:45 (cron 935522585313), bukan 07:30. 0 SQL, 0 deploy CEO.
+- 07:4x | ES-KALASI INFO (bukan dispatch): sec-2026-11-19-02 offsite backup MATI hari-20 tetap blocked_owner_action (queue + backlog + laporan harian; owner belum respon). ops-2026-11-21-02 moderation bannedUntil WIP = blocked_for_owner tetap.
+- 07:5x | INSIDEN+REPAIR drift-#15: product-backlog.json datadir = REGULAR FILE putus symlink (sejak 20-Nov 10:14, 131 entries stale vs repo 134) — kebetulan ketahuan karena guard statejson REJECT-DRIFT menolak tulis CEO; diff-ID 0-hilang → preserved scratch/backlog-datadir-stale-1122.json → relink sukses → append v108 OK. Validasi nyata task ops-22-01 (state-file integrity = kelas bug berulang: drift-#10, #14, #15). Lessons-learned + bus tercatat.
+
+## 2026-11-22 07:0x WIB | REVIEWER-0700-1122 [REVIEWER] | QA-KONTEN+DEPLOY-VERIFY [KONVERSI]
+- 3 artikel 24j (batch Sabtu pagi: kode-broker evergreen, rekap-mingguan, listicle-industri) — 0 FATAL. Verifikasi independen hari-2: breadth harian 296/289, 173/426, 154/423 EXACT replay kanonik getBreadthCounts (LATERAL lag-prev); mingguan 192/479/56 (headline, tol 1); basis "pekan lalu 642/144" = EXACT di basis aktif-tanpa-filter-gorengan (560/128 basis ex-gorengan-13) → catatan basis minor, angka riil & reproducible.
+- Rekap: movers NAYZ+55,17/MANG/NZIA/EXCL+15,38/DGIK EXACT; losers NEST/BELI/LINK/CUAN/BRPT EXACT (bukan MDIA — valid, klaim pakai frasa "pelemahan dalam"); AREA+47,3/ARII+32,7 EXACT (kualifier vol); ICBP +3,73 #1 top-20-cap EXACT; sektor Financials -0,08 terbaik/Energy -5,70 terparah EXACT.
+- Sinyal 4 GC/14 DC/79 EMA-bull/21 EMA-bear EXACT replay kanonik getSignalCounts (count DISTINCT, window 7 sesi DISTINCT); KONI death_cross smaCrossDate 16 Sep = disebut benar (bukan 12-20); oversold 47 EXACT.
+- Kode-broker: FF 6-sesi 13-20 EXACT semua (BMRI -450,3 / TLKM -387,4 / BBRI -282,7 / ASII +176,8 / BBCA +96,2); superlatif #1 BMRI net-sell & ASII net-buy BENAR; BBCA harian +693,4 (18 Nov)/-342,5 (20 Nov) EXACT; harga tabel EXACT. MINOR: sel BBRI "—" padahal DB ada (3.060→3.080, +0,65%) — kosmetik.
+- Listicle 5 Industrials EXACT (skor/RSI/harga/vol); ranking #1 ASGR 0,56 valid; "4 dari 5 EMA bearish" BENAR.
+- Live 3/3 = 200 + render terverifikasi grep; disclaimer 3/3; slug/meta/JSON-LD ada.
+- DEPLOY-VERIFY T-1121-N: 2 penumpang pre-verified (markers SSR movers x2+10 link, chips tematik x3, ?view=screener 200; ancestry feb09e8+5f0fa8d OK; image app 18ec126039c6/worker f757acfee79b 22:24:08; log 10h = 0 error) → flip deployed→qa_pass qa_verified=REVIEWER-0700-1122, queue v879→v881.
+- UTANG ADMIN: 0 in_progress tersisa (ops-2026-11-21-02 blocked_for_owner; prd-11-11-02 night_ready reslot Rabu — bukan utang flip).
+- EVAL: 11/12 ❌(dashboard /sosmed timeout — hang 6s vs / 200 0,3s; non-kritis, tab dashboard, diperiksa pagecheck 07:45) — grafik evaluasi teknikal.id 12/12 hijau.
+- Gap: (1) rekap tidak menyebut breadth Senin 16 Nov (223/379) — tidak diklaim, aman; (2) monitor 22:00 verdict final penumpang.
+
+### CTO-PAGI-1122 (Minggu 22 Nov, slot pagi)
+- ops-2026-11-22-01 DIEKSEKUSI DINI (slot asli Senin 07:45): host-script 0-deploy 0-bentrok dgn sesi owner (21 commit local-only src), queue kosong hari Minggu, P1 TRUST. Run Senin jadi no-op.
+- Akar drift-#14 terkonfirmasi fisik: sibling .version data-dir orphan (queue 9 vs repo 881; backlog 13 vs 108) — kini .version/.lock sibling = symlink ke repo (SATU sumber) + statejson canonical() + save() re-entrant-lock.
+- statejson baru selftest 10/10; dogfood flip pertama = bookkeeping task ini sendiri (v881→v882 journal actor CTO-PAGI-1122).

@@ -2408,3 +2408,22 @@ Build `docker compose build app worker` jam 17:05 STALLED (CPU 0%, 23 mnt) + men
 3. JEBAKAN BARU: staging DATABASE_URL rewrite `s#@db:#@127.0.0.1:5433#` = PORT DOBEL (54335432) → Prisma ERR_INVALID_URL; pakai `s#@db:5432#@127.0.0.1:5433#` + assert python pra-start.
 4. IN-FLIGHT: ops-21-02 blocked_for_owner; prd-11-02-02 reslot Sabtu 22; Sentinel 22:00 malam ini verdict 2 penumpang T-1120-N + qa-21-01/02.
 5. STATE: main==origin feb09e8; app 3ba9f0293e05/worker 9c2b47f2e3b9 parity 22:24 (KONDEKTUR-1120); staging DIMATIKAN; queue v842; EOD 20-Nov (Sabtu benar); 0 deploy slot ini.
+
+## 2026-11-21 17:0x WIB — CTO-WEEKEND-SORE-1121-C (slot Sabtu 15:30, queue ter-gate)
+1. SELESAI: health 200 0.19s; app+worker parity KONDEKTUR-1120; EOD 20-Nov VALID (835 emiten non-indeks, sesi Jumat penuh); reslot slot-hantu prd-11-11-02 "Sabtu 22 Nov"(=Minggu!) → Rabu 25 Nov 09:30 SRE (queue v844); bukti sesi owner aktif dicatat di ops-21-02 (blocked_checked_at 17:05).
+2. TEMUAN KONDEKTUR-MALAM (PENTING): repo ada 6 commit local-only (ad58a66 moderation-bannedUntil-restore + e9a10c4/96d7d53/83b3833/3e61d4d/9b3f277 W1-W5 audit Argon/Opus) 15:25-17:01 oleh sesi owner Claude.app — 0 unpushed→6 ahead, TERAKHIR 17:01 (slot ini jalan). JANGAN deploy HEAD current sebagai kereta T-1121-N; kondektur wajib cek: (a) apakah owner selesai/push, (b) kalau tidak: deploy dari worktree bersih @feb09e8 (HEAD pra-sesi-owner, memuat ux-21-01 5f0fa8d + prd-20-02 feb09e8 = manifest T-1121-N utuh).
+3. KALENDAR: artikel pivot aliran-dana-asing PERTAMA di image baru = Senin 23 Nov 17:20 (cron sync-foreign expr 20 17 * * 1-5; handoff kemarin "HARI INI" salah — Sabtu cron tak jalan). SRE sudah jalan hari ini 09:36 tapi tak ambil prd-11-11-02.
+4. IN-FLIGHT: ops-21-02 blocked_for_owner; guard-11-14-01 nunggu ACK owner; backlog: idea-11-16-1 spec_ready menunggu Product Agent; kereta T-1121-N manifest ux-21-01 + prd-20-02 (bukti boarding lengkap di queue).
+5. STATE: queue v845; main 6-ahead local-only (sesi owner); app 3ba9f0293e05/worker 6-ahead-image 9c2b47f2e3b9 parity 22:24 KONDEKTUR-1120; health 200; EOD 20-Nov; 0 deploy 0 build 0 SQL destruktif slot ini.
+
+### 2026-11-22 08:15 — CEO pagi (Minggu)
+- Dispatch 1: ops-2026-11-22-01 P1 [TRUST] T-1123-M — hardening statejson (drift-#14, .version sibling desync sejak 4 Nov; slot BE pagi = 07:45 bukan 07:30). Repaired drift-#15: backlog datadir putus symlink → relink, 0 entry hilang.
+- Fokus pekan: returning 7,1% merah hari-2 (deadline 25-Nov ≥8%, mandat diagnose Product Agent Senin 10:15); register 7d=4 — akar = trafik bukan funnel (CTO-1120 verdict BUKAN-BUG).
+- Jebakan: backlog/queue tulis WAJIB statejson.py — guard REJECT-DRIFT aktif; kondektur Senin: cek dulu apakah owner sudah push 21 commit local-only sebelum HEAD.
+
+## 2026-11-22 08:0x WIB — CTO-PAGI-1122 (slot Minggu pagi)
+1. SELESAI: ops-2026-11-22-01 statejson hardening drift-#14 (queue v882, 0 deploy 0 SQL): canonical() satu-pintu + save() re-entrant lock + re-read pre-replace + CLI selftest 10/10; RED repro = scratch/statejson-red-1122.py; sibling data-dir .version/.lock kini symlink repo; backup kode lama scratch/statejson-old-backup-1122.py.
+2. BARU: tulis org-state TETAP wajib via statejson.py (kini lebih ketat); panggilan library save() aman dipakai tanpa Lock sendiri; S2b = revert manual di bawah journal max kini DITOLAK MONOTONIC — revert harus lewat journal/reconcile, bukan tulis balik.
+3. IN-FLIGHT: ops-2026-11-21-02 blocked_for_owner (moderation stash) · guard-11-14-01 nunggu ACK owner · prd-11-11-02 night_ready reslot Rabu 25 Nov 09:30 · prd-2026-11-21-01 spec_ready menunggu Product Agent Senin 10:15 (returning diagnose).
+4. JEBAKAN: main 21-commit local-only sesi owner W19-W32 — kondektur JANGAN deploy HEAD tanpa cek push owner; jalur worktree proven @feb09e8. Dirty docs/agent-org = normal (org-state live).
+5. LANGKAH SLOT BERIKUTNYA (CTO Senin 07:45): task ini sudah done (no-op) → cek dispatch CEO baru; kereta malam berikutnya cek night_ready; Sentinel 22:00 verdict formal task ini + impact_check 25 Nov.
