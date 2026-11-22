@@ -14,6 +14,110 @@ interface ParsedStock {
   board: string;
 }
 
+// ── Fallback (ops-2026-11-22-02): TradingView IDX scanner add-only ──
+// CF memblok www.idx.co.id (HTML + API) dari host ini sejak ~Okt; chromium
+// ter-install ulang tapi "Just a moment..." tetap. TV scanner = sumber
+// publik alternatif TAPI TIDAK LENGKAP (841 vs 939 aktif; saham suspensi
+// panjang absen). STRATEGI ADD-ONLY — jangan pernah deaktivasi dari TV:
+// absennya kode di TV ≠ delisting (bisa suspensi — insiden mass-deactivate
+// 16 Okt tidak boleh terulang). Listing BARU tetap terdeteksi tiap Senin.
+interface TVScanRow {
+  s: string; // "IDX:AADI"
+  d: (string | null)[]; // [name, description, subtype]
+}
+
+function cleanNameSync(name: string): string {
+  return name
+    .replace(/\s*Tb[kl]\.?\s*$/i, "")
+    .replace(/\s*\(Persero\)\s*Tb[kl]\.?\s*$/i, "")
+    .replace(/\s*\(Persero\)\s*$/i, "")
+    .replace(/^Pt\s+/i, "")
+    .trim();
+}
+
+async function fetchTradingViewList(): Promise<ParsedStock[]> {
+  console.info("Fetching IDX stock list from TradingView scanner...");
+  // Board tidak tersedia di TV — emiten BARU ditandai board verifikasi manual.
+  // "Pengembangan" = default listing board IPO terbaru (mayoritas listing baru
+  // 2025-2026); koreksi otomatis saat jalur IDX resmi pulih (name/board diff).
+  const BOARD_DEFAULT_NEW = "Pengembangan";
+  const res = await fetch("https://scanner.tradingview.com/indonesia/scan", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "User-Agent":
+        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Safari/537.36",
+    },
+    body: JSON.stringify({
+      filter: [
+        { left: "type", operation: "equal", right: "stock" },
+        { left: "subtype", operation: "in_range", right: ["common", "preferred"] },
+      ],
+      options: { lang: "en" },
+      markets: ["indonesia"],
+      symbols: { query: { types: [] }, tickers: [] },
+      columns: ["name", "description", "subtype"],
+      sort: { sortBy: "name", sortOrder: "asc" },
+      range: [0, 1500],
+    }),
+  });
+  if (!res.ok) {
+    throw new Error(`TradingView scanner HTTP ${res.status}`);
+  }
+  const data = (await res.json()) as { totalCount: number; data: TVScanRow[] };
+  if ((data.totalCount ?? 0) < 200 || (data.data?.length ?? 0) < 200) {
+    // Fail-closed: daftar mencurigakan kecil = jangan sync (guard service 16 Okt)
+    throw new Error(
+      `TradingView list suspiciously small (totalCount=${data.totalCount}, rows=${data.data?.length}) — aborting`,
+    );
+  }
+  const stocks: ParsedStock[] = [];
+  for (const row of data.data) {
+    const code = (row.d?.[0] ?? "").trim();
+    const rawName = (row.d?.[1] ?? "").trim();
+    const subtype = (row.d?.[2] ?? "").trim();
+    if (!code || !rawName) continue;
+    // DIRE/reksa dana real estet (XCID/XCIS/XSPI...) bukan saham — skip.
+    // Pola: "DIRE ..." prefix dan "Dana Investasi ..." (ops-2026-11-22-02:
+    // typo pertama "danai nvestasi" meloloskan XCIS/XSPI → ter-reactivate,
+    // fixed + self-heal via re-sync).
+    if (/\bdire\b|dana investasi/i.test(rawName)) continue;
+    stocks.push({ code, name: cleanNameSync(rawName), board: BOARD_DEFAULT_NEW });
+  }
+  console.info(`TradingView returned ${stocks.length} equities (of ${data.totalCount} raw)`);
+  return stocks;
+}
+
+function parseDbDump(envVar = "IDX_DB_ACTIVE_JSON"): ParsedStock[] {
+  const raw = process.env[envVar];
+  if (!raw) {
+    throw new Error(`${envVar} not set — DB active dump missing, refusing to sync (add-only guard)`);
+  }
+  const rows = JSON.parse(raw) as ParsedStock[];
+  if (!Array.isArray(rows) || rows.length < 200) {
+    throw new Error(`DB dump suspiciously small (${rows?.length ?? 0} rows) — aborting`);
+  }
+  return rows;
+}
+
+async function buildAddOnlyPayload(): Promise<ParsedStock[]> {
+  // Union: DB-aktif (identitas & board dari DB → zero churn) + emiten TV yang
+  // belum ada di DB (listing baru; board default, dikoreksi saat IDX pulih).
+  // DIRE/fund (XCID/XCIS/XSPI...) dibuang dari KEDUA sisi — mereka bukan
+  // equity; yang terlanjur aktif akan dideaktivasi service (not-in-list).
+  const tvList = await fetchTradingViewList();
+  const dbList = parseDbDump().filter(
+    (s) => !/\bdire\b|dana investasi/i.test(s.name) && !/^(XCID|XCIS|XSPI)$/.test(s.code),
+  );
+  const dbCodes = new Set(dbList.map((s) => s.code));
+  const tvNew = tvList.filter((s) => !dbCodes.has(s.code));
+  console.info(`DB active: ${dbList.length} | TV: ${tvList.length} | TV-new (add candidates): ${tvNew.length}`);
+  for (const s of tvNew) {
+    console.info(`  + new listing candidate: ${s.code} — ${s.name}`);
+  }
+  return [...dbList, ...tvNew];
+}
+
 async function downloadIDXXlsx(): Promise<string> {
   console.log("Launching browser to download IDX stock list...");
   const browser = await chromium.launch({ headless: true });
@@ -110,18 +214,31 @@ async function syncToAPI(stocks: ParsedStock[]): Promise<unknown> {
 }
 
 runScript("sync-idx-stocks", async () => {
-  const xlsxPath = await downloadIDXXlsx();
+  // Jalur 1 (primary): IDX resmi via Playwright. Jalur 2 (fallback,
+  // ops-2026-11-22-02): TV add-only — dipakai kalau CF memblok IDX.
+  let xlsxPath: string | null = null;
+  let stocks: ParsedStock[];
+  let mode = "idx-playwright";
+  try {
+    xlsxPath = await downloadIDXXlsx();
+    stocks = parseXlsx(xlsxPath);
+  } catch (idxError) {
+    const msg = idxError instanceof Error ? idxError.message : String(idxError);
+    console.warn(`[sync-idx-stocks] IDX path failed (${msg.slice(0, 140)}) — falling back to TradingView add-only`);
+    stocks = await buildAddOnlyPayload();
+    mode = "tv-addonly";
+  }
+  if (stocks.length === 0) {
+    throw new Error("No stocks parsed");
+  }
+  console.info(`[sync-idx-stocks] mode=${mode}, ${stocks.length} entries`);
 
   try {
-    const stocks = parseXlsx(xlsxPath);
-    if (stocks.length === 0) {
-      throw new Error("No stocks parsed from xlsx");
-    }
-
     const result = await syncToAPI(stocks);
     const data = (result as { data: Record<string, unknown> }).data;
 
     console.log("\n=== IDX Stock Sync Report ===");
+    console.info(`Mode:    ${mode}`);
     console.log(`Added:   ${(data.added as string[]).length}`, (data.added as string[]).length > 0 ? data.added : "");
     console.log(`Removed: ${(data.removed as string[]).length}`, (data.removed as string[]).length > 0 ? data.removed : "");
     console.log(`Updated: ${(data.updated as unknown[]).length}`);
@@ -130,8 +247,10 @@ runScript("sync-idx-stocks", async () => {
     }
     console.log(`Unchanged: ${data.unchanged}`);
   } finally {
-    // Cleanup temp file
-    await fs.promises.unlink(xlsxPath).catch(() => {});
-    await fs.promises.rmdir(path.dirname(xlsxPath)).catch(() => {});
+    if (xlsxPath) {
+      // Cleanup temp file
+      await fs.promises.unlink(xlsxPath).catch(() => {});
+      await fs.promises.rmdir(path.dirname(xlsxPath)).catch(() => {});
+    }
   }
 });
