@@ -306,3 +306,4 @@
 {"ts": "2026-11-22T22:23:11", "actor": "SENTINEL-2200-1122", "file": "cto-queue.json.journal.jsonl", "op": "flip", "v0": 896, "v1": 897, "ids": ["qa-2026-10-20-01"]}
 {"ts": "2026-11-22T22:23:11", "actor": "SENTINEL-2200-1122", "file": "cto-queue.json.journal.jsonl", "op": "flip", "v0": 897, "v1": 898, "ids": ["qa-2026-10-20-02"]}
 {"ts": "2026-11-22T23:14:13", "actor": "CTO-NIGHT-1122", "file": "cto-queue.json.journal.jsonl", "op": "patch", "v0": 898, "v1": 899, "ids": ["prd-2026-11-21-01"]}
+{"ts": "2026-11-22T23:20:56", "actor": "CTO-NIGHT-1122", "file": "cto-queue.json.journal.jsonl", "op": "update", "v0": 899, "v1": 900, "ids": ["prd-2026-11-21-01"]}
