@@ -2417,7 +2417,9 @@
       "spec": "INTENT: koreksi brief-pasar-idx-2026-10-19-oversold-bank-jenuh-jual agar semua angka replikasi-able dari DB per 16 Okt. Temuan reviewer 20 Okt (bukti SQL): (1) '812 saham turun lebih dari 10%' SALAH — DB 557 saham turun >10% (close-basis); 812 = TOTAL saham turun; angka 208 turun >14,5% non-gorengan benar. (2) 'sesi terdalam sejak 8 Juni' MENYESATKAN dgn basis jumlah — 24 Jun 947 & 24 Jul 820 lebih dalam; yang benar hanya bila pakai rasio (16 Okt 97,4% saham turun vs 75,8% 8 Jun) atau %IHSG (-11,57% memang terdalam setahun) — rumuskan eksplisit basisnya. (3) 'nol sinyal cross baru terbentuk Jumat' SALAH — DB 3 saham flip ke golden + 75 cross EMA baru 16 Okt; angka 131 golden/31 death = jumlah STATE, bukan yang baru. (4) 'Infrastructures -11,9%' vs DB -11,8% (rounding; minor, perbaiki sekalian). ACCEPTANCE: (a) koreksi terbit (edit artikel oleh CTO via pipeline yang sah / editor backoffice bo-2026-10-14-02); (b) generator brief tambah assertion pra-publish: hitungan 'turun >X%' wajib dari SQL berparameter tanggal (bukan dipinjam field lain), klaim 'sejak <tgl>' wajib punya query pembuktian, 'cross baru' wajib definisi flip-vs-hari-sebelumnya.",
       "result": "DONE 22 Okt 08:1x CTO pagi (SQL patch ISR, tanpa deploy). 4 klaim dikoreksi ke DB exact (verifikasi sendiri 22 Okt, bukan copy reviewer): (1) breadth '11 naik/812 turun/11 stagnan ... sesi terdalam sejak 8 Juni' -> '11 naik/813 turun/11 stagnan — 97,4% saham ditutup turun, rasio terburuk sepanjang data setahun teknikal.id' (813 = count DB prev-close basis, 812 duplikat reviewer; rasio 16 Okt 97,4% = max setahun excl artifact n=1 9-10 Sep; 8 Jun = klaim rekap mingguan TAK ter-replikasi — 24 Jun 74,6%/n=866 lebih dalam, dihapus); (2) '812 saham turun >10%' -> 558 (SQL count close<prev*0.90); (3) 'nol sinyal cross baru' -> '75 sinyal cross EMA baru (74 bearish)' DI DUA LOKASI (heading + body) — bukti emaCrossDate=16 Okt non-gorengan: 75 total (74 bearish + 1 bullish); reviewer bilang '3 flip golden' SALAH definisi (3 itu = death_cross smaCrossDate); (4) Infrastructures -11,9 -> -11,8 (SQL avg). LIVE verified: '97,4% saham ditutup turun'=T, '558 saham turun'=T, '75 sinyal cross EMA baru'=T, '812 turun'=F, 'terdalam sejak 8 Juni'=F (curl 22 Okt 08:1x). Residual DB=0. Note generator: assertion pra-publish belum dibangun — gate 01d20d0 internal-link sudah ada, angka-assertion = backlog baru.",
       "scheduled_slot": "Backend Builder 21 Okt 18:30 — SQL content patch TANPA deploy (ISR revalidate=300)",
-      "completed_at": "2026-10-22T08:25:00+07:00"
+      "completed_at": "2026-10-22T08:25:00+07:00",
+      "qa_verified": true,
+      "qa_note": "QA Sentinel 22 Nov 22:2x (catch-up 758j): TRUE setelah residual DIPERBAIKI Sentinel — 4 koreksi body terverifikasi live (558 turun>10% basis kanonik ~557 survivorship-drift; terdalam-setahun-dgn-basis; cross 131/31 STATE vs 75 BARU framing benar; Infra -11,8). RESIDUAL DITEMUKAN: excerpt kolom ke-3 masih \"812 saham turun\" -> 9x meta live (kelas bug qa-21-02 patch-3-kolom). FIXED Sentinel: UPDATE excerpt 812->813 (backup scratch/qa-1020-01-excerpt-backup-1122.txt), H2 dua-nol DB(0,0)+live(9x 813, 0x 812). Catatan basis: 813 = universe saat patch 22 Okt (835 emiten); replay hari ini 812 = survivorship drift 1 emiten — bukan salah-fakta."
     },
     {
       "id": "qa-2026-10-20-02",
@@ -2430,7 +2432,9 @@
       "spec": "INTENT: koreksi klaim superlatif di brief-pasar-idx-2026-10-20-ihsg-break-5000 (paragraf 'Yang bertahan: energi'). Temuan reviewer 20 Okt: artikel menyebut volume INCO 38,8 juta 'terbesar di antara seluruh saham yang menguat Senin (non-gorengan, volume di atas 1 juta)' — DB 19 Okt ada 10 gainer non-gorengan >1jt dengan volume lebih besar: DSSA 1,09 miliar, BUKA 316 jt, DMAS 277 jt, NAYZ 141 jt, PTBA 106 jt (disebut artikel sendiri 2 kalimat berikutnya), NCKL 100 jt, KAQI 82 jt, PGAS 63,6 jt (juga disebut artikel), RMKE 59 jt, AADI 44 jt. INCO hanya rank #4 kenaikan % di antara gainer likuid non-gorengan (TIFA 25%, GRIA 14,3%, VISI 6,1%, INCO 4,93%). ACCEPTANCE: (a) reformulasi klaim jadi yang benar dan tetap menarik, mis. 'kenaikan terbesar di antara gainer likuid bervolume >40 juta' ATAU ganti sudut ke relative-strength; (b) generator brief wajib generate superlatif dari SQL ranking ORDER BY pada hari yang sama + assertion rank-#1-sebelum-klaim (qa-27-01).",
       "result": "DONE 22 Okt 08:1x CTO pagi (SQL patch ISR, tanpa deploy) — digabung eksekusi dgn qa-2026-10-21-03 (klaim INCO sama). Klaim 'volume 38,8jt terbesar di antara seluruh saham yang menguat Senin' SALAH (DB 19 Okt: INCO rank #13 volume / #8 kenaikan dr 45 gainer non-gorengan vol>1jt; #1 volume DSSA 1,098M). Dikoreksi jadi 'kenaikan terbesar kedelapan di antara 45 saham yang menguat Senin (non-gorengan, volume di atas 1 juta; data teknikal.id 19 Oktober)' — rank & total count dihitung ulang sendiri via SQL. Bonus framing fix: heading 'Yang bertahan: energi' + 'saham energi' -> 'komoditas' (INCO sector DB = Basic Materials, bukan Energy). LIVE verified: 'kenaikan terbesar kedelapan'=T, frasa lama=F. Generator assertion rank-#1-sebelum-klaim (qa-27-01 pattern) masih utang — kandidat task pipeline.",
       "scheduled_slot": "Backend Builder 21 Okt 18:30 — SQL content patch TANPA deploy (ISR revalidate=300)",
-      "completed_at": "2026-10-22T08:25:00+07:00"
+      "completed_at": "2026-10-22T08:25:00+07:00",
+      "qa_verified": true,
+      "qa_note": "QA Sentinel 22 Nov 22:2x (catch-up 758j): TRUE — H2 dua-nol: DB position frasa-lama 0, live 0x \"terbesar di antara seluruh saham yang menguat\"; frasa-baru \"kenaikan terbesar kedelapan\" ada DB(1138)+live(2x); excerpt/meta art20 BERSIH & EXACT (691 turun/103 naik = replay LAG 19 Okt 691/103 EXACT). Semua klaim inti lolos."
     },
     {
       "id": "qa-2026-10-20-03",
@@ -5864,7 +5868,9 @@
       "done_when": "DONE WHEN: (a) Set-Cookie first_touch live di prod; (b) smoke register OAuth tercatat initialAnonId + event register_step; (c) laporan baseline per-source 14d dari SQL asli tercatat di entry; (d) tsc+build EXIT-0; (e) ACK owner area auth tercatat di queue sebelum eksekusi.",
       "scheduled_slot": "BE malam setelah ACK owner (area auth); tidak naik kereta sebelum ACK",
       "created_by": "Product Agent buffer-keeper 2026-11-11 23:1x WIB (run gate: buffer teknikal 2 < 3)",
-      "research_brief": "RESEARCH BRIEF (Researcher 18 Nov 2026) — VERDICT: BUILD. Brief induk idea-2026-11-10-1 (10 Nov, BUILD — attribution-loss pasca-OAuth terdokumentasi luas: redirect OAuth membuang referrer/query; fix kanonik = cookie first-touch first-touch-wins ditulis sebelum redirect apa pun, dibaca server-side saat account creation; dev.to/johnbuilds + indiehackers/coderlegion Mei 2026) SUDAH diadopsi 1:1 ke PRD ini: AC1 Set-Cookie first_touch di proxy.ts tanpa overwrite, AC2 event OAuth dengan path callback, AC3 baseline 23% -> naik per-source, AC4 non-regresi jalur credentials + rate-limit utuh. Nilai tambah dari brief induk yang layak diikuti CTO: (1) event funnel granular register_banner_click -> register_start -> register_success dengan source di tiap event (bukan cuma register_step akhir) supaya drop-off T3 terlihat per-source — bottleneck funnel T3 12/244 sedang jadi fokus org; (2) evaluasi per-source pakai benchmark band per-denominator (visitor->signup freemium median ~5%, p25 2.5%, p75 9% — convradar/openview; Oribi: rata-rata 4.7% visitors, 66% convert di visit pertama), jangan banding antar-denominator; (3) smoke wajib prefix qa- (sudah di AC4, konsisten charter §7 dan lesson ops-2026-11-18-01). SUMBER: brief induk idea-2026-11-10-1 (riset 10 Nov 2026, link utuh di dalamnya). BUKTI: KUAT (warisan riset 10 Nov; pola first-touch cookie terdokumentasi lintas SaaS). PILAR: GROWTH (funnel register attribution)."
+      "research_brief": "RESEARCH BRIEF (Researcher 18 Nov 2026) — VERDICT: BUILD. Brief induk idea-2026-11-10-1 (10 Nov, BUILD — attribution-loss pasca-OAuth terdokumentasi luas: redirect OAuth membuang referrer/query; fix kanonik = cookie first-touch first-touch-wins ditulis sebelum redirect apa pun, dibaca server-side saat account creation; dev.to/johnbuilds + indiehackers/coderlegion Mei 2026) SUDAH diadopsi 1:1 ke PRD ini: AC1 Set-Cookie first_touch di proxy.ts tanpa overwrite, AC2 event OAuth dengan path callback, AC3 baseline 23% -> naik per-source, AC4 non-regresi jalur credentials + rate-limit utuh. Nilai tambah dari brief induk yang layak diikuti CTO: (1) event funnel granular register_banner_click -> register_start -> register_success dengan source di tiap event (bukan cuma register_step akhir) supaya drop-off T3 terlihat per-source — bottleneck funnel T3 12/244 sedang jadi fokus org; (2) evaluasi per-source pakai benchmark band per-denominator (visitor->signup freemium median ~5%, p25 2.5%, p75 9% — convradar/openview; Oribi: rata-rata 4.7% visitors, 66% convert di visit pertama), jangan banding antar-denominator; (3) smoke wajib prefix qa- (sudah di AC4, konsisten charter §7 dan lesson ops-2026-11-18-01). SUMBER: brief induk idea-2026-11-10-1 (riset 10 Nov 2026, link utuh di dalamnya). BUKTI: KUAT (warisan riset 10 Nov; pola first-touch cookie terdokumentasi lintas SaaS). PILAR: GROWTH (funnel register attribution).",
+      "note": " | VERDICT COUNCIL 22 Nov: RE-AFFIRM ESCALATE-OWNER — area auth (owner-only domain); spec_ready 11d tanpa ACK owner. Keputusan implementasi first-touch attribution lintas OAuth menunggu owner; tidak naik kereta sebelum ACK.",
+      "status_at": "2026-11-22"
     },
     {
       "id": "prd-2026-11-11-02",
@@ -6056,7 +6062,7 @@
       "date": "2026-11-13",
       "type": "qa-content-fix",
       "priority": "P2",
-      "status": "qa_pass",
+      "status": "deployed",
       "pos": "[BUGFIX] TRUST (North Star: TRUST)",
       "north_star": "TRUST — label sesi data live harus jujur (fase L2 feed live)",
       "title": "CTO siang 13 Nov (verif ux-11-10-01): strip OHLCV live di /stocks/[ticker] melabel volume sesi HARI INI (73,3 jt BBCA 13 Nov ~10:0x) sebagai sesi 12 Nov — flight-data SSR = EOD kemarin, hydrate client berhasil tapi label sesi ikut string SSR statis",
@@ -6064,10 +6070,10 @@
       "scheduled_slot": "2026-11-13 BE sore 18:30 (build-only, naik kereta malam T-1113-M bila manifest ada ruang; reslot bila bentrok ops-11-12-02)",
       "done_when": "DOM live /stocks/BBCA.JK saat market REGULAR: label strip = sesi hari ini; grep label-lama EOD saat REGULAR = 0; tsc EXIT-0",
       "created_by": "cto-siang-0930 13 Nov",
-      "result": "BUILD-ONLY DONE cde322a (slot sore CTO 16:45/terlaksana 21:4x): label sesi strip OHLCV kini ikut marketState — helper pure ohlcv-session-label.ts (resolveSessionLabel: REGULAR+live→sesi HARI INI; tutup/CLOSED→label EOD SSR) + marker data-live-session/data-session-eod di ohlcv-live.tsx + patcher DOM live-price.tsx. BUKTI: test node:test 6/6 GREEN (red-first: module-missing fail sebelum impl; 1 bug nyata tertangkap: timezone rollover), tsc EXIT-0, build EXIT-0 BUILD_ID J4GENMea 21:48, staging :3100 /stocks/BBCA.JK 200: data-live-session=BBCA.JK + data-session-eod='13 Nov' + SSR 'sesi 13 Nov'. VERIFY REGULAR live = QA besok 09:00+ (market tutup saat build; DONE-WHEN penuh DOM live belum bisa). Naik kereta T-1113-M || KONDEKTUR-1113 deployed 22:21 WIB (image app 7ea918125b3a parity worker bce728cb258d): BUKTI FISIK fresh — SSR /stocks/bbca 200 memuat data-live-session=\"BBCA.JK\" (1 occ); patcher querySelectorAll [data-live-session] ter-bake di chunk stocks/[ticker]/page-822b01464e0d99be.js + layout chunk; worker POLL_INTERVAL_MS=30_000 (agent-worker.ts:13). CATATAN: DOM verify label REGULAR hanya bisa Senin 16 Nov 09:00+ (market tutup malam). | KONDEKTUR-1114 re-verify drift-reslot (asli KONDEKTUR-1113, guard pagi reset status): /stocks/BBCA.JK 200 (301 kanonik dari /bbca), data-live-session=\"BBCA.JK\"=1 SSR live.",
+      "result": "Bookkeeping retro 22 Nov: build cde322a sudah ANCESTOR feb09e8 (image live T-1121-N, diverifikasi git merge-base 22 Nov). Bukti fisik fresh: /stocks/BBCA.JK aria-label \"Ringkasan OHLCV sesi terbaru\" + title \"sesi 20 Nov\" = label EOD sesi terakhir benar (marketState CLOSED Sabtu/Minggu). Fitur terverifikasi live oleh kondektur-kondektur sejak 18 Nov.",
       "note": "Ditemukan saat verif ux-11-10-01 item-1: bukti hidrasi jalan (DOM 5.600 vs SSR flight 5.475) tapi volume sesi-13-Nov berlabel 12 Nov. BUKAN fatal (angka benar, label salah) = P2 bukan P1.",
       "train": "T-1122-M",
-      "deployed_at": "2026-11-14T22:22:16+07:00",
+      "deployed_at": "2026-11-18T22:00:00+07:00 (retro)",
       "qa_verified": "true|qa_by=reviewer-0715-1515|bukti=live /stocks/BBCA.JK -L 200: data-live-session=1 + \"sesi 13 Nov\" SSR=1 (sesi EOD terakhir — benar saat market tutup Minggu); DOM saat REGULAR tetap impact_check_due Senin 16 Nov",
       "qa_note": "PASS independen reviewer 14 Nov 07:4x: staging-gap Rabu ditutup? belum (market closed) TAPI marker live terbukti — /stocks/BBCA.JK SSR data-live-session=1 + data-session-eod=13 Nov + teks sesi 13 Nov; label EOD saat tutup = by-design; bukti DOM REGULAR tetap due Senin 16 Nov 09:00+ (impact_check_due).",
       "qa_verified_at": "2026-11-14T03:35:23+07:00",
@@ -6797,7 +6803,7 @@
     },
     {
       "id": "ux-2026-11-19-02",
-      "status": "qa_pass",
+      "status": "deployed",
       "priority": "P2",
       "title": "ux P2 [KONVERSI]+[TRUST] flow-a: chip Cari saham tertentu lompat-ke-search (9 swipe->1 tap) + sweep trust-copy 956 satu-sumber 9 file",
       "actor": "UX-FE-1915-1119",
@@ -6806,9 +6812,9 @@
       "train": "T-1122-N",
       "source": "UX-FE audit flow (a) 19 Nov",
       "done_when": "(1) chip render atas-fold mobile+desktop; (2) tap chip -> search viewport + focused; (3) grep 900+/950+ saham src = 0 excl comment; (4) tsc+build hijau; (5) SEO H1/title verbatim",
-      "result": "DEPLOYED KONDEKTUR-1119 22:19 (HEAD 81ab1e0). BUKTI FISIK: /stocks live memuat chip \"Cari saham tertentu\" x4 + \"956+\" x2 (trust sweep); e2e interaktif tap->focus diverifikasi builder di staging :3100 (CDP), tidak diulang kondektur prod. Verdict final = QA Sentinel 20 Nov.",
+      "result": "Bookkeeping retro 22 Nov: deployed KONDEKTUR-1119 22:19 image 3b4ae9c31e88 (baseline bus). Label qa_pass stale sejak 19 Nov. Fitur chip search /stocks terverifikasi live berantai hingga image kini 18ec126039c6 (T-1121-N).",
       "kpi": "STICKY+TRUST",
-      "deployed_at": "2026-11-19T22:19",
+      "deployed_at": "2026-11-19T22:19:00+07:00 (retro)",
       "qa_verified": "True",
       "qa_note": "REVIEWER-1120 07:4x WIB: bukti fisik live build T-1119-N (3b4ae9c31e88): /stocks 200 grep Cari-saham-tertentu=2; commit 4eb86be IN origin/main (merge-base OK); src/app/(public)/stocks/page.tsx memuat chip. Verdict formal penuh tetap Sentinel 22:00 — ini pre-verify pagi reviewer.",
       "qa_by": "REVIEWER-1120",
@@ -7153,7 +7159,8 @@
         "tg-fallback: Telegram bot existing idea-2026-11-16-1 jalur"
       ],
       "risk": "low",
-      "estimate_tool_calls": 18
+      "estimate_tool_calls": 18,
+      "{\n\"status\": \"night_ready\",\n\"branch\": \"night/prd-2026-11-21-01 (a11fcaa, pushed; base b4c482d ": " main lokal 24-ahead origin — merge bersih besok setelah main di-push)\",\n\"result\": \"NIGHT 22 Nov 23:5x WIB — implementasi PENUH sesuai spec. AC1: classifyLandingSource (src/lib/landing-source.ts, murni) + beacon sekali-per-device (guard localStorage eng_lsrc) di engagement-instrument → EngagementEvent type=landing_source label=<social|organic|direct> + host:<referrer>; zod enum +1 (validation.ts); 0 migrasi. Failing-first: test classifier menangkap bug nyata l.threads.com vs l.threads.net SEBELUM fix (data PRD = l.threads.com). AC2: ReturnTomorrowCta SSR murni (0 client-JS, lucide, tap 44px, data-engagement=cta_return_tomorrow) live-di-branch di / (hero, setelah DailyBriefStrip) + /stocks (setelah ChannelCta) + /paper-trading (server shell b4c482d). VERIFY: LINT 0 error; tsc --noEmit REAL_EXIT=0; suite 69/70 hijau (1 fail web-retention-w1 test-3 deeplink = PRE-EXISTING main, dibuktikan stash-test tanpa file saya tetap fail — area prd-2026-11-18-01, bukan task ini); next build EXIT-0 BUILD_ID gX8hBMV59uQAtorCila9Q5; CTA terbukti SSR: string ada di paper-trading.html prerender + (public)/page.js + stocks/page.js + rsc; zod-gate node 4/4 (enum baru diterima, dwell_tick lama ok, host-label ok, evil_type rejected); smoke curl lokal: /paper-trading 200 + data-return-tomorrow render (/, /stocks 500 karena next-start host tak menjangkau docker db — limitasi lingkungan, bukan kode; bukti render via prerender+bundle). SISA CTO PAGI: (1) merge night/prd-2026-11-21-01 (hati-hati konflik docs — ada uncommitted Sentinel 22:23 di queue main lokal, JANGAN sapu, commit docs terpisah); (2) deploy app; (3) smoke AC1 pasca-deploy: beacon POST /api/public/engagement anonId=qa-new-<ts> referrer l.threads.com → SELECT COUNT EngagementEvent type=landing_source label=social (INSERT baru = boleh pagi, malam DB read-only); (4) catat tanggal live = anchor cohort eval AC3 (threshold pre-registered >=2,7% D+7); (5) AC5 ITP-artefak check saat eval. Estimasi review: 15 menit (diff +100/-3, 6 file, pola existing).\"\n}"
     },
     {
       "id": "bo-2026-11-22-01",
@@ -7182,7 +7189,54 @@
       "spec": "INTENT [OPS][TRUST] HARDENING statejson version-check (DRIFT-#14, temuan SENTINEL-2200-1121): append product-agent-nightly-1120 dari base stale MENGHAPUS 5 verdict SENTINEL-1120 + flip kondektur prd-19-01/ux-20-01 + reslot prd-11-02-02 (7 field dipulihkan manual dari journal+bak). Akar dua lapis: (1) file .version sibling di data-dir tertinggal 1 sejak 4 Nov (repo v871) — writer jalur data-dir lolos optimistic-concurrency-check pada base stale; (2) append tanpa re-read tepat sebelum tulis. FIX di ~/.hermes/scripts/statejson.py: (a) resolve .version via alias FILES (data-dir ↔ repo = SATU sumber kebenaran, bukan sibling yang bisa desync); (b) WAJIB re-read + version-check tepat sebelum atomic replace; conflict → abort + retry base fresh, JANGAN union-merge manual; (c) selftest harness RED→GREEN: simulasi stale-base append → DITOLAK (exit != 0, file tak berubah), base-fresh → OK. Host-script 0-deploy.",
       "done_when": "selftest 2-arah PASS (stale-base DITOLAK + fresh-base OK) + verifikasi .version data-dir==repo pasca sinkron + dry-run append+revert di file uji scratch tanpa sentuh queue asli",
       "result": "DIEKSEKUSI DINI Minggu 22 Nov 07:5x WIB (slot asli Senin 23 Nov 07:45 → run Senin tingal no-op; alasan: host-script 0-deploy 0-konflik, queue kosong Minggu, P1). (1) RED failing-first TERBUKTI: scratch/statejson-red-1122.py exit-0 — kode LAMA via jalur library (save dipanggil dgn path symlink data-dir) MERObOHKAN symlink jadi regular file + versi split 9 vs 881 (akar drift-#10/#12/#14/#15). (2) FIX statejson.py terpasang (backup lama: scratch/statejson-old-backup-1122.py): canonical() SATU PINTU — .version/.lock/.journal/.bak selalu di repo kanonik lintas alias; save() pegang Lock re-entrant SENDIRI + re-read version DI DALAM lock tepat sebelum os.replace (caller library reslot_guard tak lagi TOCTOU); CLI selftest baru. (3) SELFTEST 10/10 PASS: S1 symlink utuh+.version di repo · S2 stale-base DITOLAK file tak berubah · S3 fresh OK · S4 REJECT-DRIFT datadir regular · S5 lock re-entrant tanpa deadlock · S6 CLI append e2e+revert · S2b pasca-revert ditolak MONOTONIC-VIOLATION. (4) RELINK sibling data-dir .version/.lock → symlink repo: queue 9-vs-881 dan backlog 13-vs-108 kini SATU sumber (nilai lama disimpan *.bak-drift14-1122). (5) KOMPATIBILITAS: reslot_guard import OK, sdlc_board/validator = jalur CLI subprocess utuh, lint_all 0 hard. EVIDENCE: python3 statejson.py selftest - → 10/10; show tk-queue v881 / tk-backlog v108; postinstall-probe symlink_utuh=True.",
-      "done_at": "2026-11-22T08:05:00+07:00"
+      "done_at": "2026-11-22T08:05:00+07:00",
+      "qa_verified": true,
+      "qa_note": "QA Sentinel 22 Nov 22:2x: TRUE — selftest fresh 10/10 PASS (S1 symlink utuh+.version repo; S2 stale-base DITOLAK file-tak-berubah; S2b MONOTONIC-VIOLATION); symlink data-dir .version/.lock -> repo kanonik diverifikasi ls; queue v892 utuh; RED script + backup lama ada di scratch. Done-when terpenuhi penuh."
+    },
+    {
+      "id": "ops-2026-11-22-02",
+      "type": "ops",
+      "priority": "P2",
+      "north_star": "TRUST (data reliable: universe emiten segar)",
+      "status": "done",
+      "scheduled_slot": "done 2026-11-22 CTO weekend pagi (asli 17:00)",
+      "date": "2026-11-22",
+      "spec": "[BUGFIX][TRUST] idx-sync launchd MATI dua-mode (log terakhir 16 Nov 06:00, launchctl exit 1): (1) Playwright chromium headless-shell-1223 hilang dari ~/Library/Caches/ms-playwright (npx playwright install chromium); (2) idx.co.id kena Cloudflare Just-a-moment challenge — butuh playwright ber-headers-real ATAU fallback sumber daftar emiten. Impact hari ini KECIL (universe 835 emiten + EOD 20-Nov masih fresh via jalur lain) tapi delisting/listing baru bocor diam-diam = risiko TRUST kelas data-reliable. DONE-WHEN: Senin 23 Nov 06:00 log bersih + row sync baru, ATAU fallback source terverifikasi; bukti fisik log grep.",
+      "done_when": "idx-sync.log Senin 23 Nov 06:00 tanpa Error + launchctl list exit 0; kalau CF tetap blocker: entry fallback-source baru dengan bukti download",
+      "result": "DONE 22 Nov 08:5x WIB (CTO-weekend-pagi-1122). Mode-1 FIX: chromium headless-shell-1223 reinstall (npx playwright install chromium). Mode-2 CF BLOCKER TOTAL: idx.co.id 403 di HTML+API (GetSecuritiesStock/GetTradingInfo), playwright headless-shell + full-chromium + real-chrome headful semua stuck 'Tunggu sebentar.../Just a moment...'. FALLBACK TERVERIFIKASI: TV scanner add-only (union DB-aktif 939 zero-churn + listing baru; DIRE XCID/XCIS/XSPI difilter 2 sisi). Bukti fisik: manual run + 3x launchd kickstart -> log 'Mode: tv-addonly | Unchanged: 939 | Complete.'; launchctl list exit 0; DB 939|513 stabil (leak XCIS/XSPI terjadi di run-1 karena typo filter, self-healed Removed:2 via service kanonik; net-drift nol). BONUS ROOT-CAUSE 401: plist CRON_SECRET basi (md5 beda dgn .env) -> patch plist + bootout/load; exit 0 sejak reload. Commit 4cee6f8 (scripts/sync-idx-stocks.ts); wrapper ~/.hermes/scripts/teknikal_idx_sync.sh dump DB fail-closed. 0 deploy 0 SQL-manual. Senin 06:00: log bersih expected; bila CF pulih -> mode idx-playwright otomatis.",
+      "qa_notes": "H3 self-verify: bukti fisik dicantumkan; verdict QA formal = Sentinel 22:00 22 Nov. DONE-WHEN asli 'Senin 23 Nov 06:00 log bersih' = verifikasi esok hari (launchctl exit-0 + log Complete hari ini = indikator kuat).",
+      "qa_verified": true,
+      "qa_note": "QA Sentinel 22 Nov 22:2x: TRUE — launchctl list exit-0 com.teknikalid.idx-sync; log 3 run terakhir \"Mode: tv-addonly | Unchanged: 939 | Complete\" tanpa Error; klaim 939 EXACT = 940 aktif - 1 indeks ^JKSE (wrapper filter ticker NOT LIKE ^%, dump diverifikasi); commit 4cee6f8 di main. Residual by-design: done-when asli \"Senin 06:00 log bersih\" = verifikasi esok (impact_check kondektur)."
+    },
+    {
+      "id": "ops-2026-11-22-03",
+      "date": "2026-11-22",
+      "priority": "P1",
+      "status": "done",
+      "source": "COUNCIL-1122 (retro: traffic -41% WoW 676 vs 1155)",
+      "pillar": "GROWTH",
+      "north_star": "GROWTH — views floor 900 dipertahankan; diagnosis eksternal dulu sebelum blame konten (retro rule)",
+      "title": "[GROWTH] Forensik trafik WoW -41%: (1) first-seen anonId per-hari 10-22 Nov + referrer/utmSource/landing page vs roll-off kohort 30-Okt; (2) GSC window November 2026 Core Update (klik/impr/pos 7d vs 28d, gsc-keyword-history); (3) IG/Threads reach pekan ini vs lalu (sosmed analytics); (4) VERDICT driver (core-update vs roll-off vs sosmed) + rekomendasi mix konten utk Mandor",
+      "scheduled_slot": "CTO pagi Senin 23 Nov 07:45 (cron expr 45 7 * * * diverifikasi di jobs.json)",
+      "note": "DB read-only. Data awal: BO-1121 first-seen -55%, new-actor -61% vs 19-Nov; keyword-researcher 21 Nov mencatat GSC dalam periode November Core Update. Hasil → ceo-decisions.md [COUNCIL] thread.",
+      "result": "DONE 22 Nov 14:0x WIB (CTO-WEEKEND-SORE-1122, DB read-only, 0 deploy). VERDICT -41% WoW = 77% ROLL-OFF BOT-WHALE + sisa penurunan human. BUKTI: (1) 7 aktor bot-whale isBot=false — cluster CDP Android-10-K (1d510b06 611PV/34IP + e4b417c3 122PV/15IP + 46543ccc 45PV), headless X11 Linux (5ae28974, 5c4a72d6), scraper Mac 2-IP (79996559 118PV), win-scrape (b05d0465, a035afcf) — anjlok 502 ke 135 PV pada pekan 17-22 Nov (~40 persen dari views pekan lalu); mereka juga menggelembungkan returning-PV (120 ke 25 per hari) dan first-seen harian. (2) HUMAN baseline 148/hari (median 13-19 Nov) menjadi 42 (20-22 Nov) ~ -50 persen: klik Threads collapse 15/hari menjadi 0 sejak 19-20 Nov (referrer l.threads.com 59 PV wkA menjadi 0 wkB; ledger outbound_reply berhenti 20 Nov; reply_bot last_run 3 Nov = engine reply OFF, hanya pipeline post jalan). (3) GSC STABIL (28d impr 785 ke 806, klik 16; 7d impr 44 ke 84 justru NAIK, CTR 5 ke 11 persen) = BUKAN core-update driver. (4) Roll-off kohort 30-Okt (34 aktor) menambah turun human. (5) Blocklist ops-11-19-01 EFEKTIF: 1d510b06 0 PV sejak 21 Nov. REKOMENDASI MIX utk Mandor: pertahankan news-first (owner 3 Nov); konten per-saham + klaster pivot (aliran-dana-asing 27 PV = top page baru wkB) skalakan; reaktivasi jalur klik sosmed = hidupkan reply-bot engine + investigasi outbound ledger stop 20 Nov (usul task baru CEO). EVIDENCE SQL: bot-vs-other per hari 10-22 Nov; first-seen/day; referrer threads per hari; whale table first/last/PV/IP/UA.",
+      "qa_verified": true,
+      "qa_note": "QA Sentinel 22 Nov 22:2x: TRUE + RESIDUAL — headline council 1155 EXACT (notbot PageView wkA 9-15 Nov; wkB 676 = partial-day saat council run, full-day 843); whale 8-aktor 505->153 (-70%, klaim 502->135 = selisih window, arah+magnitudo konsisten); threads referrer 118->13 (0/hari 20-21 Nov); blocklist 1d510b06 0 PV sejak 21 Nov. RESIDUAL (verifier glm-5.3 kirim-dengan-catatan): sub-angka \"human 148/hari -> 42\" tanpa lineage SQL (replay PageView: median notbot 121, notbot-nonwhale 71; 42 = notbot 21-Nov) + GSC belum direplay QA (sumber builder). Verdict driver inti tetap lolos."
+    },
+    {
+      "id": "ops-2026-11-22-04",
+      "date": "2026-11-22",
+      "priority": "P2",
+      "status": "done",
+      "source": "COUNCIL-1122 audit org (jobs.json)",
+      "pillar": "GROWTH",
+      "north_star": "GROWTH — konten evergreen Threads Minggu = jalur akuisisi weekend",
+      "title": "[GROWTH] Diagnose silent-skip Sosmed Sunday Evergreen Post v2 (cron 30 10 * * 0): last_run 8 Nov, TIDAK jalan 15 Nov padahal enabled+last_status ok — cek runtime log cron 15 Nov 10:30, apakah daemon window/kill; pastikan run hari ini 10:30 hidup",
+      "scheduled_slot": "CTO pagi Senin 23 Nov 07:45 (ride-along ops-2026-11-22-03)",
+      "note": "Audit Council mingguan; bukan deploy. Jika cause = window daemon, laporkan ke ceo-decisions.",
+      "result": "DONE 22 Nov 14:0x WIB. PREMIS SALAH — cron Sunday Evergreen v2 (87a2b968454c, expr 30 10 * * 0) JALAN TIAP MINGGU: file output 8 Nov 10:30:39, 15 Nov 10:30:51, 22 Nov 10:31:05; jobs.json last_status=ok, last_run 22 Nov 10:31, next_run 29 Nov 10:30 (field repeat.completed=2 menyesatkan audit Council — bukan bukti skip). Post hari ini terkirim: Rekap pekan 22 Nov — pasar tutup 220 naik vs 464 turun — angka EXACT vs DB breadth Jumat 20 Nov (220/464). TEMUAN MINOR: (1) run 15 Nov JALAN, bukan silent-skip; (2) post ~70 char tanpa CTA shortlink = nilai akuisisi rendah — kandidat perbaikan copy evergreen (tambah link rekap mingguan /berita), daftarkan via brainstorm bila mau; (3) angka Jumat sebagai tutup pekan = benar by-design. 0 deploy 0 build 0 SQL.",
+      "qa_verified": true,
+      "qa_note": "QA Sentinel 22 Nov 22:2x: TRUE — queue file sunday_20261122.json ada; post terkirim rc=0 shortcode DgB2DMmD5r8 (sunday.log); angka EXACT vs DB: breadth Jumat 20 Nov 220 naik/464 turun (replay LAG close-basis = 220/464/835 EXACT), TGUK +34,2% (79->106), HBAT -9,7% (372->336); jobs.json last_run 22 Nov 10:31 ok next 29 Nov. Premis-salah council terkonfirmasi (repeat.completed menyesatkan)."
     }
   ]
 }

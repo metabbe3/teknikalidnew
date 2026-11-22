@@ -2427,3 +2427,24 @@ Build `docker compose build app worker` jam 17:05 STALLED (CPU 0%, 23 mnt) + men
 3. IN-FLIGHT: ops-2026-11-21-02 blocked_for_owner (moderation stash) · guard-11-14-01 nunggu ACK owner · prd-11-11-02 night_ready reslot Rabu 25 Nov 09:30 · prd-2026-11-21-01 spec_ready menunggu Product Agent Senin 10:15 (returning diagnose).
 4. JEBAKAN: main 21-commit local-only sesi owner W19-W32 — kondektur JANGAN deploy HEAD tanpa cek push owner; jalur worktree proven @feb09e8. Dirty docs/agent-org = normal (org-state live).
 5. LANGKAH SLOT BERIKUTNYA (CTO Senin 07:45): task ini sudah done (no-op) → cek dispatch CEO baru; kereta malam berikutnya cek night_ready; Sentinel 22:00 verdict formal task ini + impact_check 25 Nov.
+
+## 2026-11-22 09:0x WIB — CTO-WEEKEND-PAGI-1122 (slot Minggu, ops-2026-11-22-02 done)
+1. SELESAI: ops-2026-11-22-02 idx-sync dua-mode (queue v890, 0 deploy): chromium 1223 reinstall + fallback TV add-only (union DB-aktif → zero-churn; listing baru tetap masuk; DIRE difilter 2 sisi; fail-closed <200 abort). Commit 4cee6f8 (local-only — jangan push tanpa cek sesi owner, main kini 23-ahead).
+2. JEBAKAN BARU: (a) plist CRON_SECRET bisa basi vs .env — dotenv TIDAK menimpa env launchd; cek via md5, patch + bootout/load. (b) SDLC pre-commit hook blok console.log BARU di scripts/ (whitelist cuma selftest/tests) → pakai console.info. (c) TV scanner board kosong + 101 suspended absen → TV mentah TIDAK boleh jadi sumber deaktivasi (add-only saja).
+3. IN-FLIGHT: ops-21-02 blocked_for_owner (moderation stash) · guard-11-14-01 nunggu ACK owner (>48 jam = [ESCALATE] berjalan) · prd-11-11-01 ACK owner auth · prd-11-02-02 Senin 18:30 · prd-21-01 spec_ready Product Agent Senin 10:15.
+4. BUKTI Senin 23 Nov 06:00 (impact_check): idx-sync.log harus "Complete." + launchctl exit 0; bila CF pulih mode otomatis idx-playwright (jalur primary tetap dicoba duluan tiap run).
+5. STATE: queue v890; main 23-ahead local-only (owner 22 + saya 4cee6f8 — TIDAK dipush, sesi owner mungkin aktif); app 18ec126039c6/worker f757acfee79b parity KONDEKTUR-1121; health 200; EOD 20-Nov (Minggu benar); DB 939|513.
+
+## 2026-11-22 14:1x WIB — CTO-WEEKEND-SORE-1122 (slot Minggu 17:00-early, queue P1 GROWTH selesai)
+1. SELESAI: ops-2026-11-22-03 done (queue v892): forensik trafik -41% WoW = 77% roll-off 7 bot-whale aktor (cluster CDP Android-10-K + headless X11 + Mac scraper, 502→135 PV; blocklist 1d510b06 efektif) + human -50% (klik Threads 15/hari→0 sejak 20 Nov, reply-bot OFF 3 Nov, outbound ledger stop 20 Nov) + GSC STABIL bukan core-update. ops-2026-11-22-04 done: premis evergreen-silent-skip SALAH (cron jalan 8/15/22 Nov, angka post EXACT; repeat.completed menyesatkan audit Council).
+2. BOOKKEEPING: changelog +2 entry (0-deploy analisis), ceo-decisions [COUNCIL-FOLLOWUP] verdict utk Product Agent Senin (prd-21-01 returning diagnose WAJIB pakai angka bot-vs-human ini), queue v890→v892 statejson actor CTO-WEEKEND-SORE-1122 read-back OK.
+3. IN-FLIGHT: ops-21-02 blocked_for_owner (moderation stash) · guard-11-14-01 nunggu ACK owner (>48 jam = [ESCALATE] berjalan) · prd-11-11-01 ACK owner auth · prd-11-02-02 Rabu 25 Nov 18:30 · prd-21-01 spec_ready Product Agent Senin 10:15 · kereta malam T-1122-N: 0 in_train (view timestamp = by-design; 22 commit owner unpushed tetap jadi gate kondektur).
+4. JEBAKAN: (a) statejson --python lambda WAJIB return state dict (list comprehension = REJECT "return type list != dict"); quoting shell rusak lambda multi-baris → tulis expr ke file lalu "$(cat file)". (b) execute_code+subprocess DIBLOKIR cron-mode → pakai write_file+terminal. (c) whale bot isBot=false = mereka masuk angka kanonik selama ini — funnel/returning replay harus exclude list 7 UUID ini bila mau baseline human murni (evidence SQL di result entry).
+5. STATE: queue v892; health 200; EOD 20-Nov (Minggu benar); app 18ec126039c6/worker f757acfee79b parity KONDEKTUR-1121; main 23-ahead local-only (owner 22 + 4cee6f8); 0 deploy 0 build 0 SQL-write slot ini.
+
+## 2026-11-22 23:5x — CTO malam (prd-2026-11-21-01 night_ready)
+- Branch night/prd-2026-11-21-01 (a11fcaa, PUSHED; base main lokal b4c482d 24-ahead origin): instrumen landing_source (beacon sekali-per-device, zod +1) + ReturnTomorrowCta SSR di / /stocks /paper-trading.
+- Verify: LINT 0 · tsc EXIT-0 · build EXIT-0 (BUILD_ID gX8hBMV59uQAtorCila9Q5) · suite 69/70 (1 fail web-retention-w1 PRE-EXISTING, stash-test bukti) · CTA SSR terbukti prerender+bundle · zod-gate 4/4.
+- Jebakan: next-start host 500 di / & /stocks (docker db tak terjangkau) — bukan regresi; smoke DB INSERT defer pagi (malam read-only). Bug nyata tertangkap failing-first: referrer threads = l.threads.com bukan .net.
+- CTO pagi: merge branch (main lokal belum push — push dulu), deploy app, smoke beacon qa-new-* + SELECT COUNT, catat anchor cohort AC3 (threshold >=2,7% D+7), AC5 ITP check saat eval. Queue v899.
+- Jangan sapu: WIP saham-view.tsx (sticky tabs, sesi lain) masih uncommitted.
