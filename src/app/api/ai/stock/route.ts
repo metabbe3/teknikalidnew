@@ -264,6 +264,7 @@ export async function POST(req: NextRequest) {
 
   // COMPARE (riset Argon G1): ticker kedua di pertanyaan → inject ringkasan utk duel A vs B
   // G1c (juri 30 Okt): compare juga jalan di summarize (bug id 51/48: "bandingin" buntu)
+  let compareDatum: Record<string, unknown> | null = null;
   if (question) {
     const current = String(clientContext.ticker ?? "").replace(/\.JK$/i, "");
     const found = new Set<string>();
@@ -278,6 +279,21 @@ export async function POST(req: NextRequest) {
         if (st2) {
           const ctx2 = await buildStockAiContext(`${t2}.JK`);
           const c2 = ctx2 as Record<string, unknown>;
+          // Loop 23 Nov (juri eval #4): relasi close-vs-SMA pembanding dihitung SERVER
+          // (pola ihsg.arah loop 12 Nov — model terbukti bisa membalik kata di-atas/di-bawah
+          // walau angkanya benar: tabel "di bawah Rp3.431", narasi "menembus di atas").
+          const close2 = Number(c2.close);
+          const rpId = (v: number) => "Rp" + Math.round(v).toLocaleString("id-ID");
+          const relasi = (fld: "sma20" | "sma50" | "sma200"): string | null => {
+            const sv = Number(c2[fld]);
+            if (!Number.isFinite(close2) || close2 <= 0 || !Number.isFinite(sv) || sv <= 0) return null;
+            return `${close2 > sv ? "di atas" : "di bawah"} ${fld.toUpperCase()} (${rpId(sv)})`;
+          };
+          const parts = [relasi("sma20"), relasi("sma50")].filter((x): x is string => x !== null);
+          const relasiSma =
+            parts.length > 0
+              ? `${parts.join(", ")} — relasi SUDAH dihitung server: pakai APA ADANYA, DILARANG membalik kata di-atas/di-bawah-nya`
+              : null;
           (context as Record<string, unknown>) = {
             ...context,
             DATA_PERBANDINGAN: {
@@ -294,8 +310,10 @@ export async function POST(req: NextRequest) {
               pb: (c2.fundamental as Record<string, unknown> | null)?.pb ?? null,
               dividendYield: (c2.fundamental as Record<string, unknown> | null)?.dividendYield ?? null,
               foreignFlow5: c2.foreignFlow5,
+              relasiSma,
             },
           };
+          compareDatum = (context as Record<string, unknown>).DATA_PERBANDINGAN as Record<string, unknown>;
         }
       } catch { /* best-effort */ }
     }
@@ -326,6 +344,18 @@ export async function POST(req: NextRequest) {
       const bilangNaik = /\b(naik|rally|menguat|naiknya)\b/i.test(question);
       if (bilangTurun && chg > 0.05) ctx.premiseCheck = `PERHATIAN: user bilang turun, tapi data close terakhir ${chg > 0 ? "+" : ""}${chg}% — luruskan premis di kalimat PERTAMA sebelum analisis.`;
       else if (bilangNaik && chg < -0.05) ctx.premiseCheck = `PERHATIAN: user bilang naik, tapi data close terakhir ${chg}% — luruskan premis di kalimat PERTAMA sebelum analisis.`;
+    }
+    // Loop 23 Nov (juri eval #4): relasi close-vs-SMA saham utama dihitung SERVER
+    // (pola ihsg.arah loop 12 Nov — model terbukti bisa membalik kata di-atas/di-bawah walau angkanya benar).
+    const rpId = (v: number) => "Rp" + Math.round(v).toLocaleString("id-ID");
+    const relSma = (fld: "sma20" | "sma50" | "sma200"): string | null => {
+      const sv = typeof ctx[fld] === "number" ? (ctx[fld] as number) : null;
+      if (!close || close <= 0 || !sv || sv <= 0) return null;
+      return `${close > sv ? "di atas" : "di bawah"} ${fld.toUpperCase()} (${rpId(sv)})`;
+    };
+    const relParts = [relSma("sma20"), relSma("sma50")].filter((x): x is string => x !== null);
+    if (relParts.length > 0) {
+      ctx.relasiSma = `${relParts.join(", ")} — relasi SUDAH dihitung server: pakai APA ADANYA, DILARANG membalik kata di-atas/di-bawah-nya`;
     }
   }
 
@@ -378,7 +408,7 @@ export async function POST(req: NextRequest) {
     // Loop 18 Nov: enforceKeyLevels — support/resistance salah-digit + relasi SMA
     // terbalik diperbaiki deterministik dari data server (bug eval #1/#4).
     const finalText = linkifyBoldTickers(
-      neutralizeFollowupFraming(ensureAiDisclaimer(enforceKeyLevels(normalizeUnit(data.text), context))),
+      neutralizeFollowupFraming(ensureAiDisclaimer(enforceKeyLevels(normalizeUnit(data.text), [context, compareDatum].filter(Boolean)))),
       context,
     );
 

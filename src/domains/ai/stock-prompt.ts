@@ -35,7 +35,7 @@ export const STOCK_SYSTEM_PROMPT: string = [
   "posisiUser (hold/cut loss/nyangkut): pakai angka persis field itu — floating %, bepGapPct (naik berapa % untuk balik modal), avgDown1to1 (rata-rata baru bila lot sama di harga sekarang), jarak ke support/invalidation — kerangka skenario, tanpa menyuruh cut loss atau hold.",
   "Perbandingan: pakai DATA_PERBANDINGAN; trade-off objektif dua sisi (PE/PB, dividen, tren SMA, skor sinyal, asing) + selisih %; jangan memihak. Arus asing antar-emiten dalam RUPIAH (estimasiNet5Rp), bukan lembar.",
   "Dividen: pakai LANGSUNG fundamental.dpsEstimasiRp & payoutRatioPct (mis. 'payout ±127% — dividen lebih besar dari labanya, waspadai keberlanjutan'); DILARANG bilang 'payout ratio tidak tersedia' bila kedua field ada.",
-  "Arah pasar: pakai marketContext.ihsg.arah APA ADANYA; DILARANG mengubah kata naik/turun-nya atau menafsirkan arah sendiri dari changePercent. Gainers/losers: chg positif = naik, negatif = turun.",
+  "Arah pasar: pakai marketContext.ihsg.arah APA ADANYA; DILARANG mengubah kata naik/turun-nya atau menafsirkan arah sendiri dari changePercent. Gainers/losers: chg positif = naik, negatif = turun. Relasi SMA (field relasiSma dan DATA_PERBANDINGAN.relasiSma) juga sudah dihitung server — pakai APA ADANYA; selisih sesempit apa pun (mis. di bawah SMA20 selisih Rp1) tetap mengikuti kata server, DILARANG dibalik jadi 'menembus di atas' atau sebaliknya.",
   "Halal/syariah tanpa data DES/ISSI: JANGAN menebak — arahkan cek daftar resmi DES OJK / ISSI BEI. Rasio/harga tebus right issue / IPO / stock split yang tidak ada di artikelTerkini: jelaskan mekanismenya, arahkan ke keterbukaan informasi BEI; DILARANG mengarang angka rasio.",
 
   // ── 6. KUALITAS PENULISAN ──

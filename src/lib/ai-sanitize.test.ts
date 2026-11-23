@@ -259,3 +259,50 @@ test("angka skor bertanda & persen tidak disentuh", () => {
   const t = "skor sinyal -0,44 dan jarak support 1,2% dari harga.";
   assert.equal(enforceKeyLevels(t, CTX_INCO), t);
 });
+
+// ── Loop 23 Nov (juri eval #4): bentuk tanpa nilai + jalur COMPARE ──
+const CTX_ANTM = {
+  ticker: "ANTM.JK", close: 2670, sma20: 2680, sma50: 2915,
+};
+
+test("kasus asli eval #4: klaim 'di atas SMA20-nya' utk INCO selisih Rp1 dibalik", () => {
+  const t = "dua-duanya masih di bawah SMA20 dan SMA50 (tren jangka pendek-menengah belum pulih), tapi INCO closenya udah menembus balik di atas SMA20-nya cuma selisih Rp1 — konfirmasi paling awal kalau besok tetap di atasnya.";
+  const r = enforceKeyLevels(t, [CTX_ANTM, CTX_INCO]);
+  // INCO close 3.390 < sma20 3.505 → klaim 'di atas' salah → 'di bawah'
+  assert.equal(r.includes("di bawah SMA20-nya"), true);
+  assert.equal(r.includes("menembus balik di atas SMA20-nya"), false);
+});
+
+test("bentuk tanpa nilai: ticker paling dekat = pemilik klausa (dua klausa benar → utuh)", () => {
+  const t = "BBCA close Rp5.675 masih di atas SMA20-nya, sementara BBRI di bawah SMA20-nya.";
+  const r = enforceKeyLevels(t, [
+    { ticker: "BBCA.JK", close: 5675, sma20: 5291 },
+    { ticker: "BBRI.JK", close: 3070, sma20: 3100 },
+  ]);
+  // BBCA 5675>5291 = benar di atas; BBRI 3070<3100 = benar di bawah → teks utuh
+  assert.equal(r, t);
+});
+
+test("bentuk tanpa nilai: relasi salah pada ticker kedua dibetulkan", () => {
+  const t = "BBCA di atas SMA20-nya, sementara BBRI juga di atas SMA20-nya padahal datanya beda.";
+  const r = enforceKeyLevels(t, [
+    { ticker: "BBCA.JK", close: 5675, sma20: 5291 },
+    { ticker: "BBRI.JK", close: 3070, sma20: 3100 },
+  ]);
+  // klausa BBCA benar (5675 > 5291) → utuh; klausa BBRI salah (3070 < 3100) → dibalik
+  assert.equal(r.includes("BBCA di atas SMA20-nya"), true);
+  assert.equal(r.includes("BBRI juga di atas SMA20-nya"), false);
+  assert.equal(r.includes("BBRI juga di bawah SMA20-nya"), true);
+});
+
+test("bentuk tanpa nilai: single-saham tanpa ticker eksplisit tetap ter-ground", () => {
+  const t = "Momentumnya oke, sudah di atas SMA20-nya dan MACD positif.";
+  const r = enforceKeyLevels(t, { ticker: "INCO.JK", close: 3390, sma20: 3505 });
+  assert.equal(r.includes("di bawah SMA20-nya"), true);
+});
+
+test("kalimat banding generik tanpa ticker (dua kandidat) tetap dibiarkan", () => {
+  const t = "dua-duanya masih di bawah SMA20 dan SMA50, tapi satu mendekat.";
+  const r = enforceKeyLevels(t, [CTX_ANTM, CTX_INCO]);
+  assert.equal(r, t);
+});
