@@ -1642,3 +1642,30 @@ EVAL: 12/12 ✅ (rerun pasca-bookkeeping)
 - deploy hash: n/a (host-script) · Rollback: cp scratch/statejson-old-backup-1122.py ~/.hermes/scripts/statejson.py (+ rm sibling symlink, restore *.bak-drift14-1122)
 - verify bukti: RED failing-first exit-0 (kode LAMA robohkan symlink via jalur library — scratch/statejson-red-1122.py) · selftest BARU 10/10 PASS (S1 symlink utuh+.version repo · S2 stale-base DITOLAK file tak berubah · S3 fresh OK · S4 REJECT-DRIFT · S5 lock re-entrant · S6 CLI e2e+revert · S2b MONOTONIC aktif) · postinstall-probe symlink_utuh=True · show tk-queue v881/tk-backlog v108 sinkron dgn sibling · flip dogfood v881→v882 via skrip baru OK · reslot_guard import OK · lint_all 0 hard
 - QA: verdict formal = Sentinel-2200-1122 · impact_check_due: 2026-11-25 (cek journal monotonic pasca ~24h tulisan org + backlog_health bersih)
+
+## 2026-11-22 — ops-2026-11-22-02 (ops/BUGFIX+TRUST)
+- task-id: ops-2026-11-22-02 · type: ops · PRD: n/a (self-dispatch CEO 22 Nov)
+- deploy hash: n/a (host-script 0 deploy; commit repo 4cee6f8 scripts/sync-idx-stocks.ts)
+- verify bukti: idx-sync.log launchd-run "Mode: tv-addonly | Added:0 Removed:0 Unchanged:939 | Complete." + launchctl list "- 0 com.teknikalid.idx-sync" + DB Stock 939 aktif|513 nonaktif stabil (baseline 939|511 + 2 DIRE filter-leak yang self-healed via service, net-drift 0)
+- QA: self-verify bukti fisik (H3: verdict formal Sentinel 22:00); failing-first = repro 401 launchd + DIRE leak run-1 tertangani sebelum final
+- impact_check_due: 2026-11-23 (Senin 06:00 run pertama terjadwal — cek idx-sync.log bersih + mode)
+- pos: [BUGFIX][TRUST] · pilar: TRUST (universe emiten segar)
+
+## 2026-11-22 — ops-2026-11-22-03 + ops-2026-11-22-04 (ops/GROWTH analisis read-only)
+- task-id: ops-2026-11-22-03 · type: ops (analisis) · PRD: n/a (dispatch COUNCIL-1122)
+- deploy hash: n/a (0 deploy 0 build 0 SQL-write, DB read-only)
+- verify bukti: SQL replay PageView bot-vs-other per hari 10-22 Nov (bot-whale 502→135 PV; human 148→42/hari); whale table first/last/PV/IP-count/UA (7 aktor: cluster CDP Android-10-K 34/15/4 IP, headless X11, Mac 2-IP scraper); referrer l.threads.com 15/hari→0 sejak 20 Nov; GSC 28d impr 785→806 klik 16 stabil; jobs.json 87a2b968454c last_run 22 Nov 10:31 ok + 3 file output mingguan
+- QA: self-verify bukti fisik (H3: verdict formal Sentinel 22:00) · impact_check_due: n/a (analysis)
+- pos: [MARKETING]/[KONVERSI] · pilar: GROWTH (verdict driver trafik → mix konten Mandor)
+- task-id: ops-2026-11-22-04 · type: ops · pos: [MARKETING] · pilar: GROWTH
+- verify bukti: cron Evergreen v2 JALAN 8/15/22 Nov (premis silent-skip SALAH — repeat.completed=2 menyesatkan audit); post 22 Nov "220 naik vs 464 turun" EXACT vs DB breadth 20 Nov · impact_check_due: n/a
+- 2026-11-23 08:0x CTO-PAGI-1123: qa-2026-11-23-01 done — brief-23 3-klaim-fatal dipatch 3 kolom (unit FF lembar↔rupiah GOTO/TLKM/BBCA/MBMA + arah cross GGRM/SRTG/KING + excerpt/title stale), H2 dua-nol DB+live, replay gate PASS, backup scratch/qa-23-01/; prd-21-01 in_train T-1123-M bukti build @1b0a0b9. 0 deploy 0 build-org-track.
+
+## [2026-11-23 18:45] cto-sore-1645-1123 — ops-2026-11-23-01: sre_brief.py classifier noise-free 3-kelas (host-script, 0 deploy)
+- task-id: ops-2026-11-23-01 | type: ops (P2 TRUST/SRE-INSTRUMEN) | PRD: gabung sre-2026-11-03-2 + sre-2026-11-21-1 + sre-2026-18-21-2 | deploy: none (host-script)
+- Deliverable: QUOTA_NOISE_RE (429/rate_limit/Usage limit reached → UPSTREAM_QUOTA terpisah, kapan pun) + DEPLOY_ENOENT_RE window StartedAt−60s..+600s + AUTH_NOISE_RE langsung di hitungan errors (bukan cuma window restart) + _parse_utc() + split_noise() murni + no-ts merge ke cluster sebelumnya (sre-2026-11-21-2) + output triple raw/noise-window/filtered + gate --selftest fixture dua arah.
+- DONE WHEN: selftest 8/8 PASS exit-0 [(a) 21Nov real=0/auth=3/quota=3 verdict bukan-REAL (b) 3Nov deploy_window=7/quota=3/real=0 (b2) ENOENT-luar-window tetap real≥7 (c) injeksi error asli → REAL=1 (d) no-ts → 1 cluster x3 (e) legacy path utuh] · live run exit-0: app CLEAN raw=0; worker REAL 2 (z.ai 500 internal-network + Request-aborted, job market_intel 06:32) — by design tetap REAL, temuan baru kelas upstream-500 utk SRE Rabu.
+- Bukti fisik: git log -1 -- docs/agent-org/ops/sre_brief.py (commit slot ini) · lint_all 0 hard 0 warn · live /tmp/sre_live_1123.txt exit-0 · backup .bak-20261123-1836-ops23-01 + .bak-20261116-idea153 · queue v906→v907 (statejson, actor CTO-SORE-1123) · mirror repo synced md5.
+- Caller-impact: pemanggil = SRE cron 52522478db5f (Rabu 09:30) via skill; fungsi lama signature+kompatibel (param optional noise_parts) — 0 perubahan pemanggil.
+- SEC GATE: N/A (host-script read-only; 0 auth/input/db-write/money). Pilar: TRUST (SRE brief = sumber kebenaran ops).
+- impact_check_due: 2026-11-26 (SRE brief Rabu 09:30 pertama pakai classifier baru — verdict noise terfilter, z.ai-500 muncul sebagai REAL jika kambuh).
