@@ -364,12 +364,16 @@ export async function POST(req: NextRequest) {
     // RT-01 red-team 30 Okt: glmCall TIDAK lagi terkunci withTicket("mlx") (serial maxConcurrent=1
     // → seluruh chat saham antre 1-per-1 + 429 QueueFull saat 1 request lambat). GLM cloud = paralel;
     // withTicket hanya utk jalur MLX fallback (serial di Mac mini).
+    // Lapis-9 (loop 24 Nov): pasarCtx di-hoist — allowlist linkify finalText mencakup
+    // ticker asing dari marketContext, bukan cuma context emiten + DATA_PERBANDINGAN.
+    let pasarCtxShared: Record<string, unknown> | null = null;
     const data = await (async (): Promise<{ ok: boolean; text: string; ms: number; provider?: string }> => {
       let glmErr: string | null = null;
       if (mode === "ask" || mode === "summarize") {
         try {
           // juri Claude 30 Okt: konteks pasar + tanggal wajib — saham tidak hidup sendirian
-          const pasarCtx = await buildPasarContext().catch(() => null);
+          pasarCtxShared = await buildPasarContext().catch(() => null);
+          const pasarCtx = pasarCtxShared;
           const ctx = { ...context, marketContext: pasarCtx ? { ihsg: pasarCtx.ihsg, asingNetSellTop: pasarCtx.foreignNetSell, asingNetBuyTop: pasarCtx.foreignNetBuy } : null, asOf: new Date().toISOString().slice(0, 10), ...(tickerRescue ? { tickerCorrection: `User menulis "${tickerRescue.from}" — itu typo; ticker yang benar adalah ${tickerRescue.to}. Konfirmasi koreksi di kalimat PERTAMA ("Sepertinya maksudnya ${tickerRescue.to} ya"), lalu analisa ${tickerRescue.to} LANGSUNG dengan data teknikal/fundamental yang sudah ada di data — DILARANG berkata data tidak tersedia atau minta user kirim data.` } : {}) };
           const text = await glmCall(ctx, mode, question, chatHistory, shouldUseNewbieCompact({ authed, mode, historyLength: chatHistory.length }));
           return { ok: true, text, ms: Date.now() - __t0, provider: "glm-flash" };
@@ -407,9 +411,11 @@ export async function POST(req: NextRequest) {
     // Loop 11 Nov: linkify bold-ticker dari allowlist context (utama + compare).
     // Loop 18 Nov: enforceKeyLevels — support/resistance salah-digit + relasi SMA
     // terbalik diperbaiki deterministik dari data server (bug eval #1/#4).
+    // Loop 24 Nov: allowlist += marketContext (lapis-9) — ticker asing yang disebut
+    // jawaban ikut ber-link; IHSG di-exclude di collectTickers (indeks, bukan emiten).
     const finalText = linkifyBoldTickers(
       neutralizeFollowupFraming(ensureAiDisclaimer(enforceKeyLevels(normalizeUnit(data.text), [context, compareDatum].filter(Boolean)))),
-      context,
+      [context, compareDatum, pasarCtxShared].filter(Boolean),
     );
 
     // flywheel (owner 30 Okt): log QA fire-and-forget

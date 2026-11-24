@@ -136,6 +136,51 @@ test("allowlist kosong → teks utuh tanpa perubahan", () => {
   assert.equal(linkifyBoldTickers(t, { foo: "bar" }), t);
 });
 
+// ─── lapis-9 (loop 24 Nov): allowlist += konteks pasar ───
+test("ticker asing dari pasarCtx ikut ber-link (kasus nyata eval #5/#7)", () => {
+  const t = "Asing net buy **BBCA** Rp409 miliar dan **BMRI** Rp168 miliar; keluar dari **TLKM** dan **TPIA**.";
+  const pasar = {
+    ihsg: { close: 5241.58, arah: "IHSG naik 0,49% ke 5.241,58" },
+    foreignNetBuy: [{ ticker: "BBCA", netRp: 409.0 }, { ticker: "BMRI", netRp: 168.02 }],
+    foreignNetSell: [{ ticker: "TLKM", netRp: -57.03 }, { ticker: "TPIA", netRp: -41.2 }],
+  };
+  const r = linkifyBoldTickers(t, [[{ ticker: "ACES" }], pasar]);
+  assert.equal(r.includes("[BBCA](/stocks/BBCA.JK)"), true);
+  assert.equal(r.includes("[BMRI](/stocks/BMRI.JK)"), true);
+  assert.equal(r.includes("[TLKM](/stocks/TLKM.JK)"), true);
+  assert.equal(r.includes("[TPIA](/stocks/TPIA.JK)"), true);
+});
+
+test("IHSG dari pasarCtx TIDAK pernah ber-link (indeks, bukan emiten)", () => {
+  const t = "**IHSG** naik ke 5.241,58 hari ini.";
+  const pasar = { ihsg: { arah: "IHSG naik 0,49%", ticker: "IHSG" } };
+  const r = linkifyBoldTickers(t, pasar);
+  assert.equal(r.includes("[IHSG](/stocks/IHSG.JK)"), false);
+  assert.equal(r, t);
+});
+
+test("multi-source: array source dengan nested stock objects terkumpul semua", () => {
+  const t = "**BBRI** dan **BBCA** dibandingkan.";
+  const r = linkifyBoldTickers(t, [{ ticker: "BBRI.JK" }, [{ ticker: "BBCA" }]]);
+  assert.equal(r.includes("[BBRI](/stocks/BBRI.JK)"), true);
+  assert.equal(r.includes("[BBCA](/stocks/BBCA.JK)"), true);
+});
+
+test("token bukan pola 4-kapital tak masuk allowlist; IHSG di-exclude walau di-source", () => {
+  const t = "**IHSG** dan **jkse** dan **Bca** tetap polos.";
+  const pasar = { ihsg: { ticker: "IHSG", source: "db" }, catatan: "jkse" };
+  const r = linkifyBoldTickers(t, pasar);
+  assert.equal(r, t);
+});
+
+test("regresi: listing screener tetap ber-link via stocks[] (perilaku lama utuh)", () => {
+  const t = "**ARTA** skor 0,72 paling menonjol.";
+  const stocks = [{ ticker: "ARTA", name: "PT" }];
+  const r = linkifyBoldTickers(t, stocks);
+  assert.equal(r.includes("[ARTA](/stocks/ARTA.JK)"), true);
+});
+
+
 // ─── normalizeUnit (loop 16 Nov): konsistensi satuan "M" → "miliar" ───
 import { normalizeUnit } from "./ai-sanitize";
 

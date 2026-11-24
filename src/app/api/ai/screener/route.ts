@@ -335,10 +335,15 @@ export async function POST(req: NextRequest) {
     // Provider chain (owner 30 Okt): glm-5.3-flash PRIMARY + inject PasarSnapshot;
     // MLX fallback bila GLM gagal. single-flight tetap utk dedupe pertanyaan sama.
     const __t0 = Date.now(); // flywheel: ukur latency nyata (bug lama: path GLM hardcode ms:0 → p95 AiChatLog selalu 0)
+    // Lapis-9 (loop 24 Nov): konteks pasar di-hoist supaya allowlist linkify di bawah
+    // mencakup ticker asing/movers (eval #4/#5/#7: BBCA/BMRI bold polos tanpa link
+    // karena cuma ada di DATA PASAR, bukan di stocks[] hasil preset).
+    let pasarCtx: Record<string, unknown> | null = null;
     const data = await singleFlight(`mlx-sc:${cacheKey}`, async () => {
       let glmText: string | null = null;
       try {
-        const pasar = await buildPasarContext();
+        pasarCtx = await buildPasarContext();
+        const pasar = pasarCtx;
         const intentHint =
           intent === "market_ihsg"
             ? "INTENT=MARKET: jawab kondisi & mekanisme pergerakan IHSG/pasar dari DATA PASAR (IHSG, movers, asing); jangan menyodorkan daftar sinyal saham kecuali sebagai penggerak pasar."
@@ -375,9 +380,11 @@ export async function POST(req: NextRequest) {
     // Loop 11 Nov: linkify bold-ticker dari allowlist data server (konsistensi format).
     // Loop 16 Nov: normalizeUnit — "Rp X M" → "Rp X miliar" (lapis-4 deterministik).
     // Loop 18 Nov: enforceKeyLevels — S/R salah-digit + relasi SMA terbalik (lapis-7).
+    // Loop 24 Nov: allowlist += konteks pasar (lapis-9) — ticker asing/movers yang
+    // disebut jawaban dari DATA PASAR kini ikut ber-link, bukan cuma stocks[] preset.
     const finalText = linkifyBoldTickers(
       neutralizeFollowupFraming(ensureAiDisclaimer(enforceKeyLevels(normalizeUnit(data.text ?? ""), stocks))),
-      stocks,
+      [stocks, pasarCtx].filter(Boolean),
     );
     const payload = {
       ok: true,

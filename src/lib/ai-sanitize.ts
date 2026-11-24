@@ -99,7 +99,12 @@ function collectTickers(o: unknown, out: Set<string>): void {
   }
   if (typeof o === "string") {
     const s = o.replace(/\.JK$/i, "").trim();
-    if (/^[A-Z]{4}$/.test(s)) out.add(s);
+    if (/^[A-Z]{4}$/.test(s)) {
+      // Lapis-9 (loop 24 Nov): IHSG = indeks, bukan emiten — /stocks/IHSG.JK tidak ada.
+      // Masuk via allowlist pasar-context (field ihsg) → jangan pernah di-linkify.
+      if (s.toUpperCase() === "IHSG") return;
+      out.add(s);
+    }
   }
 }
 
