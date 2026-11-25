@@ -55,8 +55,17 @@ export default function PrivacyPage() {
         <h2 className="text-lg font-semibold text-text-primary">Third-Party Services</h2>
         <p>
           Stock data is fetched from Yahoo Finance. Your interaction with TeknikalID does not
-          send any personal data to Yahoo Finance. We do not use advertising networks, social
-          media trackers, or any other third-party tracking services.
+          send any personal data to Yahoo Finance. Google AdSense may serve ads on article
+          pages; as with any advertising network, Google may use cookies subject to your{" "}
+          <a
+            href="https://policies.google.com/technologies/ads"
+            className="text-accent hover:underline"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Google Ads settings
+          </a>
+          . We do not use social media trackers or any other third-party tracking services.
         </p>
       </section>
 

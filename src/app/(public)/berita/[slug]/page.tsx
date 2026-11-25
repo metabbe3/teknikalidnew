@@ -19,6 +19,7 @@ import { RelatedSignals } from "@/components/berita/related-signals";
 import { TelegramSubscribeCta } from "@/components/telegram/subscribe-cta";
 import { GuestSellModal } from "@/components/telegram/guest-sell-modal";
 import { UhuAskCtaLink } from "@/components/uhu/uhu-provider";
+import { AdSlot } from "@/components/ads/ad-slot";
 import { decimalToNumber, bigIntToNumber } from "@/lib/serialize";
 import { isStaleArticle, DATA_SOURCE_LABEL } from "@/domains/article/article-freshness";
 
@@ -485,9 +486,15 @@ export default async function BeritaArticlePage({
                     <MessageCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     {primaryClean ? `Analisa ${primaryClean} di Bot` : "Tanya AI di Bot Telegram"}
                   </span>
-                  <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  <ChevronRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 </UhuAskCtaLink>
               </div>
+
+              {/* Slot iklan bawah artikel — ads-2026-11-26-01. Dormant sampai
+                  NEXT_PUBLIC_ADSENSE_SLOT_BERITA diisi dari AdSense console;
+                  slot belum ada di console = render null (nol CLS, nol ruang
+                  kosong). */}
+              <AdSlot slotId={process.env.NEXT_PUBLIC_ADSENSE_SLOT_BERITA} />
 
               {/* Jembatan analisa teknikal emiten yang dibahas (Batch C) */}
               <div className="mt-8 p-4 sm:p-5 rounded-xl border border-border bg-bg-card flex flex-col sm:flex-row sm:items-center justify-between gap-3">
