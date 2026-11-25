@@ -8,9 +8,21 @@ import { recordApiRequest } from "@/lib/api-traffic-log";
 import { recordApiLatency } from "@/lib/api-latency-log";
 import { accessLimitedResponse, shouldEscalateCgnat } from "@/lib/access-limit";
 
+// ads-2026-11-26-01: domain Google AdSense dibuka di CSP (auto-ads + display).
+// Google menyarankan script + connect + frame; adsbygoogle juga lazy-load
+// worker/iframe dari domain *.googlesyndication.com dan googleads.g.doubleclick.net.
+const ADSENSE_DIRECTIVES = [
+  "https://pagead2.googlesyndication.com",
+  "https://*.googlesyndication.com",
+  "https://googleads.g.doubleclick.net",
+  "https://*.doubleclick.net",
+  "https://tpc.googlesyndication.com",
+  "https://www.google.com",
+];
+
 const cspScriptSrc = process.env.NODE_ENV === "production"
-  ? "script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com"
-  : "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://static.cloudflareinsights.com";
+  ? `script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com ${ADSENSE_DIRECTIVES.join(" ")}`
+  : `script-src 'self' 'unsafe-inline' 'unsafe-eval' https://static.cloudflareinsights.com ${ADSENSE_DIRECTIVES.join(" ")}`;
 
 const securityHeaders = {
   "Content-Security-Policy": [
@@ -18,12 +30,17 @@ const securityHeaders = {
     cspScriptSrc,
     "style-src 'self' 'unsafe-inline'",
     // lh3.googleusercontent.com = Google account avatars (NextAuth profile images).
-    "img-src 'self' data: blob: https://lh3.googleusercontent.com",
+    // + Google AdSense creatives (img-src ads-2026-11-26-01).
+    "img-src 'self' data: blob: https://lh3.googleusercontent.com https://*.googlesyndication.com https://*.doubleclick.net https://www.google.com",
     "font-src 'self'",
-    "connect-src 'self' ws: wss:",
+    "connect-src 'self' ws: wss: https://pagead2.googlesyndication.com https://*.googlesyndication.com https://googleads.g.doubleclick.net https://*.doubleclick.net",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
+    // frame-src: iframe Google AdSense (ads-2026-11-26-01). X-Frame-Options DENY
+    // hanya mengatur HALAMAN kita di-embed orang; tidak memblokir kita menampilkan
+    // iframe pihak ketiga.
+    "frame-src https://tpc.googlesyndication.com https://googleads.g.doubleclick.net https://*.doubleclick.net",
     "frame-ancestors 'none'",
   ].join("; "),
   "Strict-Transport-Security": "max-age=63072000; includeSubDomains; preload",
