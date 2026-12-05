@@ -1,42 +1,40 @@
 import Link from "next/link";
-import { MessageCircle, Sparkles } from "lucide-react";
-import { UhuAskCtaLink } from "@/components/uhu/uhu-provider";
+import { Bell, BookOpen } from "lucide-react";
 
 /**
- * Blok CTA "Tanya AI" untuk landing SEO — server component (no JS needed).
- * question: contoh pertanyaan spesifik halaman (muncul sebagai tombol sekunder).
+ * Blok CTA Screener, Akademi & Alert Telegram untuk landing SEO — server component.
  */
 export function AskAiCta({ question }: { question: string }) {
-  const href = `/stocks?view=screener&ask=${encodeURIComponent(question)}`;
   return (
     <div className="mt-8 rounded-lg border border-border bg-accent/5 p-5">
       <div className="flex items-start gap-3">
-        <Sparkles className="text-2xl h-8 w-8 text-accent" aria-hidden />
+        <Bell className="mt-0.5 h-6 w-6 text-accent shrink-0" aria-hidden />
         <div className="flex-1">
-          <p className="font-semibold">Tanya AI — gratis, tanpa login</p>
+          <p className="font-semibold text-text-primary">
+            Pantau Sinyal &amp; Pelajari Strateginya
+          </p>
           <p className="mt-1 text-sm text-muted-foreground">
-            Bingung mulai dari mana? Tanya langsung dalam bahasa sehari-hari — AI menjawab
-            dari data pasar terbaru, bukan karangan.
+            {question} — saring saham sesuai kriteria teknikal Anda secara gratis, atau pasang
+            notifikasi otomatis di Telegram saat level harga penting tercapai.
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
-            <UhuAskCtaLink
-              guestHref="/agent"
-              data-engagement="funnel_askAiCtaBot"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent/90"
-            >
-              <MessageCircle className="h-4 w-4" aria-hidden="true" /> Tanya langsung di Telegram AI — gratis 3x
-            </UhuAskCtaLink>
-            <Link
-              href={href}
-              className="rounded-lg border border-accent/40 bg-accent/10 px-4 py-2 text-sm font-semibold text-accent hover:bg-accent/20"
-            >
-              {question}
-            </Link>
             <Link
               href="/stocks?view=screener"
-              className="rounded-lg border border-border px-4 py-2 text-sm font-semibold text-text-primary hover:bg-hover"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent/90"
             >
-              Lihat semua topik →
+              Buka Screener Lengkap →
+            </Link>
+            <Link
+              href="/akademi"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-accent/40 bg-accent/10 px-4 py-2 text-sm font-semibold text-accent hover:bg-accent/20"
+            >
+              <BookOpen className="h-4 w-4" aria-hidden="true" /> Belajar di Akademi
+            </Link>
+            <Link
+              href="/agent"
+              className="rounded-lg border border-border px-4 py-2 text-sm font-semibold text-text-primary hover:bg-bg-hover"
+            >
+              Alert Telegram 24/7
             </Link>
           </div>
         </div>

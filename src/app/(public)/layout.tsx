@@ -5,7 +5,6 @@ import { PageViewTracker } from "@/components/admin/page-view-tracker";
 import { RegistrationBottomSheet } from "@/components/ui/registration-bottom-sheet";
 import { OnboardingWizard } from "@/components/ui/onboarding-wizard";
 import { UhuProvider } from "@/components/uhu/uhu-provider";
-import { UhuFab } from "@/components/uhu/uhu-fab";
 
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -18,7 +17,6 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
         <Footer />
         <RegistrationBottomSheet />
         <OnboardingWizard />
-        <UhuFab />
       </div>
     </UhuProvider>
   );

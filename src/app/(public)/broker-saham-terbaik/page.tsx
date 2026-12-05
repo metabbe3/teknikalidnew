@@ -4,6 +4,7 @@ import { PageHero } from "@/components/layout/page-hero";
 import Link from "next/link";
 import { SITE_URL } from "@/lib/constants";
 import { AdsenseScript } from "@/components/ads/adsense-script";
+import { BrokerFeeCalculator } from "@/components/broker/broker-fee-calculator";
 
 export const metadata: Metadata = {
   title: "Perbandingan Broker Saham Terbaik 2026 — Fee Termurah & Aplikasi Terbaik",
@@ -185,6 +186,7 @@ export default function BrokerComparisonPage() {
         description="Bandingkan fee, minimum deposit, dan fitur semua broker saham Indonesia untuk trading IDX."
       />
       <div className="mx-auto max-w-5xl px-4 py-8">
+        <BrokerFeeCalculator />
 
         {/* Comparison Table */}
         <div className="mt-6 overflow-x-auto">

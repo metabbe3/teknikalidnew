@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Check } from "lucide-react";
-import { HargaFreeCta } from "@/components/harga/harga-free-cta";
 import { buildCustomFaqJsonLd } from "@/lib/faq-jsonld";
 import { safeJsonLd } from "@/lib/safe-json-ld";
 import {
@@ -39,8 +39,9 @@ export default function HargaPage() {
             Harga Langganan Teknikal.id
           </h1>
           <p className="mx-auto max-w-2xl text-sm sm:text-base text-text-secondary leading-relaxed">
-            Gunakan fitur analisa teknikal dan Tanya AI di web gratis selamanya, atau
-            upgrade ke asisten bot Telegram untuk pantauan watchlist dan alert level harga otomatis 24/7.
+            Gunakan chart interaktif, screener saham IDX, dan panduan Akademi di web gratis
+            selamanya, atau upgrade ke bot Telegram untuk pantauan watchlist dan alert level harga
+            otomatis 24/7.
           </p>
         </section>
 
@@ -122,7 +123,12 @@ export default function HargaPage() {
                 {/* CTA Action */}
                 <div className="pt-6 mt-6 border-t border-border/40">
                   {isFree ? (
-                    <HargaFreeCta />
+                    <Link
+                      href="/stocks"
+                      className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-border bg-bg-surface px-4 py-2.5 text-sm font-semibold text-text-primary transition-colors hover:border-accent hover:text-accent press-scale"
+                    >
+                      Mulai Analisa Gratis di Web →
+                    </Link>
                   ) : (
                     <div>
                       <a

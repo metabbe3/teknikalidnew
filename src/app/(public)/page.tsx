@@ -30,7 +30,6 @@ import { GuestSellModal } from "@/components/telegram/guest-sell-modal";
 import { MarketBreathStrip } from "@/components/ui/market-breath-strip";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Zap } from "lucide-react";
-import { HeroAiCta } from "@/components/home/hero-ai-cta";
 import { AdsenseScript } from "@/components/ads/adsense-script";
 
 const HeroSearch = dynamicImport(
@@ -348,9 +347,8 @@ export default async function HomePage() {
             {/* Owner 24 Okt: cari saham langsung dari homepage — hemat 1 step ke /stocks */}
             <div className="mt-7">
               <HeroSearch />
-              {/* Wave-2 Item 4: AI discovery text dengan tone 'kamu' */}
               <p className="mt-2.5 text-xs text-text-tertiary">
-                Belum tahu mau cari saham apa? Kamu bisa tanya langsung ke AI kami di bawah.
+                Cari emiten BEI (BBCA, BBRI, TLKM), saring lewat Screener, atau pelajari indikator di Akademi.
               </p>
             </div>
 
@@ -362,25 +360,24 @@ export default async function HomePage() {
               >
                 Analisa Sekarang
               </Link>
-              {/* Wave-2 Item 4: Tombol sekunder Tanya AI */}
-              <HeroAiCta />
               <Link
                 href="/stocks?view=screener"
                 className="inline-flex items-center gap-2 bg-bg-primary text-text-primary border border-border px-6 py-3 rounded-xl font-semibold hover:border-accent/40 transition-colors press-scale"
               >
                 Coba Screener
               </Link>
-              <a
-                href="https://t.me/TeknikalidAgentBot?start=kopi_homehero"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 text-text-primary/80 px-4 py-3 rounded-xl font-medium hover:text-[#229ED9] transition-colors"
+              <Link
+                href="/akademi"
+                className="inline-flex items-center gap-2 bg-bg-primary text-text-primary border border-border px-5 py-3 rounded-xl font-semibold hover:border-accent/40 transition-colors press-scale"
               >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="text-[#229ED9]">
-                  <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z" />
-                </svg>
-                Ikuti Channel Telegram
-              </a>
+                Belajar di Akademi
+              </Link>
+              <Link
+                href="/aliran-dana-asing"
+                className="inline-flex items-center gap-2 text-text-primary/80 px-4 py-3 rounded-xl font-medium hover:text-accent transition-colors"
+              >
+                Aliran Dana Asing →
+              </Link>
             </div>
           </div>
 

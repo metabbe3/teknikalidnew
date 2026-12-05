@@ -7,7 +7,7 @@ const navLinks = [
   { href: "/stocks?view=screener", label: "Screener" },
   { href: "/berita", label: "Berita & Analisis" },
   { href: "/akademi", label: "Akademi Saham" },
-  { href: "/agent", label: "Analisa AI" },
+  { href: "/agent", label: "Bot Telegram" },
   { href: "/harga", label: "Harga" },
 ];
 

@@ -3,7 +3,7 @@ import { safeJsonLd } from "@/lib/safe-json-ld";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { GLOSSARY_TERMS } from "@/lib/glossary-terms";
-import { GLOSSARY_DEEP_DIVES } from "@/lib/glossary-deep-dives";
+import { GLOSSARY_DEEP_DIVES, passesDepthGate } from "@/lib/glossary-deep-dives";
 import { GlossaryExample } from "@/components/glossary/glossary-example";
 import { SITE_URL } from "@/lib/constants";
 import { ChevronRight, ArrowLeft, BookOpen } from "lucide-react";
@@ -43,6 +43,7 @@ export async function generateMetadata({
     title,
     description,
     alternates: { canonical: `/akademi/glosarium/${slug}` },
+    ...(passesDepthGate(entry) ? {} : { robots: { index: false, follow: true } }),
     openGraph: {
       title,
       description,

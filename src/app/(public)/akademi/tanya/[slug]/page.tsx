@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { faqService } from "@/domains/faq/faq.service";
 import { SITE_URL } from "@/lib/constants";
-import { ChevronRight, ArrowLeft, MessageCircleQuestion, Sparkles, Users } from "lucide-react";
+import { ChevronRight, ArrowLeft, MessageCircleQuestion, Users } from "lucide-react";
 import { VoteButtons } from "@/components/faq/vote-buttons";
 
 const CATEGORY_COLORS: Record<string, string> = {
@@ -135,11 +135,13 @@ export async function generateMetadata({
 
   const description = question.metaDescription || question.shortAnswer.slice(0, 160);
   const ogImage = `${SITE_URL}/api/og?title=${encodeURIComponent(question.question)}&type=faq`;
+  const answerLen = (question.longAnswer ?? question.shortAnswer ?? "").length;
 
   return {
     title: `${question.question} — Tanya Jawab`,
     description,
     alternates: { canonical: `/akademi/tanya/${slug}` },
+    ...(answerLen < 1500 ? { robots: { index: false, follow: true } } : {}),
     openGraph: {
       title: question.question,
       description,
@@ -210,7 +212,6 @@ export default async function FAQQuestionPage({
     ],
   };
 
-  const isAIGenerated = question.source === "AI_GENERATED";
   const conceptBridge = getFaqConceptBridge(question);
 
   return (
@@ -373,17 +374,8 @@ export default async function FAQQuestionPage({
 
           {/* Source badge */}
           <div className="flex items-center gap-2 mb-8 text-sm flex-wrap">
-            {isAIGenerated ? (
-              <>
-                <Sparkles className="h-4 w-4 text-accent" />
-                <span className="text-text-tertiary">Dijawab oleh AI</span>
-              </>
-            ) : (
-              <>
-                <Users className="h-4 w-4 text-accent" />
-                <span className="text-text-tertiary">Dijawab oleh tim</span>
-              </>
-            )}
+            <Users className="h-4 w-4 text-accent" />
+            <span className="text-text-tertiary">Tim Editorial TeknikalID</span>
             <span className="text-text-tertiary/50 mx-1">|</span>
             <span className="text-text-tertiary text-xs font-mono">
               {new Intl.DateTimeFormat("id-ID", {
