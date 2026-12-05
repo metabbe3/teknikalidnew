@@ -39,6 +39,36 @@ export const articleRepository = {
   },
 
   /**
+   * Display-surface market brief for / and /berita: includes the newest
+   * market-wide brief, daily analyst recap (analis-pagi / analis-sore), or
+   * foreign-flow brief so the homepage/berita hero stays current even when
+   * brief-pasar-idx-* has not published separately.
+   */
+  findLatestFeaturedMarketBrief(includeContent = false) {
+    return prisma.article.findFirst({
+      where: {
+        status: ArticleStatus.PUBLISHED,
+        isListed: true,
+        OR: [
+          { articleType: ArticleType.NEWS, tickerTag: null },
+          { slug: { startsWith: "analis-pagi-" } },
+          { slug: { startsWith: "analis-sore-" } },
+          { slug: { startsWith: "aliran-dana-asing-" } },
+        ],
+      },
+      orderBy: { publishedAt: "desc" },
+      select: {
+        id: true,
+        slug: true,
+        title: true,
+        excerpt: true,
+        publishedAt: true,
+        ...(includeContent ? { content: true } : {}),
+      },
+    });
+  },
+
+  /**
  * prd-2026-11-19-01: seri artikel harian "Aliran Dana Asing Hari Ini"
  * (DAILY_SNAPSHOT market-wide, slug aliran-dana-asing-YYYY-MM-DD).
  * Dedupe per sesi data — bukan hari kalender — pasca preseden brief WIB-day

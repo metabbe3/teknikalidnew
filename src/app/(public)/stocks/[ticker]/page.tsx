@@ -155,6 +155,7 @@ export async function generateMetadata({
       `sinyal ${name}`,
     ],
     alternates: { canonical: canonicalPath },
+    ...(stock.stock.isActive === false ? { robots: { index: false, follow: true } } : {}),
     openGraph: {
       title,
       description: description,

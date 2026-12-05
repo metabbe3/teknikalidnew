@@ -16,6 +16,8 @@ const navLinks = [
   { href: "/", label: "Beranda" },
   { href: "/stocks", label: "Saham" },
   { href: "/stocks?view=screener", label: "Screener" },
+  { href: "/berita", label: "Berita" },
+  { href: "/akademi", label: "Akademi" },
   { href: "/agent", label: "Analisa AI" },
   { href: "/harga", label: "Harga" },
 ];
@@ -24,13 +26,13 @@ export { navLinks as headerNavLinks };
 
 // Tools demoted from main nav (low use: compare 2 views, paper-trading 13). Kept reachable.
 const toolLinks = [
-  { href: "/berita", label: "Berita & Analisis" },
-  { href: "/akademi", label: "Akademi" },
   { href: "/pasar", label: "Koran Pasar Live" },
   // ret-qw6 (riset retensi): 3 landing evergreen baru masuk nav utama
   { href: "/kalender-dividen", label: "Kalender Dividen" },
   { href: "/aliran-dana-asing", label: "Aliran Dana Asing" },
   { href: "/indeks", label: "Indeks LQ45 & JII" },
+  { href: "/laporan-pasar", label: "Laporan Mingguan" },
+  { href: "/broker-saham-terbaik", label: "Broker Saham Terbaik" },
   { href: "/track-record", label: "Riwayat Akurasi Sinyal" },
   { href: "/trading-plan", label: "Trading Plan" },
   { href: "/market-structure", label: "Arah Tren Pasar" },

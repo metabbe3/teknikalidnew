@@ -5,6 +5,8 @@ const navLinks = [
   { href: "/", label: "Beranda" },
   { href: "/stocks", label: "Saham" },
   { href: "/stocks?view=screener", label: "Screener" },
+  { href: "/berita", label: "Berita & Analisis" },
+  { href: "/akademi", label: "Akademi Saham" },
   { href: "/agent", label: "Analisa AI" },
   { href: "/harga", label: "Harga" },
 ];
@@ -19,6 +21,7 @@ const marketToolLinks = [
   { href: "/bottom-fishing", label: "Radar Saham Diskon" },
   { href: "/swing", label: "Setup Swing Hari Ini" },
   { href: "/laporan-pasar", label: "Laporan Pasar Mingguan" },
+  { href: "/broker-saham-terbaik", label: "Broker Saham Terbaik" },
   { href: "/pasar", label: "Koran Pasar Live" },
 ];
 

@@ -8,6 +8,7 @@ import { PageHero } from "@/components/layout/page-hero";
 import { FAQTabSection } from "@/components/faq/faq-tab-section";
 import { QuestionStatus } from "@/generated/prisma/client";
 import { AkademiGrid } from "./akademi-grid";
+import { AdsenseScript } from "@/components/ads/adsense-script";
 import dynamicImport from "next/dynamic";
 const LearningPath = dynamicImport(
   () => import("@/components/akademi/learning-path").then((m) => ({ default: m.LearningPath })),
@@ -138,6 +139,7 @@ export default async function AkademiPage({
 
   return (
     <>
+      <AdsenseScript />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbJsonLd) }}

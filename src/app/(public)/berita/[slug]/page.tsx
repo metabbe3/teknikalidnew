@@ -20,6 +20,7 @@ import { TelegramSubscribeCta } from "@/components/telegram/subscribe-cta";
 import { GuestSellModal } from "@/components/telegram/guest-sell-modal";
 import { UhuAskCtaLink } from "@/components/uhu/uhu-provider";
 import { AdSlot } from "@/components/ads/ad-slot";
+import { AdsenseScript } from "@/components/ads/adsense-script";
 import { decimalToNumber, bigIntToNumber } from "@/lib/serialize";
 import { isStaleArticle, DATA_SOURCE_LABEL } from "@/domains/article/article-freshness";
 
@@ -342,10 +343,16 @@ export default async function BeritaArticlePage({
                     </div>
                     <div className="flex flex-col leading-tight">
                       <span className="text-text-secondary font-medium">
-                        Diproduksi oleh sistem TeknikalID{article.reviewedBy ? ` · Ditinjau oleh ${article.reviewedBy.name}` : ""}
+                        Tim Editorial TeknikalID · Ditinjau oleh{" "}
+                        <Link href="/about" className="hover:text-accent underline-offset-2 hover:underline">
+                          {article.reviewedBy?.name ?? "Nicholas Andrian Surjadi"}
+                        </Link>
                       </span>
                       <span className="font-mono text-[11px] text-text-tertiary">
-                        Data terakhir: {new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", year: "numeric" }).format(new Date(article.updatedAt))} · Sumber: {DATA_SOURCE_LABEL}
+                        Data terakhir: {new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", year: "numeric" }).format(new Date(article.updatedAt))} · Sumber: {DATA_SOURCE_LABEL} ·{" "}
+                        <Link href="/metodologi" className="hover:text-accent underline-offset-2 hover:underline">
+                          Metodologi
+                        </Link>
                       </span>
                     </div>
                   </div>
@@ -494,6 +501,7 @@ export default async function BeritaArticlePage({
                   NEXT_PUBLIC_ADSENSE_SLOT_BERITA diisi dari AdSense console;
                   slot belum ada di console = render null (nol CLS, nol ruang
                   kosong). */}
+              <AdsenseScript />
               <AdSlot slotId={process.env.NEXT_PUBLIC_ADSENSE_SLOT_BERITA} />
 
               {/* Jembatan analisa teknikal emiten yang dibahas (Batch C) */}

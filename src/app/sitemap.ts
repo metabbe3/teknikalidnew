@@ -144,9 +144,9 @@ export async function buildSitemap(): Promise<MetadataRoute.Sitemap> {
       .filter((id): id is string => id != null),
   );
 
-  // Stock pages: all 956 stocks from IDX_STOCKS with real indicator lastModified dates
-  // Wave-6 SEO: freshness driven by max(indicator.date)
-  const stockPages = IDX_STOCKS.map((stock) => {
+  // Stock pages: honor the liquidity + GSC-intent shortlist (sitemapTickers) so
+  // illiquid/dormant microcaps stay reachable at runtime without diluting sitemap quality.
+  const stockPages = IDX_STOCKS.filter((stock) => sitemapTickers.has(stock.ticker)).map((stock) => {
     const sid = tickerToStockId.get(stock.ticker);
     const realDate = sid
       ? (stockIdToIndicatorDate.get(sid) ?? stockIdToDate.get(sid))
@@ -164,7 +164,8 @@ export async function buildSitemap(): Promise<MetadataRoute.Sitemap> {
   });
 
   // "Kenapa naik/turun hari ini" pages — segmentasi hijau vs merah dari data EOD terakhir.
-  // Naik hanya emit saat change% > 0; turun saat change% < 0; netral (0%) tidak di-emit keduanya.
+  // Restrict sitemap promotion to IDX40 liquid leaders so scaled-template URLs
+  // do not outweigh editorial guides for Google AdSense/quality classifiers.
   const equityStockList = await stockMarketService.getStockList().catch(() => []);
   const tickerChangeMap = new Map<string, number | null>(
     equityStockList.map((s) => [s.ticker, s.changePercent]),
@@ -172,9 +173,7 @@ export async function buildSitemap(): Promise<MetadataRoute.Sitemap> {
 
   const kenapaPages: MetadataRoute.Sitemap = [];
   for (const stock of IDX_STOCKS) {
-    if (!sitemapTickers.has(stock.ticker)) continue;
-    // ADV-2 kurasi (3 Nov): hanya survivor + GSC-intent keep yang masuk sitemap —
-    // noindex di sitemap = sinyal kontradiktif (Purist audit)
+    if (!idx40Set.has(stock.ticker)) continue;
     if (!KURASI_KEEP.has(stock.ticker.replace(/\.JK$/, "").toUpperCase())) continue;
     const change = tickerChangeMap.get(stock.ticker) ?? null;
     if (change === null || change === 0) continue; // Netral (0%) → jangan emit keduanya
@@ -371,7 +370,7 @@ export async function buildSitemap(): Promise<MetadataRoute.Sitemap> {
     // views / 29% register situs — funnel konversi tertinggi, sebelumnya 0 entry).
     { url: `${baseUrl}/agent`, lastModified: today, changeFrequency: "weekly", priority: 0.6 },
     { url: `${baseUrl}/harga`, lastModified: today, changeFrequency: "weekly", priority: 0.7 },
-    { url: `${baseUrl}/paper-trading`, lastModified: today, changeFrequency: "weekly", priority: 0.6 },
+    // /paper-trading is intentionally disallowed in robots.ts & meta-noindexed; omit from sitemap
     { url: `${baseUrl}/bottom-fishing`, lastModified: today, changeFrequency: "weekly", priority: 0.6 },
     { url: `${baseUrl}/saham-modal-100-ribu`, lastModified: today, changeFrequency: "daily", priority: 0.8 },
     // seo-dr-2: /compare (shell 52 kata) + halaman legal keluar dari sitemap — buang beban crawl.

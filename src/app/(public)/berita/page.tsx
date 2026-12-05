@@ -12,6 +12,7 @@ import { GuestSellModal } from "@/components/telegram/guest-sell-modal";
 import { formatDecimalId } from "@/lib/format-number";
 import { stripJk } from "@/lib/utils";
 import { extractArticleTickers } from "@/lib/rehype-stock-linker";
+import { AdsenseScript } from "@/components/ads/adsense-script";
 
 // force-dynamic (RCA 17 Okt): ISR prerender fire-soft saat build tanpa DB membekukan
 // "Belum ada brief" selamanya — revalidate 300s tidak pernah mengisi karena cache
@@ -66,7 +67,11 @@ export default async function BeritaPage({
   const archiveFilter = {
     status: ArticleStatus.PUBLISHED,
     isListed: true,
-    articleType: { in: [ArticleType.NEWS, ArticleType.GENERAL] as ArticleType[] },
+    OR: [
+      { articleType: { in: [ArticleType.NEWS, ArticleType.GENERAL] as ArticleType[] } },
+      { slug: { startsWith: "analis-" } },
+      { slug: { startsWith: "aliran-dana-asing-" } },
+    ],
   };
 
   // Brief-centric listing (2026-09-10): the old per-ticker DAILY_SNAPSHOT grid is
@@ -75,7 +80,7 @@ export default async function BeritaPage({
   // listed here anymore.
   // All fire-soft: build-stage prerender has no DB — empty states render and the
   // hourly ISR revalidate fills them in production.
-  const brief = await articleRepository.findLatestDailyBrief().catch(() => null);
+  const brief = await articleRepository.findLatestFeaturedMarketBrief().catch(() => null);
   // Featured hero lolos filter arsip yang sama (NEWS terbaru) — exclude slug-nya
   // supaya artikel terbaru tidak tampil 2× (hero + baris #1) di layar pertama.
   const listFilter = {
@@ -142,6 +147,7 @@ export default async function BeritaPage({
 
   return (
     <>
+      <AdsenseScript />
       <script type="application/ld+json">{breadcrumbJsonLd}</script>
       {hasPrev && <link rel="prev" href={`${SITE_URL}${prevPageUrl}`} />}
       {hasNext && <link rel="next" href={`${SITE_URL}${nextPageUrl}`} />}

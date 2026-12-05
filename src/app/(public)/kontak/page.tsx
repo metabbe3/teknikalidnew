@@ -19,7 +19,21 @@ export default function KontakPage() {
 
       <div className="space-y-6">
         <section className="rounded-xl border border-border bg-card p-6">
-          <h2 className="font-semibold mb-2">Instagram (jalur tercepat)</h2>
+          <h2 className="font-semibold mb-2">Email Resmi &amp; Koreksi Redaksi</h2>
+          <p className="text-sm text-muted-foreground mb-3">
+            Untuk dukungan pengguna, koreksi data emiten/artikel, pertanyaan privasi, atau kerja
+            sama media &amp; riset — dibalas dalam 1×24 jam hari kerja.
+          </p>
+          <a
+            href="mailto:support@teknikal.id"
+            className="text-primary underline underline-offset-4 font-mono text-sm"
+          >
+            support@teknikal.id
+          </a>
+        </section>
+
+        <section className="rounded-xl border border-border bg-card p-6">
+          <h2 className="font-semibold mb-2">Instagram (jalur komunitas)</h2>
           <p className="text-sm text-muted-foreground mb-3">
             DM untuk pertanyaan, koreksi data, atau saran fitur — dibalas dalam
             1×24 jam hari kerja.

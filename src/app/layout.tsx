@@ -81,6 +81,9 @@ export const metadata: Metadata = {
       ? { "msvalidate.01": process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION }
       : undefined,
   },
+  ...(process.env.NEXT_PUBLIC_ADSENSE_CLIENT
+    ? { other: { "google-adsense-account": process.env.NEXT_PUBLIC_ADSENSE_CLIENT } }
+    : {}),
   alternates: {
     // seo-adv3 (purist audit 3 Nov): TANPA canonical default di layout — semua
     // halaman punya metadata sendiri; yang tidak (mis. 404/error) TIDAK boleh
@@ -110,20 +113,9 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const adsenseClient = process.env.NEXT_PUBLIC_ADSENSE_CLIENT;
   return (
     <html lang="id" className={cn("h-full", "antialiased", jakarta.variable, geistMono.variable, newsreader.variable, "font-sans")}>
       <body className="min-h-full flex flex-col bg-bg-primary text-text-primary">
-        {/* AdSense loader — ads-2026-11-26-01 (script owner, async + anonymous).
-            Loader SAJA (bukan auto-ads). Slot iklan manual dikelola AdSlot;
-            kalau env kosong, script tidak dirender = nol permintaan pihak ketiga. */}
-        {adsenseClient && (
-          <script
-            async
-            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsenseClient}`}
-            crossOrigin="anonymous"
-          />
-        )}
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:bg-text-primary focus:text-white focus:px-4 focus:py-2 focus:rounded-md focus:text-sm"

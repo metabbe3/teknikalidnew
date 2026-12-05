@@ -31,6 +31,7 @@ import { MarketBreathStrip } from "@/components/ui/market-breath-strip";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Zap } from "lucide-react";
 import { HeroAiCta } from "@/components/home/hero-ai-cta";
+import { AdsenseScript } from "@/components/ads/adsense-script";
 
 const HeroSearch = dynamicImport(
   () => import("@/components/home/hero-search").then((m) => ({ default: m.HeroSearch })),
@@ -170,19 +171,25 @@ export default async function HomePage() {
   const currentUser = await authService.getCurrentUser();
 
   // Fast cached calls only — hero renders immediately
-  const [overview, marketInfo, ihsgPrices, homeBrief, oversoldCount] = await Promise.all([
+  const [overview, marketInfo, ihsgPrices, homeBrief, oversoldCount, akademiGuides] = await Promise.all([
     stockMarketService.getMarketOverview(),
     stockMarketService.getMarketStatusForPage(),
     prisma.stock.findUnique({ where: { ticker: "^JKSE" } })
       .then((stock) => stock ? prisma.stockPrice.findMany({ where: { stockId: stock.id }, orderBy: { date: "desc" }, take: 2 }) : null)
       .catch(() => null),
-    // Latest daily brief — 1-click editorial surface for anonymous visitors
-    // (flow landing→berita→artikel was 2 clicks + required knowing the nav).
-    articleRepository.findLatestDailyBrief().catch(() => null),
+    // Latest daily brief — prefer market-wide NEWS, falling back to latest listed brief/snapshot so hero never goes stale.
+    articleRepository.findLatestFeaturedMarketBrief().catch(() => null),
     // Extreme-session badge (ceo-idea 17 Okt): oversold breadth count, same
     // criteria as /saham-oversold (RSI<30, non-gorengan, active equities).
     // code-audit-tk-1: SATU PINTU marketSnapshotService (dulu inline duplikat).
     marketSnapshotService.getOversoldCount(),
+    // Surface top educational Akademi guides directly on homepage (de-orphan 80+ editorial articles)
+    prisma.article.findMany({
+      where: { status: "PUBLISHED", articleType: "EDUCATIONAL" },
+      orderBy: { publishedAt: "desc" },
+      take: 4,
+      select: { slug: true, title: true, excerpt: true, tags: true },
+    }).catch(() => [] as Array<{ slug: string; title: string; excerpt: string | null; tags: string[] }>),
   ]);
 
   // Cross-sell agent (owner 6 Nov sore): pengguna login TANPA langganan agent
@@ -305,6 +312,7 @@ export default async function HomePage() {
 
   return (
     <div className="fade-in">
+      <AdsenseScript />
       {/* ── Editorial masthead hero ── */}
       <section className="relative overflow-hidden border-b border-border bg-bg-card">
         <div
@@ -504,6 +512,49 @@ export default async function HomePage() {
             </div>
           </div>
         </details>
+
+        {/* Akademi Edukasi — surface flagship educational articles directly on homepage */}
+        {akademiGuides.length > 0 && (
+          <section className="space-y-5" aria-label="Panduan Akademi TeknikalID">
+            <SectionHeading
+              title="Panduan &amp; Edukasi Saham Terbaru"
+              action={
+                <Link
+                  href="/akademi"
+                  className="text-xs font-semibold text-accent hover:underline"
+                >
+                  Lihat semua panduan Akademi →
+                </Link>
+              }
+            />
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {akademiGuides.map((guide) => (
+                <Link
+                  key={guide.slug}
+                  href={`/akademi/${guide.slug}`}
+                  className="group rounded-xl border border-border bg-bg-card p-5 hover:depth-shadow-hover transition-all flex flex-col justify-between"
+                >
+                  <div>
+                    <span className="inline-block text-[10px] font-semibold uppercase tracking-wider text-accent bg-accent/10 px-2 py-0.5 rounded-full mb-2.5">
+                      {guide.tags[0] ?? "Edukasi"}
+                    </span>
+                    <h3 className="text-sm font-bold text-text-primary group-hover:text-accent transition-colors line-clamp-2 leading-snug">
+                      {guide.title}
+                    </h3>
+                    {guide.excerpt && (
+                      <p className="mt-2 text-xs text-text-secondary line-clamp-3 leading-relaxed">
+                        {guide.excerpt}
+                      </p>
+                    )}
+                  </div>
+                  <span className="mt-4 text-xs font-semibold text-accent group-hover:underline">
+                    Baca panduan →
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* Platform Features — folded details */}
         <PlatformFeatures />
