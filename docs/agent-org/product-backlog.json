@@ -3579,7 +3579,9 @@
       "data": {
         "bukti": "worker log: 30 Nov 10:01:01/01:47/02:36 (3x retry) + 1 Des 10:02:09 — semua 'tanggal event \"20/50\" (2026-50-20) bukan kolom DB smaCrossDate/emaCrossDate valid'. String error sama persis berulang = deterministik. QA guard qa-2026-11-19-01 menangkap semuanya sebelum publish (0 artikel salah terbit). Kelas baru vs sre-2026-11-28-1 (breadth) — angka breadth sudah bersih, tapi kelas tanggal ini yang lewat.",
         "dampak": "Seri artikel pagi gen_daily_brief tidak terbit 26 Nov-1 Des. Konten pagi lain (Analis Pagi 01:31, Analis Sore 11:41, burst 41 artikel 'Harga Saham' 1 Des 10:00:08) menutup north star consistency, tapi 1 kanal generator mati diam-diam — tanpa QA guard ini jadi artikel data-salah live.",
-        "fix": "Jangan whitelist string: replay prompt+context 1 run gagal, telusuri asal token '20/50' (kemungkinan kolom angka dibaca generator sebagai tanggal, atau dd/mm terbalik), patch di sumber + regression test. Lanjutan langsung sre-2026-11-28-1."
+        "fix": "Jangan whitelist string: replay prompt+context 1 run gagal, telusuri asal token '20/50' (kemungkinan kolom angka dibaca generator sebagai tanggal, atau dd/mm terbalik), patch di sumber + regression test. Lanjutan langsung sre-2026-11-28-1.",
+        "akar_sre_1205": "ROOT CAUSE DITEMUKAN 5 Des (SRE-SABTU-1205, analisis kode read-only): FALSE-POSITIVE validator, bukan halusinasi LLM. Regex _CROSS_DATE (article-fact-check.ts ~L920) match frasa 'golden cross...20/50' lalu _normDateId('20/50',2026) parse d/m -> '2026-50-20' (bulan 50!) -> tak ada di set eventDates -> THROW. Padahal konteks prompt sendiri (buildMarketContext ~L290) MENGAJARKAN frasa 'Golden cross (SMA 20/50): N saham' — generator taat atur, validator menelan notasi indikator sebagai tanggal. Deterministik krn daily brief selalu sebut SMA 20/50. FIX 3-baris: _normDateId return null jika bulan>12 atau hari>31 ('20/50' -> null -> 'if(!norm)continue' else-branch lolos); opsional negative-lookbehind utk digit slash pada 'SMA|EMA \\d+/\\d+'. Unit test: 'Golden cross (SMA 20/50): 12 saham' harus PASS, 'golden cross 17/11' tetap divalidasi.",
+        "bukti_tambahan_1205": "worker log: DITOLAK lagi 3 Des (cmx7dvmub, 3x retry) + 4 Des (cmx8tbhkd, 3x retry) = 8 hari kerja beruntun; 0 artikel salah terbit (guard bekerja, tapi kanal pagi utama gelap)."
       }
     },
     {
@@ -3663,6 +3665,97 @@
         "remediasi": "owner: rclone config reconnect gdrive: (5 menit, 5 minggu tertunda); keputusan repo → private ATAU pindahkan docs/agent-org keluar repo publik; push branch kerja."
       },
       "exploitability": "sedang"
+    },
+    {
+      "id": "sre-2026-12-05-1",
+      "status": "candidate",
+      "source": "sre",
+      "priority": "P1",
+      "title": "App real-error 9->23/hari (2.5x, lewat threshold 20 yang SRE set 2 Des): fetch stock history TypeError 14x + auth OAuth 'Invalid code verifier' BARU 3 event/2 hari",
+      "data": {
+        "bukti": "app log 24h: raw 25, real 23 (2 noise diskip). Cluster: '[api error] fetch stock history: TypeError: fetch failed' x14 (4 Des, tersebar sepanjang hari) + CallbackRouteError/invalid_grant 'Invalid code verifier' 4 Des 10:30 WIB x2 + 5 Des 09:13 WIB x1 + [auth-error] type=Configuration. Rabu 2 Des set trigger '>20/hari atau gagal serve' — TERLAMPAUI.",
+        "akar": "fetch-failed = kelas upstream market-data intermittent (self-recover, tidak gagal serve). 'Invalid code verifier' = PKCE code_verifier mismatch/reuse (kemungkinan retry login dengan auth code kadaluarsa atau cookie session stale) — kelas BARU muncul 4 Des, bukan per-tick.",
+        "usulan": "cek provider market-data (timeout/retry/backoff), dan telusuri provider OAuth mana yang lempar invalid_grant (log level debug 1 sesi) — kalau login user riil gagal, naik prioritas.",
+        "catatan": "worker 3 error/24h = pasangan retry gen_daily_brief (sudah di-cover sre-2026-12-02-1), bukan kelas baru."
+      }
+    },
+    {
+      "id": "sre-2026-12-05-2",
+      "status": "candidate",
+      "priority": "P2",
+      "source": "sre",
+      "title": "Disk DATA 75%->83% (49->34Gi avail) dalam 3 hari + image reclaimable 9.2->13.79GB (57%): zaproxy stable 3.36GB & golang 1.26 1.22GB menumpuk — eksekusi retensi-image SOP (utang Sabtu lama)",
+      "data": {
+        "bukti": "df DATA: Rabu 2 Des 75% (49Gi avail) -> Sabtu 5 Des 9:30 83% (34Gi avail) = -15Gi/3hari (jump utama Jumat 4 Des). OrbStack VM data 25GB di DATA. docker system df: images 23.9GB total, 13.79GB reclaimable (57%) — terbesar ghcr.io/zaproxy/stable 3.36GB (5 hari, dari cf-security-audit), golang:1.26-bookworm 1.22GB (0 container), teknikalidnew-worker generasi lama.",
+        "akar": "utang retensi-image SOP (diangkat sejak akhir Nov) belum terpasang; tiap audit/build baru menambah image tanpa prune terjadwal.",
+        "usulan": "prune 1x (reclaim ~13GB -> disk balik ~77%) + pasang cron mingguan docker image prune filter until=168h (kecuali tag prd rollback). Kalau laju -15Gi/3hari BUKAN one-shot zaproxy, cek growth harian sebelum Rabu — kalau one-shot, prioritaskan re-kap setelah owner selesai audit."
+      }
+    },
+    {
+      "id": "sec-2026-12-07-01",
+      "date": "2026-12-07",
+      "priority": "P0",
+      "status": "candidate",
+      "type": "security",
+      "source": "itsec-red",
+      "exploitability": "tinggi",
+      "title": "[P0 hari-4 BELUM DIREMEDIASI] TikTok EC private-key blob e5322610 masih anon-200; repo tetap public; TT insights collector masih enabled",
+      "data": {
+        "blob": "https://raw.githubusercontent.com/metabbe3/teknikalidnew/e5322610/social-auto-poster/sessions/tiktok-session.json",
+        "probe_2026_12_07": "HTTP 200 anonim",
+        "forks_public": 0,
+        "collector": "17d296542d60 TT insights (Tebar) enabled=true",
+        "remediasi_owner": "revoke/logout-all TikTok + relogin Tebar, baru purge history (filter-repo/BFG + force-push)",
+        "catatan": "0 fork publik = purge masih viable; tiap hari tanpa revoke = jendela takeover terbuka"
+      }
+    },
+    {
+      "id": "sec-2026-12-07-02",
+      "date": "2026-12-07",
+      "priority": "P1",
+      "status": "candidate",
+      "type": "security",
+      "source": "itsec-blue",
+      "exploitability": "sedang",
+      "title": "[P1 hari-14] Kode produksi hanya di disk Mac mini: 43 commit unpushed (fix/adsense-konten-manfaat); app-image 5-Des di-deploy DARI kode unpushed; origin/main stale 21-Nov",
+      "data": {
+        "unpushed": 43,
+        "branch": "fix/adsense-konten-manfaat",
+        "origin_main": "b0a10ce (21 Nov)",
+        "catatan": "branch sosmed-media ter-push 7-Des (sebagian jalan) tapi main tetap stale — DR kode = disk tunggal",
+        "aksi": "push branch + merge ke main"
+      }
+    },
+    {
+      "id": "sec-2026-12-07-03",
+      "date": "2026-12-07",
+      "priority": "P2",
+      "status": "candidate",
+      "type": "security",
+      "source": "itsec-blue",
+      "exploitability": "rendah",
+      "title": "[P2 hygiene] gitleaks working-tree 55 hits: secret ter-copy ke build artifacts .next/standalone/.env + .next chunks/manifests",
+      "data": {
+        "hits": 55,
+        "files": ".env(8) .env.worker(6) .next/standalone/.env(8) .next chunks/manifests(33)",
+        "catatan": "semua LOKAL (tidak tracked git) — risiko = secret bocor via image export/registry; verifikasi image app tak memuat .env standalone"
+      }
+    },
+    {
+      "id": "sec-2026-12-07-04",
+      "date": "2026-12-07",
+      "priority": "P2",
+      "status": "candidate",
+      "type": "security",
+      "source": "itsec-blue",
+      "exploitability": "rendah",
+      "title": "[BLUE] deps 26 ke 19 vuln (membaik; 1 critical cross-spawn tetap) + worker image stale 23-Nov = deploy versi-campur 14 hari",
+      "data": {
+        "npm_audit": "19 (9 moderate, 9 high, 1 critical cross-spawn)",
+        "worker_image": "2026-11-23",
+        "app_image": "2026-12-05",
+        "catatan": "linkify lapis-9 + fitur Nov hanya di jalur app; worker jalan kode 23-Nov — fungsional, bukan celah"
+      }
     }
   ],
   "items": []
