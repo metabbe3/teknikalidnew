@@ -23,7 +23,6 @@ import { PersonalizedGreeting } from "@/components/home/personalized-greeting";
 import { articleRepository } from "@/domains/article/article.repository";
 import { SnapshotCard, type SnapshotCardData } from "@/components/berita/snapshot-card";
 import { DailyBriefHero } from "@/components/berita/daily-brief-hero";
-import { DailyBriefStrip } from "@/components/home/daily-brief-strip";
 import { ReturnTomorrowCta } from "@/components/return-tomorrow-cta";
 import { AgentKopiBanner } from "@/components/telegram/agent-kopi-banner";
 import { GuestSellModal } from "@/components/telegram/guest-sell-modal";
@@ -408,10 +407,6 @@ export default async function HomePage() {
                 <DailyBriefHero brief={homeBrief} variant="compact" />
               </div>
             )}
-            {/* Pasar 1 kalimat + chips Q&A (owner 27 Okt) — client fetch /api/brief/daily, fallback diam */}
-            <div className="mt-5">
-              <DailyBriefStrip />
-            </div>
 
             {/* prd-2026-11-21-01 AC2: follow-up SSR utk landing panas one-visit
                 (/ 20 first-seen 7d) — janji nilai konkret "besok", bukan clickbait */}

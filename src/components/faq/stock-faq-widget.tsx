@@ -65,7 +65,7 @@ function FAQItemRow({ item }: { item: FAQItem }) {
             {item.shortAnswer}
           </p>
           <Link
-            href={`/akademi/tanya/${item.slug}`}
+            href={`/akademi/panduan/${item.slug}`}
             className="text-[11px] font-medium text-blue-400 hover:text-blue-300 transition-colors mt-1 inline-block"
           >
             Baca selengkapnya &rarr;

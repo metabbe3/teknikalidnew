@@ -73,7 +73,7 @@ export function FAQAccordion({
 
             <div className="flex items-center gap-4">
               <Link
-                href={`/akademi/tanya/${slug}`}
+                href={`/akademi/panduan/${slug}`}
                 className="text-xs font-medium text-blue-400 hover:text-blue-300 transition-colors"
               >
                 Baca selengkapnya &rarr;

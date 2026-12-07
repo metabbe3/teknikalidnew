@@ -3,7 +3,6 @@ import { prisma } from "@/lib/prisma";
 import { Prisma } from "@/generated/prisma/client";
 import { stripJk, formatVolume } from "@/lib/utils";
 import { signalLabelId } from "@/lib/signal-label-id";
-import { DailyAnalysisCta } from "./daily-analysis-cta";
 import { detectAnomalies } from "./daily-anomaly";
 import { safeJsonLd } from "@/lib/safe-json-ld";
 import {
@@ -456,7 +455,6 @@ export async function DailyAnalysisBlock({
 
         {/* (c) Link Tanya AI (Wave-7: instrumented via DailyAnalysisCta) */}
         <div className="pt-0.5">
-          <DailyAnalysisCta ticker={ticker} cleanTicker={clean} />
         </div>
       </section>
     );

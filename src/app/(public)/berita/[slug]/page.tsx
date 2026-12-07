@@ -18,7 +18,6 @@ import { SnapshotBriefing, type SnapshotBriefingData } from "@/components/berita
 import { RelatedSignals } from "@/components/berita/related-signals";
 import { TelegramSubscribeCta } from "@/components/telegram/subscribe-cta";
 import { GuestSellModal } from "@/components/telegram/guest-sell-modal";
-import { UhuAskCtaLink } from "@/components/uhu/uhu-provider";
 import { AdSlot } from "@/components/ads/ad-slot";
 import { AdsenseScript } from "@/components/ads/adsense-script";
 import { decimalToNumber, bigIntToNumber } from "@/lib/serialize";
@@ -477,17 +476,6 @@ export default async function BeritaArticlePage({
                     Hubungkan @TeknikalidAgentBot untuk notifikasi harga 24/7 dan brief penutupan bursa pukul 15:35 WIB.
                   </p>
                 </div>
-                <UhuAskCtaLink
-                  guestHref="/agent"
-                  data-engagement="funnel_newsBotCta_click"
-                  className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-accent px-4 py-2.5 text-xs font-bold text-white hover:bg-accent/90 transition-colors shrink-0"
-                >
-                  <span className="inline-flex items-center gap-1.5">
-                    <MessageCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    {primaryClean ? `Pantau ${primaryClean} di Telegram` : "Aktifkan Bot Telegram"}
-                  </span>
-                  <ChevronRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                </UhuAskCtaLink>
               </div>
 
               {/* Slot iklan bawah artikel — ads-2026-11-26-01. Dormant sampai
