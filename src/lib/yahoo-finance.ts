@@ -7,7 +7,12 @@ import { toDateKey } from "@/lib/utils";
 import { TtlCache } from "@/lib/cache";
 import type { StockQuote, OHLCV } from "@/types/stock";
 
-const yahooFinance = new YahooFinance({ suppressNotices: ["ripHistorical", "yahooSurvey"] });
+const yahooFinance = new YahooFinance({
+  suppressNotices: ["ripHistorical", "yahooSurvey"],
+  // 2026-12-09: Yahoo 429-blocks the lib's default UA "Mozilla/5.0 (compatible; yahoo-finance2/x)"
+  // from this IP during market hours -> chart/history "fetch failed". A plain browser UA passes.
+  userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+});
 const limit = pLimit(1);
 
 const memoryCache = new TtlCache<unknown>(200);

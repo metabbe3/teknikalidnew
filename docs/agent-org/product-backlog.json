@@ -3588,12 +3588,13 @@
       "id": "sre-2026-12-02-2",
       "status": "candidate",
       "source": "sre",
-      "priority": "P2",
+      "priority": "P1",
       "title": "Backlog split-brain: repo docs/agent-org = 151 entri kanonik (journal utuh) vs fork ~/.hermes/data/teknikalid-growth beku 24-Nov = 141 entri yang dibaca 9 script org",
       "data": {
         "bukti": "growth product-backlog.json mtime 24 Nov 10:10 (writer terakhir: researcher 24 Nov), subset MURNI repo (0 entri unik); journal repo mencatat v146→148 SRE-SABTU-1128 + sec-2026-11-27/30 → total 10 entri tak pernah sampai growth; mirror growth juga stale. Pembaca path growth: sdlc_board.py, backlog_health.py, teknikalid_researcher_brief.py, owner_morning_digest.py, taskhub_orchestrator.py, pt_dashboard.py, agent_ops_page.py, sdlc_daily_sweep.py, sdlc_eval_battery.py.",
         "dampak": "Digest pagi owner, board SDLC, health-check & researcher melihat backlog 10 entri tertinggal — usulan SRE+itsec 25-30 Nov (termasuk P1 offsite backup) tak terlihat dispatcher. Kelas sama dengan sre-2026-11-11-1 (dual-home) tapi mekanisme beda: bukan lost-write melainkan dua rumah yang sama-sama ditulis.",
-        "fix": "Satu sumber kebenaran: growth path dijadikan symlink ke file repo (atau semua writer+reader dipindah ke satu path) + pensiunkan mirror ganda. SRE 2 Des sudah sync darurat growth←repo (union murni additive, backup .bak-20261202-sre) sebagai repair data."
+        "fix": "Satu sumber kebenaran: growth path dijadikan symlink ke file repo (atau semua writer+reader dipindah ke satu path) + pensiunkan mirror ganda. SRE 2 Des sudah sync darurat growth←repo (union murni additive, backup .bak-20261202-sre) sebagai repair data.",
+        "update_2026-12-09": "drift #3: repo 164 vs growth 160 (4 entri sec-2026-12-07 itsec 7 Des, repo-only). Disync 9 Des 09:30, backup .bak-20261209-sre. Bukan one-off — 3x dalam 5 minggu."
       }
     },
     {
@@ -3755,6 +3756,18 @@
         "worker_image": "2026-11-23",
         "app_image": "2026-12-05",
         "catatan": "linkify lapis-9 + fitur Nov hanya di jalur app; worker jalan kode 23-Nov — fungsional, bukan celah"
+      }
+    },
+    {
+      "id": "sre-2026-12-09-1",
+      "status": "candidate",
+      "priority": "P2",
+      "source": "sre",
+      "title": "Worker AI sudah dekomisi owner (2d1eaac 8 Des) tapi stanza worker: masih ADA di docker-compose.yml + src/worker/agent-worker.ts + image teknikalidnew-worker:latest 2.94GB — 'docker compose up -d' berikutnya akan BANGKITKAN ulang worker (restart: unless-stopped) utk fitur yang sudah tidak ada",
+      "data": {
+        "bukti": "git 2d1eaac Sel 8 Des 06:16 'remove all AI features' (-6.000 LOC: /api/ai/*, /api/brief/daily, UHU chat, AI modal); worker container di-rm (docker inspect: no such object) + app recreate 06:20 (Up 27h). TAPI docker-compose.yml baris 72-111 masih define worker (build target builder, restart: unless-stopped, healthcheck heartbeat) — terakhir disentuh 63d7b94 14 Nov, TIDAK ikut 2d1eaac. Image teknikalidnew-worker:latest 2.94GB + rollback-prd2101 2.93GB masih di disk. sre_brief.py pagi ini: worker raw_grep=1 'Health=unknown' — false-signal monitor ke container yang memang sudah tidak ada.",
+        "usulan": "Comment-out stanza worker: di compose + sektor worker di sre_brief.py jadi retired-silent (bukan error) + prune image worker 5.87GB. Eksekusi CTO via SDLC normal. HARI INI SRE sudah sync backlog (union 164) — lihat sre-2026-12-02-2 utk fix permanen dual-home.",
+        "deteksi": "2026-12-09 09:30 SRE shift — docker ps + git show 2d1eaac + grep compose"
       }
     }
   ],
