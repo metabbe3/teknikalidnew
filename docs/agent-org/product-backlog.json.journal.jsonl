@@ -48,3 +48,4 @@
 {"ts": "2026-11-28T09:39:36", "actor": "SRE-SABTU-1128", "file": "product-backlog.json.journal.jsonl", "op": "append", "v0": 146, "v1": 148, "ids": ["sre-2026-11-28-1", "sre-2026-11-28-2"]}
 {"ts": "2026-12-02T09:30:00", "actor": "SRE-RABU-1202", "file": "product-backlog.json", "op": "append", "v0": 151, "v1": 153, "ids": ["sre-2026-12-02-1", "sre-2026-12-02-2"]}
 {"ts": "2026-12-05T09:30:00", "actor": "SRE-SABTU-1205", "file": "product-backlog.json", "op": "update+append", "v0": 158, "v1": 160, "ids": ["sre-2026-12-02-1(root-cause)", "sre-2026-12-05-1", "sre-2026-12-05-2"]}
+{"ts": "2026-12-10T21:45:00+07:00", "actor": "ITSEC-KAMIS-1210", "op": "append", "summary": "+4 sec entries (P0-lanjut TikTok hari-7, deploy-gap b104ae6, gitleaks 58 tracked-hits, deps 26 + offsite hari-39); backup .bak-20261210-itsec", "version": 169}

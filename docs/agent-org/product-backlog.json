@@ -3769,6 +3769,54 @@
         "usulan": "Comment-out stanza worker: di compose + sektor worker di sre_brief.py jadi retired-silent (bukan error) + prune image worker 5.87GB. Eksekusi CTO via SDLC normal. HARI INI SRE sudah sync backlog (union 164) — lihat sre-2026-12-02-2 utk fix permanen dual-home.",
         "deteksi": "2026-12-09 09:30 SRE shift — docker ps + git show 2d1eaac + grep compose"
       }
+    },
+    {
+      "id": "sec-2026-12-10-01",
+      "status": "candidate",
+      "priority": "P1",
+      "source": "itsec-red",
+      "title": "[P0 lanjut][Kontinuitas] TikTok EC private-key blob e5322610 MASIH anon-HTTP-200 hari-7 sejak temuan 3-Des (repo tetap public, 0 fork, pushed_at 9-Des) — revoke session TikTok Tebar = aksi owner, belum terjadi",
+      "data": {
+        "bukti": "curl raw.githubusercontent.com/metabbe3/teknikalidnew/e5322610/social-auto-poster/sessions/tiktok-session.json = HTTP 200 anonim (re-probe 10-Des 21:36 WIB; attempt-1 000 = transient jaringan, bukan blokir). GitHub API: private:false, forks:0, pushed_at 2026-12-09T02:07Z (branch sosmed-media masih aktif ter-push). Backlog sec-2026-12-03-01 + sec-2026-12-07-01 masih status=candidate tanpa verdict.",
+        "exploitability": "tinggi (asumsi session valid — collector Tebar aktif; verifikasi pakai session = dilarang)",
+        "aksi": "owner-only: logout-all TikTok / revoke session. Setelah revoke: git filter-repo purge blob + force-push (0 fork = masih viable). Auditor read-only."
+      }
+    },
+    {
+      "id": "sec-2026-12-10-02",
+      "status": "candidate",
+      "priority": "P1",
+      "source": "itsec-blue",
+      "title": "[P1][BARU] UA-fix b104ae6 (Yahoo 429 market-hours, commit 9-Des 10:53) BELUM TERDEPLOY — image teknikalidnew-app terbaru Created 8-Des 06:19 = app live berjalan pada kode pra-fix; chart 1D kosong akan berulang jam pasar berikutnya",
+      "data": {
+        "bukti": "docker images teknikalidnew-app: tag terbaru 2026-12-08 06:19:54 +0700 (pra-b104ae6); container teknikalidnew-app-1 Up 2 days (created 8-Des). Commit b104ae6 (9-Des 10:53) tidak terdapat pada image/container mana pun. Branch chore/kill-ai-features 46-commit unpushed.",
+        "exploitability": "rendah (availability/integritas data publik — bukan celah keamanan klasik, tapi insiden data-integrity berulang)",
+        "aksi": "slot deploy CTO: docker compose build app SATU service (cek RC eksplisit + verify Created date berganti — pitfall OOM 16GB), lalu up -d app"
+      }
+    },
+    {
+      "id": "sec-2026-12-10-03",
+      "status": "candidate",
+      "priority": "P2",
+      "source": "itsec-blue",
+      "title": "[P2][BARU] gitleaks working-tree naik 55→58: 3 hit di file TRACKED — 1 nyata (CRON_SECRET lama, scripts/cron-curl.sh:8, sudah diketahui sec-2026-12-03-02, nilai BEDA vs .env prod = stale) + 2 false-positive TERKONFIRMASI (cache-key constant market-snapshot.service.ts:71, test-UUID activation-events.selftest.ts:142) — file tracked berbahaya secara struktural: gitleaks baseline/suppress perlu ditambahkan",
+      "data": {
+        "bukti": "gitleaks detect --no-git --redact: 58 hit = generic-api-key 55, telegram-bot-api-token 2, cloudflare-api-key 1. Distribusi: .next 41, .env 8, .env.worker 6, src 2, scripts 1. Isi baris dicek manual: cron-curl.sh:8 = CRON_SECRET literal (== sec-2026-12-03-02, md5 != .env); market-snapshot.service.ts:71 = string cache-key 'signal-counts-v1' (bukan secret); activation-events.selftest.ts:142 = 'test-anon-uuid-123456' (fixture).",
+        "exploitability": "rendah (secret stale; false-positive) — tapi noise menurunkan efektivitas scan",
+        "aksi": "tambah .gitleaksignore untuk 2 false-positive + ganti CRON_SECRET literal di cron-curl.sh jadi ${CRON_SECRET:-$1} env-driven; keep P2"
+      }
+    },
+    {
+      "id": "sec-2026-12-10-04",
+      "status": "candidate",
+      "priority": "P2",
+      "source": "itsec-blue",
+      "title": "[P2][Kontinuitas] npm audit naik lagi 19→26 (15 moderate, 10 high, 1 critical) — tren 3 minggu 26→19→26 memburuk; offsite gdrive empty-token hari-39 (eskalasi minggu-6) + NOTICE rclone client-id shared mati sepanjang 2026; backup lokal sehat (db-20261210.sql.gz 54M, 01:15 hari ini)",
+      "data": {
+        "bukti": "npm audit 10-Des: 26 vuln (15 mod/10 high/1 critical). rclone lsd gdrive: CRITICAL empty token + NOTICE shared client_id retired. ~/backups/teknikalid/: db-20261210.sql.gz 54M Dec 10 01:15 + last-success (job teknikalid_db_backup.sh OK).",
+        "exploitability": "sedang jangka-panjang (critical dep = command injection cross-spawn dev-chain; offsite = single-site risk data customer)",
+        "aksi": "CTO: npm audit fix (critical trivial); owner: rclone config reconnect gdrive PAKAI own client_id"
+      }
     }
   ],
   "items": []
