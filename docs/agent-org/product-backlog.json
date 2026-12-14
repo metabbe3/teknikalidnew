@@ -3590,12 +3590,7 @@
       "source": "sre",
       "priority": "P1",
       "title": "Backlog split-brain: repo docs/agent-org = 151 entri kanonik (journal utuh) vs fork ~/.hermes/data/teknikalid-growth beku 24-Nov = 141 entri yang dibaca 9 script org",
-      "data": {
-        "bukti": "growth product-backlog.json mtime 24 Nov 10:10 (writer terakhir: researcher 24 Nov), subset MURNI repo (0 entri unik); journal repo mencatat v146→148 SRE-SABTU-1128 + sec-2026-11-27/30 → total 10 entri tak pernah sampai growth; mirror growth juga stale. Pembaca path growth: sdlc_board.py, backlog_health.py, teknikalid_researcher_brief.py, owner_morning_digest.py, taskhub_orchestrator.py, pt_dashboard.py, agent_ops_page.py, sdlc_daily_sweep.py, sdlc_eval_battery.py.",
-        "dampak": "Digest pagi owner, board SDLC, health-check & researcher melihat backlog 10 entri tertinggal — usulan SRE+itsec 25-30 Nov (termasuk P1 offsite backup) tak terlihat dispatcher. Kelas sama dengan sre-2026-11-11-1 (dual-home) tapi mekanisme beda: bukan lost-write melainkan dua rumah yang sama-sama ditulis.",
-        "fix": "Satu sumber kebenaran: growth path dijadikan symlink ke file repo (atau semua writer+reader dipindah ke satu path) + pensiunkan mirror ganda. SRE 2 Des sudah sync darurat growth←repo (union murni additive, backup .bak-20261202-sre) sebagai repair data.",
-        "update_2026-12-09": "drift #3: repo 164 vs growth 160 (4 entri sec-2026-12-07 itsec 7 Des, repo-only). Disync 9 Des 09:30, backup .bak-20261209-sre. Bukan one-off — 3x dalam 5 minggu."
-      }
+      "data": "{\"bukti\": \"growth product-backlog.json mtime 24 Nov 10:10 (writer terakhir: researcher 24 Nov), subset MURNI repo (0 entri unik); journal repo mencatat v146→148 SRE-SABTU-1128 + sec-2026-11-27/30 → total 10 entri tak pernah sampai growth; mirror growth juga stale. Pembaca path growth: sdlc_board.py, backlog_health.py, teknikalid_researcher_brief.py, owner_morning_digest.py, taskhub_orchestrator.py, pt_dashboard.py, agent_ops_page.py, sdlc_daily_sweep.py, sdlc_eval_battery.py.\", \"dampak\": \"Digest pagi owner, board SDLC, health-check & researcher melihat backlog 10 entri tertinggal — usulan SRE+itsec 25-30 Nov (termasuk P1 offsite backup) tak terlihat dispatcher. Kelas sama dengan sre-2026-11-11-1 (dual-home) tapi mekanisme beda: bukan lost-write melainkan dua rumah yang sama-sama ditulis.\", \"fix\": \"Satu sumber kebenaran: growth path dijadikan symlink ke file repo (atau semua writer+reader dipindah ke satu path) + pensiunkan mirror ganda. SRE 2 Des sudah sync darurat growth←repo (union murni additive, backup .bak-20261202-sre) sebagai repair data.\", \"update_2026-12-09\": \"drift #3: repo 164 vs growth 160 (4 entri sec-2026-12-07 itsec 7 Des, repo-only). Disync 9 Des 09:30, backup .bak-20261209-sre. Bukan one-off — 3x dalam 5 minggu.\"}\nUPDATE 12 Des: drift KE-4 (repo 169 vs growth 165, +4 repo-only writer itsec 10 Des .bak-20261210-itsec) 3 hari setelah disync 165/165. Resync ulang run ini; fix struktural makin mendesak."
     },
     {
       "id": "sec-2026-12-03-01",
@@ -3603,13 +3598,7 @@
       "source": "itsec-red",
       "priority": "P0",
       "title": "[P0] TikTok session private-key (EC) terekspos di repo PUBLIC github.com/metabbe3/teknikalidnew — raw anon HTTP-200 di commit e5322610 (14 Okt); session TikTok Tebar kemungkinan masih valid (TT insights collector aktif sampai 3 Des)",
-      "data": {
-        "bukti": "gitleaks rule private-key: social-auto-poster/sessions/tiktok-session.json line ~180 (ec_privateKey) di commit e5322610 2026-10-14; GET anon raw.githubusercontent.com/metabbe3/teknikalidnew/e5322610/... = 200. Repo visibility=public (GitHub API), 66 branch terekspos. File sudah dihapus dari working tree + .gitignore 'sec-purge 15 Okt' TAPI blob tetap accessible via commit hash — purge git-history BELUM pernah dilakukan. Cron 'TT insights collector (Tebar)' enabled=True → session TikTok masih dipakai → kunci terekspos kemungkinan BESAR masih valid.",
-        "dampak": "Account takeover TikTok teknikal.id (posting/hapus video/DM phishing) bila kunci masih valid; session replay.",
-        "exploitability": "tinggi",
-        "remediasi": "owner-only: (1) logout-all-devices TikTok / revoke session + relogin Tebar worker; (2) git filter-repo/BFG purge blob e5322610 + force-push SEMUA branch; (3) rotasi CRON_SECRET tidak diperlukan (md5 hardcoded != .env = sudah dirotasi, terverifikasi); (4) github secret-scanning push-protection aktifkan.",
-        "catatan": "Ditemukan run Kamis deep-pentest 3 Des (gitleaks full-history pertama kali dijalankan). Audit 19 Nov klaim 'env-git BERSIH' hanya grep working-tree — gap metodologi: git history tak pernah discan sebelumnya."
-      },
+      "data": "{\"bukti\": \"gitleaks rule private-key: social-auto-poster/sessions/tiktok-session.json line ~180 (ec_privateKey) di commit e5322610 2026-10-14; GET anon raw.githubusercontent.com/metabbe3/teknikalidnew/e5322610/... = 200. Repo visibility=public (GitHub API), 66 branch terekspos. File sudah dihapus dari working tree + .gitignore 'sec-purge 15 Okt' TAPI blob tetap accessible via commit hash — purge git-history BELUM pernah dilakukan. Cron 'TT insights collector (Tebar)' enabled=True → session TikTok masih dipakai → kunci terekspos kemungkinan BESAR masih valid.\", \"dampak\": \"Account takeover TikTok teknikal.id (posting/hapus video/DM phishing) bila kunci masih valid; session replay.\", \"exploitability\": \"tinggi\", \"remediasi\": \"owner-only: (1) logout-all-devices TikTok / revoke session + relogin Tebar worker; (2) git filter-repo/BFG purge blob e5322610 + force-push SEMUA branch; (3) rotasi CRON_SECRET tidak diperlukan (md5 hardcoded != .env = sudah dirotasi, terverifikasi); (4) github secret-scanning push-protection aktifkan.\", \"catatan\": \"Ditemukan run Kamis deep-pentest 3 Des (gitleaks full-history pertama kali dijalankan). Audit 19 Nov klaim 'env-git BERSIH' hanya grep working-tree — gap metodologi: git history tak pernah discan sebelumnya.\"} UPDATE 14 Des: hari-11 anon-200 tetap (re-probe 2x, 15.577 byte); repo masih public, 0 fork; push baru 11-Des 09:09 (5 commit media slide ke sosmed-media, tanpa kode); backlog stagnant — P0 terbuka 11 hari.",
       "exploitability": "tinggi"
     },
     {
@@ -3673,12 +3662,7 @@
       "source": "sre",
       "priority": "P1",
       "title": "App real-error 9->23/hari (2.5x, lewat threshold 20 yang SRE set 2 Des): fetch stock history TypeError 14x + auth OAuth 'Invalid code verifier' BARU 3 event/2 hari",
-      "data": {
-        "bukti": "app log 24h: raw 25, real 23 (2 noise diskip). Cluster: '[api error] fetch stock history: TypeError: fetch failed' x14 (4 Des, tersebar sepanjang hari) + CallbackRouteError/invalid_grant 'Invalid code verifier' 4 Des 10:30 WIB x2 + 5 Des 09:13 WIB x1 + [auth-error] type=Configuration. Rabu 2 Des set trigger '>20/hari atau gagal serve' — TERLAMPAUI.",
-        "akar": "fetch-failed = kelas upstream market-data intermittent (self-recover, tidak gagal serve). 'Invalid code verifier' = PKCE code_verifier mismatch/reuse (kemungkinan retry login dengan auth code kadaluarsa atau cookie session stale) — kelas BARU muncul 4 Des, bukan per-tick.",
-        "usulan": "cek provider market-data (timeout/retry/backoff), dan telusuri provider OAuth mana yang lempar invalid_grant (log level debug 1 sesi) — kalau login user riil gagal, naik prioritas.",
-        "catatan": "worker 3 error/24h = pasangan retry gen_daily_brief (sudah di-cover sre-2026-12-02-1), bukan kelas baru."
-      }
+      "data": "{\"bukti\": \"app log 24h: raw 25, real 23 (2 noise diskip). Cluster: '[api error] fetch stock history: TypeError: fetch failed' x14 (4 Des, tersebar sepanjang hari) + CallbackRouteError/invalid_grant 'Invalid code verifier' 4 Des 10:30 WIB x2 + 5 Des 09:13 WIB x1 + [auth-error] type=Configuration. Rabu 2 Des set trigger '>20/hari atau gagal serve' — TERLAMPAUI.\", \"akar\": \"fetch-failed = kelas upstream market-data intermittent (self-recover, tidak gagal serve). 'Invalid code verifier' = PKCE code_verifier mismatch/reuse (kemungkinan retry login dengan auth code kadaluarsa atau cookie session stale) — kelas BARU muncul 4 Des, bukan per-tick.\", \"usulan\": \"cek provider market-data (timeout/retry/backoff), dan telusuri provider OAuth mana yang lempar invalid_grant (log level debug 1 sesi) — kalau login user riil gagal, naik prioritas.\", \"catatan\": \"worker 3 error/24h = pasangan retry gen_daily_brief (sudah di-cover sre-2026-12-02-1), bukan kelas baru.\"}\nUPDATE 12 Des: error app real 23→8 (9 Des) →2/24h (12 Des; raw=3: 1 fetch stock-history + 1 bot-probe reference-id \"x\" + 1 auth UnknownAction noise) — tren turun konsisten pasca-dekomisi AI 8 Des; fetch-failed stock-history ~1x/24h watch-only."
     },
     {
       "id": "sre-2026-12-05-2",
@@ -3686,11 +3670,7 @@
       "priority": "P2",
       "source": "sre",
       "title": "Disk DATA 75%->83% (49->34Gi avail) dalam 3 hari + image reclaimable 9.2->13.79GB (57%): zaproxy stable 3.36GB & golang 1.26 1.22GB menumpuk — eksekusi retensi-image SOP (utang Sabtu lama)",
-      "data": {
-        "bukti": "df DATA: Rabu 2 Des 75% (49Gi avail) -> Sabtu 5 Des 9:30 83% (34Gi avail) = -15Gi/3hari (jump utama Jumat 4 Des). OrbStack VM data 25GB di DATA. docker system df: images 23.9GB total, 13.79GB reclaimable (57%) — terbesar ghcr.io/zaproxy/stable 3.36GB (5 hari, dari cf-security-audit), golang:1.26-bookworm 1.22GB (0 container), teknikalidnew-worker generasi lama.",
-        "akar": "utang retensi-image SOP (diangkat sejak akhir Nov) belum terpasang; tiap audit/build baru menambah image tanpa prune terjadwal.",
-        "usulan": "prune 1x (reclaim ~13GB -> disk balik ~77%) + pasang cron mingguan docker image prune filter until=168h (kecuali tag prd rollback). Kalau laju -15Gi/3hari BUKAN one-shot zaproxy, cek growth harian sebelum Rabu — kalau one-shot, prioritaskan re-kap setelah owner selesai audit."
-      }
+      "data": "{\"bukti\": \"df DATA: Rabu 2 Des 75% (49Gi avail) -> Sabtu 5 Des 9:30 83% (34Gi avail) = -15Gi/3hari (jump utama Jumat 4 Des). OrbStack VM data 25GB di DATA. docker system df: images 23.9GB total, 13.79GB reclaimable (57%) — terbesar ghcr.io/zaproxy/stable 3.36GB (5 hari, dari cf-security-audit), golang:1.26-bookworm 1.22GB (0 container), teknikalidnew-worker generasi lama.\", \"akar\": \"utang retensi-image SOP (diangkat sejak akhir Nov) belum terpasang; tiap audit/build baru menambah image tanpa prune terjadwal.\", \"usulan\": \"prune 1x (reclaim ~13GB -> disk balik ~77%) + pasang cron mingguan docker image prune filter until=168h (kecuali tag prd rollback). Kalau laju -15Gi/3hari BUKAN one-shot zaproxy, cek growth harian sebelum Rabu — kalau one-shot, prioritaskan re-kap setelah owner selesai audit.\"}\nUPDATE 12 Des: disk DATA osilasi BUKAN recovery monoton: 83% (5 Des)→77%/45Gi (9 Des)→81%/38Gi (12 Des) = -7Gi/3hari. Reclaimable tetap 19.75GB/76% images (zaproxy 3.36GB+golang+image worker 5.87GB aman pasca-dekomisi). <90% jadi P2 tetap; prune = +18Gi headroom instan."
     },
     {
       "id": "sec-2026-12-07-01",
@@ -3764,11 +3744,7 @@
       "priority": "P2",
       "source": "sre",
       "title": "Worker AI sudah dekomisi owner (2d1eaac 8 Des) tapi stanza worker: masih ADA di docker-compose.yml + src/worker/agent-worker.ts + image teknikalidnew-worker:latest 2.94GB — 'docker compose up -d' berikutnya akan BANGKITKAN ulang worker (restart: unless-stopped) utk fitur yang sudah tidak ada",
-      "data": {
-        "bukti": "git 2d1eaac Sel 8 Des 06:16 'remove all AI features' (-6.000 LOC: /api/ai/*, /api/brief/daily, UHU chat, AI modal); worker container di-rm (docker inspect: no such object) + app recreate 06:20 (Up 27h). TAPI docker-compose.yml baris 72-111 masih define worker (build target builder, restart: unless-stopped, healthcheck heartbeat) — terakhir disentuh 63d7b94 14 Nov, TIDAK ikut 2d1eaac. Image teknikalidnew-worker:latest 2.94GB + rollback-prd2101 2.93GB masih di disk. sre_brief.py pagi ini: worker raw_grep=1 'Health=unknown' — false-signal monitor ke container yang memang sudah tidak ada.",
-        "usulan": "Comment-out stanza worker: di compose + sektor worker di sre_brief.py jadi retired-silent (bukan error) + prune image worker 5.87GB. Eksekusi CTO via SDLC normal. HARI INI SRE sudah sync backlog (union 164) — lihat sre-2026-12-02-2 utk fix permanen dual-home.",
-        "deteksi": "2026-12-09 09:30 SRE shift — docker ps + git show 2d1eaac + grep compose"
-      }
+      "data": "{\"bukti\": \"git 2d1eaac Sel 8 Des 06:16 'remove all AI features' (-6.000 LOC: /api/ai/*, /api/brief/daily, UHU chat, AI modal); worker container di-rm (docker inspect: no such object) + app recreate 06:20 (Up 27h). TAPI docker-compose.yml baris 72-111 masih define worker (build target builder, restart: unless-stopped, healthcheck heartbeat) — terakhir disentuh 63d7b94 14 Nov, TIDAK ikut 2d1eaac. Image teknikalidnew-worker:latest 2.94GB + rollback-prd2101 2.93GB masih di disk. sre_brief.py pagi ini: worker raw_grep=1 'Health=unknown' — false-signal monitor ke container yang memang sudah tidak ada.\", \"usulan\": \"Comment-out stanza worker: di compose + sektor worker di sre_brief.py jadi retired-silent (bukan error) + prune image worker 5.87GB. Eksekusi CTO via SDLC normal. HARI INI SRE sudah sync backlog (union 164) — lihat sre-2026-12-02-2 utk fix permanen dual-home.\", \"deteksi\": \"2026-12-09 09:30 SRE shift — docker ps + git show 2d1eaac + grep compose\"}\nUPDATE 12 Des: false-signal worker section muncul LAGI di brief (raw_grep=1, Health=unknown) — hari ke-4 sejak filing; stanza worker + src/worker/ + image 2.94GB masih di repo."
     },
     {
       "id": "sec-2026-12-10-01",
@@ -3776,11 +3752,7 @@
       "priority": "P1",
       "source": "itsec-red",
       "title": "[P0 lanjut][Kontinuitas] TikTok EC private-key blob e5322610 MASIH anon-HTTP-200 hari-7 sejak temuan 3-Des (repo tetap public, 0 fork, pushed_at 9-Des) — revoke session TikTok Tebar = aksi owner, belum terjadi",
-      "data": {
-        "bukti": "curl raw.githubusercontent.com/metabbe3/teknikalidnew/e5322610/social-auto-poster/sessions/tiktok-session.json = HTTP 200 anonim (re-probe 10-Des 21:36 WIB; attempt-1 000 = transient jaringan, bukan blokir). GitHub API: private:false, forks:0, pushed_at 2026-12-09T02:07Z (branch sosmed-media masih aktif ter-push). Backlog sec-2026-12-03-01 + sec-2026-12-07-01 masih status=candidate tanpa verdict.",
-        "exploitability": "tinggi (asumsi session valid — collector Tebar aktif; verifikasi pakai session = dilarang)",
-        "aksi": "owner-only: logout-all TikTok / revoke session. Setelah revoke: git filter-repo purge blob + force-push (0 fork = masih viable). Auditor read-only."
-      }
+      "data": "{\"bukti\": \"curl raw.githubusercontent.com/metabbe3/teknikalidnew/e5322610/social-auto-poster/sessions/tiktok-session.json = HTTP 200 anonim (re-probe 10-Des 21:36 WIB; attempt-1 000 = transient jaringan, bukan blokir). GitHub API: private:false, forks:0, pushed_at 2026-12-09T02:07Z (branch sosmed-media masih aktif ter-push). Backlog sec-2026-12-03-01 + sec-2026-12-07-01 masih status=candidate tanpa verdict.\", \"exploitability\": \"tinggi (asumsi session valid — collector Tebar aktif; verifikasi pakai session = dilarang)\", \"aksi\": \"owner-only: logout-all TikTok / revoke session. Setelah revoke: git filter-repo purge blob + force-push (0 fork = masih viable). Auditor read-only.\"} UPDATE 14 Des: gap#4 TERTUTUP — find /app -name '.env*' di container = KOSONG + docker history tanpa layer COPY .env; risiko ekspor image turun. P0 inti (revoke TikTok) TETAP terbuka hari-11."
     },
     {
       "id": "sec-2026-12-10-02",
@@ -3817,6 +3789,30 @@
         "exploitability": "sedang jangka-panjang (critical dep = command injection cross-spawn dev-chain; offsite = single-site risk data customer)",
         "aksi": "CTO: npm audit fix (critical trivial); owner: rclone config reconnect gdrive PAKAI own client_id"
       }
+    },
+    {
+      "id": "sec-2026-12-14-01",
+      "status": "candidate",
+      "priority": "P1",
+      "source": "itsec-red",
+      "title": "[P1][BARU] Bare-ticker /stocks/BBCA & /api/stocks/BBCA/history serve instrumen AS (tz America/New_York ~US$98.78) bukan BBCA.JK Rp5.925 — halaman/API saham mem-fetch data perusahaan salah",
+      "data": "{\"bukti\": \"Live 14-Des 09:09 WIB: GET /api/stocks/BBCA/history?range=1D = 200, 47 bar OHLC ~98.78, last bar Sab 12-Des 10:55 WIB; Yahoo langsung chart/BBCA = sym 'BBCA' tz America/New_York price 98.3 vs chart/BBCA.JK = Asia/Jakarta 5925. Cache DB row 'yf:chart:BBCA:5m:2026-12-09:2026-12-14' fetched 02:09 UTC = ada caller fetch bare 'BBCA'. Halaman /stocks/BBCA 301, /stocks/BBCA.JK 200. Akar: page.tsx:1332 <ChartSection ticker={ticker}> menerima ticker URL mentah; findStockByTicker repo punya fallback suffix (data saham benar) TAPI getStockIntradayHistory pass ticker mentah ke fetchChart tanpa suffix -> Yahoo resolve instrumen AS. StockAttachmentCard line 172 sudah menambah .JK sendiri (pemanggil internal aman).\", \"dampak\": \"Data-integrity/trust: chart harga perusahaan AS di konteks saham RI bila diakses tanpa suffix; bisa diabuse phisher & merusak trust stat funnel. Semua row cache lain pakai .JK = mayoritas trafik path benar; jalur tersisa = API eksternal/bot dengan ticker bebas.\", \"fix\": \"Normalisasi service-layer: getStockIntradayHistory/getStockHistory pakai stock.ticker kanonik dari repo row (bukan param mentah) untuk non-CRYPTO; unit test bare vs suffixed; purge cache-key tercemar yf:chart:BBCA:*\", \"exploitability\": \"sedang — salah-instrumen data, bukan kebocoran tenant\"}"
+    },
+    {
+      "id": "sec-2026-12-14-02",
+      "status": "candidate",
+      "priority": "P2",
+      "source": "itsec-red",
+      "title": "[P2][BARU] Repo publik men-track file internal di origin/main + origin/sosmed-media: AUDIT_REPORT.md (audit 584-file menyebut path rumah & 114 route), .hermes/ (plans+skills), .claude/, .context_map.txt, .watch-deploy.pid, artefak '=2026-10-12'/'=2026-10-19'",
+      "data": "{\"bukti\": \"git ls-tree origin/main --name-only memuat .hermes/.claude/AUDIT_REPORT.md/.context_map.txt/.watch-deploy.pid/'=2026-10-12'/'=2026-10-19' (identik di sosmed-media). AUDIT_REPORT.md = audit codebase lengkap: struktur /Users/nicholasandriansurjadi/..., 114 API route, kelemahan per-file. File '=' = artefak shell typo. Repo 67 branch publik, 0 fork.\", \"dampak\": \"Peta infra + kelemahan terdokumentasi gratis untuk recon; tanpa credential langsung (konten terlihat steril) tapi memangkas effort enumerasi attacker drastis.\", \"fix\": \"git rm + .gitignore kelompok file tsb di branch kerja berikutnya; purge menyusul bersama P0 (file tetap reachable via history hingga purge).\", \"exploitability\": \"sedang — recon intel; kombinasi dengan P0 session TikTok aktif = permukaan intel komprehensif\"}"
+    },
+    {
+      "id": "sec-2026-12-14-03",
+      "status": "candidate",
+      "priority": "P2",
+      "source": "itsec-blue",
+      "title": "[P2][Kontinuitas] Deploy-gap UA-fix b104ae6 hari-5: image app tetap 8-Des 06:19; TAPI live-verify 14-Des 09:05 WIB endpoint .JK FRESH (2 bar, close 5925) & Yahoo tidak blokir saat ini (429 intermittent) — prediksi 'chart-1D kosong berulang' TIDAK terjadi, status P1->P2 watch-only",
+      "data": "{\"bukti\": \"docker images teknikalidnew-app latest = 2026-12-08 06:19 (UA-fix 9-Des belum masuk); probe live 09:05 WIB /api/stocks/BBCA.JK/history?range=1D = fresh 2 bar; Yahoo UA-lib dari host = 200. AppErrorLog 4d = 1 event jinak (chunk load).\", \"dampak\": \"Risiko insiden 429 tetap (fix tinggal deploy) tapi tidak materialisasi minggu ini.\", \"exploitability\": \"rendah\"}"
     }
   ],
   "items": []
