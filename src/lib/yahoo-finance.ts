@@ -11,7 +11,13 @@ const yahooFinance = new YahooFinance({
   suppressNotices: ["ripHistorical", "yahooSurvey"],
   // 2026-12-09: Yahoo 429-blocks the lib's default UA "Mozilla/5.0 (compatible; yahoo-finance2/x)"
   // from this IP during market hours -> chart/history "fetch failed". A plain browser UA passes.
-  userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+  // yahoo-finance2 3.x takes the override through fetchOptions (merged over its defaults).
+  fetchOptions: {
+    headers: {
+      "User-Agent":
+        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+    },
+  },
 });
 const limit = pLimit(1);
 
