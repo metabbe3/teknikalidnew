@@ -26,8 +26,8 @@ commands:
     verify_e2e: ""
     coverage_report: coverage/lcov.info
 scope:
-    allowed_paths:
-        - src/**
+    # Denylist mode: everything not protected is editable (Heimdall >= #118).
+    allowed_paths: []
     protected_paths:
         - .github/workflows/**
         - .env*
