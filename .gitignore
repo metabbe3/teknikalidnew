@@ -73,3 +73,6 @@ cto-queue.json.bak*
 .env
 deploy.log
 docs/agent-org/*.bak-*
+
+# Heimdall tool state
+.heimdall/

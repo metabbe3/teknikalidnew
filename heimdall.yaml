@@ -1,0 +1,109 @@
+version: 1
+stack: typescript
+trust:
+    level: guarded
+workflow:
+    repro_first_on_bugs: true
+    fresh_context_on_retry: true
+    max_ci_rounds: 2
+models:
+    planner: sonnet
+    executor: haiku
+    reviewer: sonnet
+    max_exemplar_files: 2
+commands:
+    install: npm ci
+    format: npx prettier --write .
+    lint: npm run lint
+    complexity: 'npx eslint --rule ''complexity: [error, 15]'' --rule ''max-depth: [error, 4]'' .'
+    nil_check: npx tsc --noEmit --strictNullChecks
+    dead_code: npx knip
+    security: ""
+    secrets: gitleaks protect --staged --no-banner
+    audit: npm audit --audit-level=high
+    build: npm run build
+    test: npx tsx --test --test-force-exit
+    verify_e2e: ""
+    coverage_report: coverage/lcov.info
+scope:
+    allowed_paths:
+        - src/**
+    protected_paths:
+        - .github/workflows/**
+        - .env*
+        - heimdall.yaml
+        - package.json
+        - package-lock.json
+        - prisma/migrations/**
+    high_risk_triggers:
+        - e2e/auth/**
+        - src/app/auth/**
+        - src/components/auth/**
+        - src/domains/audit/**
+        - src/domains/auth/**
+    bash_allow:
+        - npm ci
+        - npm run lint
+        - npm run build
+        - npm test:*
+        - npm run test:*
+        - npm audit:*
+        - npx prettier:*
+        - npx eslint:*
+        - npx tsc:*
+        - npx knip:*
+        - npx vitest:*
+        - npx tsx:*
+        - node --test*
+        - gitleaks:*
+ratchet:
+    min_diff_coverage: 90
+    min_package_coverage: 90
+    max_cyclomatic_complexity: 15
+    max_function_lines: 60
+    forbid_test_deletions: true
+    forbid_lint_suppressions: true
+    allow_new_dependencies: false
+    max_files_changed: 10
+    max_diff_lines: 450
+    scope_findings_to_diff: true
+review:
+    blind_adversarial: true
+    engine: blind-cli
+    block_on_severity:
+        - critical
+        - high
+    max_review_fix_rounds: 1
+learning:
+    enabled: true
+    escalation_order:
+        - code_refactor
+        - static_rule
+        - lessons_md
+    lessons_file: .heimdall/lessons.md
+    max_lessons: 50
+    top_k_injected: 8
+limits:
+    max_retries: 3
+    timeout_minutes: 15
+    max_budget_usd: 10
+    max_run_budget_usd: 30
+ui:
+    mode: "off"
+    addr: 127.0.0.1:8787
+projection:
+    coverage_format: lcov
+    coverage_file: coverage/lcov.info
+    page_globs:
+        - app/**/page.tsx
+        - src/app/**/page.tsx
+        - pages/**/*.tsx
+        - src/pages/**/*.tsx
+        - app/api/**/route.ts
+        - src/app/api/**/route.ts
+    test_globs:
+        - '**/*.test.ts'
+        - '**/*.test.tsx'
+    show_big_o: null
+    show_cache_hints: null
+    custom_extractor: ""
