@@ -3,6 +3,20 @@
  */
 import { spawn } from "node:child_process";
 
+/**
+ * Heap (MB) for every process the tool starts when the caller set no NODE_OPTIONS.
+ * Measured on the 2 GiB shared computer: 1400 passes `tsc` in 16 s; 2560 and 4096
+ * are OOM-killed there by the cgroup. One value, the same in README and proofs.
+ */
+export const HEAP_MB = 1400;
+
+/** Environment of a process the tool starts: the caller's, with the tool's heap when the caller set none. */
+export function toolEnv(extra: Record<string, string> = {}): NodeJS.ProcessEnv {
+  const env: NodeJS.ProcessEnv = { ...process.env, ...extra };
+  env.NODE_OPTIONS ??= `--max-old-space-size=${HEAP_MB}`;
+  return env;
+}
+
 export interface StepResult {
   command: string;
   code: number | null; // null when killed or failed to spawn
@@ -21,7 +35,7 @@ export interface StepOptions {
 
 export async function runStep(command: readonly string[], opts: StepOptions = {}): Promise<StepResult> {
   const started = Date.now();
-  const env = { ...process.env, ...(opts.env ?? {}) };
+  const env = toolEnv(opts.env);
   const [file, ...args] = command;
   if (!file) throw new Error("runStep: empty command");
   return new Promise((resolve) => {

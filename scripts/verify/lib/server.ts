@@ -7,6 +7,7 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { spawn, type ChildProcess } from "node:child_process";
 import { APP_PORT, APP_URL, REPO_ROOT, SERVER_ENV } from "./config";
+import { toolEnv } from "./run";
 
 export type ServerMode = "next start" | "next dev";
 
@@ -71,7 +72,7 @@ export async function startServer(): Promise<AppServer> {
   const nextBin = path.join(REPO_ROOT, "node_modules", "next", "dist", "bin", "next");
   const child = spawn("node", [nextBin, built ? "start" : "dev", "-p", String(APP_PORT)], {
     cwd: REPO_ROOT,
-    env: { ...process.env, ...SERVER_ENV },
+    env: toolEnv(SERVER_ENV),
     stdio: ["ignore", "pipe", "pipe"],
   });
   let output = "";

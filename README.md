@@ -41,7 +41,12 @@ PostgreSQL in `.verify/pgdata` (loopback only, never committed).
   `cross-page` fails when the Top Gainer numbers differ between `/`, `/stocks` and `/api/market`.
 - Screenshots use one viewport (1280×800), locale id-ID, Asia/Jakarta, reduced motion. Anything masked
   is listed in `scripts/verify/lib/screenshot.ts` with its reason and printed on every run.
-- On a memory-limited machine `tsc` may need `NODE_OPTIONS=--max-old-space-size=4096 ./verify check`.
+- Every process the tool starts (the check rules, the app server, the flows) runs with
+  `NODE_OPTIONS=--max-old-space-size=1400` unless the caller already set `NODE_OPTIONS`. 1400 is the value
+  measured on the shared 2 GiB computer: `tsc` passes in 16 s, while 2560 and 4096 are OOM-killed there
+  by the cgroup.
+- The build rule (`next build --webpack`) needs about 4 GiB of memory and is OOM-killed on a 2 GiB machine
+  (shown as `build: killed (SIGKILL)`); run it on a machine with 4 GiB or more, or in CI.
 
 Unit tests of the tool itself: `tests/verify/` (run by `npm test`).
 

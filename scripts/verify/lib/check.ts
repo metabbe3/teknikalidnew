@@ -18,10 +18,15 @@ export function describe(result: RuleResult): string {
   return `${result.name}: ${code} in ${result.seconds.toFixed(1)}s`;
 }
 
-export async function check(log: (line: string) => void = console.log): Promise<number> {
+/** The rules and how each is run are parameters so the stop can be unit-tested without starting a real rule. */
+export async function check(
+  log: (line: string) => void = console.log,
+  rules: readonly Rule[] = RULES,
+  run: (rule: Rule) => Promise<RuleResult> = runRule,
+): Promise<number> {
   const results: RuleResult[] = [];
-  for (const rule of RULES) {
-    const result = await runRule(rule);
+  for (const rule of rules) {
+    const result = await run(rule);
     results.push(result);
     log(describe(result));
     if (result.code !== 0) {
