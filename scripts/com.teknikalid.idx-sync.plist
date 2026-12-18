@@ -6,10 +6,9 @@
     <string>com.teknikalid.idx-sync</string>
     <key>ProgramArguments</key>
     <array>
-        <string>/opt/homebrew/bin/node</string>
-        <string>--import</string>
-        <string>tsx</string>
-        <string>/Users/nicholasandriansurjadi/Documents/teknikalidnew/scripts/sync-idx-stocks.ts</string>
+        <string>/bin/sh</string>
+        <string>-c</string>
+        <string>. /Users/nicholasandriansurjadi/.config/teknikalid/cron.env &amp;&amp; [ -n "${CRON_SECRET:-}" ] &amp;&amp; exec /opt/homebrew/bin/node --import tsx /Users/nicholasandriansurjadi/Documents/teknikalidnew/scripts/sync-idx-stocks.ts</string>
     </array>
     <key>StartCalendarInterval</key>
     <dict>
@@ -32,8 +31,6 @@
     <dict>
         <key>PATH</key>
         <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
-        <key>CRON_SECRET</key>
-        <string>FZlv5mT6Sgz7mRPJI4nKMG2ITm3UCTN</string>
     </dict>
 </dict>
 </plist>
