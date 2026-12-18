@@ -5,9 +5,9 @@
 	<key>EnvironmentVariables</key>
 	<dict>
 		<key>DATABASE_URL</key>
-		<string>postgresql://teknikalid:5gaWHFzdeG7P3jG8SS0zhgNqytGPN0@127.0.0.1:5433/teknikalid</string>
+		<string>postgresql://teknikalid:REDACTED@127.0.0.1:5433/teknikalid</string>
 		<key>TELEGRAM_BOT_TOKEN</key>
-		<string>8608238291:AAH9zJm2TaLnuWKMA1zUNCauR351jZWnN4w</string>
+		<string>REDACTED</string>
 	</dict>
 	<key>Label</key>
 	<string>com.teknikalid.tg-digest</string>
