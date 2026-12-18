@@ -9,11 +9,13 @@ import assert from "node:assert/strict";
 import {
   FIXED_NOW_ISO,
   ILLIQUID_TICKER,
+  INDEX_TICKER,
   buildDataset,
   datasetDigest,
+  expectedMovers,
   lastSessionChanges,
   tradingSessions,
-  INDEX_TICKER,
+  type Dataset,
 } from "../../scripts/verify/lib/dataset";
 
 const ds = buildDataset();
@@ -101,4 +103,31 @@ test("indicators exist for every liquid stock on the last session only", () => {
     assert.ok(i.rsi14 === null || (i.rsi14 >= 0 && i.rsi14 <= 100));
   }
   assert.ok(ds.indicators.some((i) => i.rsi14 !== null && i.rsi14 < 30), "one oversold row");
+});
+
+test("expectedMovers: gainers are only positive changes and losers only negative ones, even with fewer than five on a side", () => {
+  for (const c of expectedMovers(ds).gainers) assert.ok(c.changePercent > 0, c.ticker);
+  for (const c of expectedMovers(ds).losers) assert.ok(c.changePercent < 0, c.ticker);
+  // the same dataset with every liquid stock flat on the last session, except ANTM +5% and BBRI -2%
+  const [prev, last] = ds.sessions.slice(-2);
+  const tickerOf = (id: number) => ds.stocks.find((s) => s.id === id)!.ticker;
+  const closeOn = (ticker: string, date: string) => {
+    const id = ds.stocks.find((s) => s.ticker === ticker)!.id;
+    return ds.prices.find((p) => p.stockId === id && p.date === date)!.close;
+  };
+  const flatClose: Record<string, number> = {};
+  for (const s of ds.stocks) flatClose[s.ticker] = closeOn(s.ticker, prev!);
+  flatClose["ANTM.JK"] = Math.round(flatClose["ANTM.JK"]! * 1.05);
+  flatClose["BBRI.JK"] = Math.round(flatClose["BBRI.JK"]! * 0.98);
+  const flat: Dataset = {
+    ...ds,
+    prices: ds.prices.map((p) => {
+      if (p.date !== last) return p;
+      const c = flatClose[tickerOf(p.stockId)]!;
+      return { ...p, open: c, high: c, low: c, close: c, adjClose: c };
+    }),
+  };
+  const m = expectedMovers(flat);
+  assert.deepEqual(m.gainers.map((g) => g.ticker), ["ANTM"]);
+  assert.deepEqual(m.losers.map((l) => l.ticker), ["BBRI"]);
 });
