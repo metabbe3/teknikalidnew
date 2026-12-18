@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { createPortal } from "react-dom";
+import { useHydrated } from "@/hooks/use-hydrated";
 import { parseAiText, shareAiStock } from "@/components/stock/stock-ai-shared";
 import { AiMarkdown } from "@/components/ai/ai-markdown";
 import { AiThinking } from "@/components/ui/ai-thinking";
@@ -110,7 +111,7 @@ export function StockAiModalButton({ ticker, name }: { ticker: string; name: str
 }
 
 export function StockAiModal({ ticker, name, changePercent, isGorengan, initialQuestion, onClose }: { ticker: string; name: string; changePercent?: number | null; isGorengan?: boolean | null; initialQuestion?: string | null; onClose: () => void }) {
-  const [mounted, setMounted] = useState(false);
+  const mounted = useHydrated();
   const [summary, setSummary] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -146,7 +147,6 @@ export function StockAiModal({ ticker, name, changePercent, isGorengan, initialQ
   }, [ticker, name]);
 
   // Close on Escape + lock scroll
-  useEffect(() => { setMounted(true); }, []);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
     window.addEventListener("keydown", onKey);

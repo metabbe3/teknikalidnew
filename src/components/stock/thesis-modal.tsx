@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useLayoutEffect } from "react";
+import { useState } from "react";
 import { createPortal } from "react-dom";
+import { useHydrated } from "@/hooks/use-hydrated";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { useTheses, useUpsertThesis, useDeleteThesis, type ThesisBias } from "@/hooks/use-thesis";
@@ -142,8 +143,7 @@ function ThesisForm({ ticker, onClose }: { ticker: string; onClose: () => void }
 export function ThesisButton({ ticker }: { ticker: string }) {
   const { status } = useSession();
   const [open, setOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
-  useLayoutEffect(() => setMounted(true), []);
+  const mounted = useHydrated();
 
   if (status !== "authenticated") {
     return (

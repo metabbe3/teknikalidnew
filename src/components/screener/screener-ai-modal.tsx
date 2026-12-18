@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { useHydrated } from "@/hooks/use-hydrated";
 import { Sparkles, Loader2 } from "lucide-react";
 import { formatDecimalId } from "@/lib/format-number";
 import { getAnonIdSafe } from "@/lib/anon-id-safe";
@@ -53,7 +54,7 @@ function AiAnswer({ text, tickers }: { text: string; tickers: string[] }) {
 export function ScreenerAiButton() {
   const { openUhu, setInput } = useUhu();
   const [open, setOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
+  const mounted = useHydrated();
   const [question, setQuestion] = useState("");
   const [loading, setLoading] = useState(false);
   const [answer, setAnswer] = useState("");
@@ -61,8 +62,6 @@ export function ScreenerAiButton() {
   const [tableStocks, setTableStocks] = useState<{ ticker: string; name: string; close: number | null; changePercent: number | null; signalScore: number | null }[]>([]);
   const [error, setError] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => setMounted(true), []);
 
   // Deep link dari landing SEO: /stocks?view=screener&ask=<q> — buka Uhu + auto-isi pertanyaan
   useEffect(() => {
