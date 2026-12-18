@@ -24,8 +24,9 @@ This project uses [`next/font`](https://nextjs.org/docs/app/building-your-applic
 
 `./verify` (repo root; code in `scripts/verify/`) runs the project against a fixed input: a seeded
 local database, a frozen clock (Friday 2026-12-18 20:00 WIB) and no outbound network, so the same
-code always gives the same result. Needs `npm install` and nothing else: the database is an embedded
-PostgreSQL in `.verify/pgdata` (loopback only, never committed).
+code always gives the same result. Needs `npm install`, and for `screenshot` Playwright's browser
+(`npx playwright install chromium`). The database is an embedded PostgreSQL in `.verify/pgdata`
+(loopback only, never committed).
 
 ```bash
 ./verify seed                # reset the local database and load the fixed dataset; prints the row counts
@@ -34,7 +35,9 @@ PostgreSQL in `.verify/pgdata` (loopback only, never committed).
 ./verify check               # prisma validate, prisma generate, tsc, lint, unit tests, build, every flow
 ```
 
-- Every command exits 0 only when its two results are identical (and every page answered 200).
+- `run <flow>` and `screenshot <page>` each do their work twice and exit 0 only when the two results
+  are identical (and every page answered 200); `seed` runs once and prints the dataset digest;
+  `check` exits 0 only when every rule exits 0.
 - `check` stops at the first rule that does not exit 0 and prints its last output lines
   (prisma validate, prisma generate, tsc, lint, unit tests, build, then each flow as its own rule).
 - Facts are read from the pages' text (Top Gainer/Loser, breadth, IHSG) and from `/api/market`;
