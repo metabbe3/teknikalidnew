@@ -20,6 +20,30 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## verify — the deterministic check tool
+
+`./verify` (repo root; code in `scripts/verify/`) runs the project against a fixed input: a seeded
+local database, a frozen clock (Friday 2026-12-18 20:00 WIB) and no outbound network, so the same
+code always gives the same result. Needs `npm install` and nothing else: the database is an embedded
+PostgreSQL in `.verify/pgdata` (loopback only, never committed).
+
+```bash
+./verify seed                # reset the local database and load the fixed dataset; prints the row counts
+./verify run <flow>          # home | stocks | api-market | cross-page — each run twice, digests compared
+./verify screenshot <page>   # home | stocks — two full-page PNGs in .verify/screens, sha256 compared
+./verify check               # prisma validate, prisma generate, tsc, lint, unit tests, build, every flow
+```
+
+- Every command exits 0 only when its two results are identical (and every page answered 200).
+- `check` stops at the first rule that does not exit 0 and prints its last output lines.
+- Facts are read from the pages' text (Top Gainer/Loser, breadth, IHSG) and from `/api/market`;
+  `cross-page` fails when the Top Gainer numbers differ between `/`, `/stocks` and `/api/market`.
+- Screenshots use one viewport (1280×800), locale id-ID, Asia/Jakarta, reduced motion. Anything masked
+  is listed in `scripts/verify/lib/screenshot.ts` with its reason and printed on every run.
+- On a memory-limited machine `tsc` may need `NODE_OPTIONS=--max-old-space-size=4096 ./verify check`.
+
+Unit tests of the tool itself: `tests/verify/` (run by `npm test`).
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:
