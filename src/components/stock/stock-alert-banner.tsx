@@ -3,18 +3,30 @@
 import { useEffect, useState } from "react";
 import { Bell, X } from "lucide-react";
 import { useStockAlerts } from "@/hooks/use-stock-alerts";
+import { useHydrated } from "@/hooks/use-hydrated";
+
+type Alert = ReturnType<typeof useStockAlerts>["latestAlert"];
 
 export function StockAlertBanner({ ticker }: { ticker: string }) {
   const { latestAlert } = useStockAlerts(ticker);
-  const [visible, setVisible] = useState(false);
+  const hydrated = useHydrated();
+  // The banner hides for the alert it was closed or timed out for; any other alert shows it.
+  // (was a visible flag set synchronously in an effect)
+  const [hiddenFor, setHiddenFor] = useState<Alert>(null);
+  // no alert → forget the hidden one, so the same alert coming back shows again
+  const [seenAlert, setSeenAlert] = useState(latestAlert);
+  if (seenAlert !== latestAlert) {
+    setSeenAlert(latestAlert);
+    if (!latestAlert) setHiddenFor(null);
+  }
 
   useEffect(() => {
     if (!latestAlert) return;
-    setVisible(true);
-    const timer = setTimeout(() => setVisible(false), 5000);
+    const timer = setTimeout(() => setHiddenFor(latestAlert), 5000);
     return () => clearTimeout(timer);
   }, [latestAlert]);
 
+  const visible = hydrated && !!latestAlert && hiddenFor !== latestAlert;
   if (!visible || !latestAlert) return null;
 
   return (
@@ -34,7 +46,7 @@ export function StockAlertBanner({ ticker }: { ticker: string }) {
           </div>
         </div>
         <button
-          onClick={() => setVisible(false)}
+          onClick={() => setHiddenFor(latestAlert)}
           className="text-text-tertiary hover:text-text-primary shrink-0 p-2 -m-2"
           aria-label="Tutup"
         >

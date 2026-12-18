@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { Clock } from "lucide-react";
 
 /**
@@ -9,20 +9,21 @@ import { Clock } from "lucide-react";
  * di browser (tiap 30s) — SSR me-render placeholder "--:--" agar tidak ada
  * hydration mismatch, lalu terisi instan setelah mount.
  */
-export function WibClock() {
-  const [time, setTime] = useState<string | null>(null);
+function wibNow(): string {
+  return new Date().toLocaleTimeString("id-ID", {
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "Asia/Jakarta",
+  });
+}
+function subscribe(onTick: () => void) {
+  const t = setInterval(onTick, 30_000);
+  return () => clearInterval(t);
+}
 
-  useEffect(() => {
-    const fmt = () =>
-      new Date().toLocaleTimeString("id-ID", {
-        hour: "2-digit",
-        minute: "2-digit",
-        timeZone: "Asia/Jakarta",
-      });
-    setTime(fmt());
-    const t = setInterval(() => setTime(fmt()), 30_000);
-    return () => clearInterval(t);
-  }, []);
+export function WibClock() {
+  // the clock is an external store: null on the server (placeholder), the WIB time on the client, a re-read every 30 s
+  const time = useSyncExternalStore(subscribe, wibNow, () => null);
 
   return (
     <span className="inline-flex items-center gap-1.5 text-text-tertiary text-sm font-mono">
