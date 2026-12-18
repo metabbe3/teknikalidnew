@@ -13,7 +13,15 @@ interface AddHoldingFormProps {
 }
 
 export function AddHoldingForm({ open, onClose, prefillTicker }: AddHoldingFormProps) {
-  const [ticker, setTicker] = useState("");
+  if (!open) return null;
+  // A fresh form for every opening: React resets the fields because the key changes (was an effect
+  // that reset each field whenever the form opened). The panel is only mounted while open.
+  return <AddHoldingPanel onClose={onClose} prefillTicker={prefillTicker} />;
+}
+
+function AddHoldingPanel({ onClose, prefillTicker }: { onClose: () => void; prefillTicker?: string }) {
+  // ux-2026-10-30-01: prefill ticker dari halaman saham — lewati step cari saham.
+  const [ticker, setTicker] = useState(prefillTicker || "");
   const [buyPrice, setBuyPrice] = useState("");
   const [quantity, setQuantity] = useState("");
   const [buyDate, setBuyDate] = useState("");
@@ -21,7 +29,7 @@ export function AddHoldingForm({ open, onClose, prefillTicker }: AddHoldingFormP
   const [error, setError] = useState("");
 
   const [searchQuery, setSearchQuery] = useState("");
-  const [searchOpen, setSearchOpen] = useState(true);
+  const [searchOpen, setSearchOpen] = useState(!prefillTicker);
   const [highlightIndex, setHighlightIndex] = useState(0);
   const searchRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -38,7 +46,6 @@ export function AddHoldingForm({ open, onClose, prefillTicker }: AddHoldingFormP
   const selectedStock = IDX_STOCKS.find((s) => s.ticker === ticker);
 
   useEffect(() => {
-    if (!open) return;
     function handleClick(e: MouseEvent) {
       if (searchRef.current && !searchRef.current.contains(e.target as Node)) {
         setSearchOpen(false);
@@ -46,30 +53,19 @@ export function AddHoldingForm({ open, onClose, prefillTicker }: AddHoldingFormP
     }
     document.addEventListener("mousedown", handleClick);
     return () => document.removeEventListener("mousedown", handleClick);
-  }, [open]);
+  }, []);
 
   useEffect(() => {
-    if (!open) return;
-    setTicker(prefillTicker || "");
-    setBuyPrice("");
-    setQuantity("");
-    setBuyDate("");
-    setNotes("");
-    setError("");
-    setSearchQuery("");
-    setSearchOpen(!prefillTicker);
-    setHighlightIndex(0);
     // prefill: fokus langsung ke harga beli; tanpa prefill: fokus cari saham
-    setTimeout(() => {
+    const t = setTimeout(() => {
       if (prefillTicker) {
         document.getElementById("buy-price-input")?.focus();
       } else {
         inputRef.current?.focus();
       }
     }, 150);
-  }, [open, prefillTicker]);
-
-  if (!open) return null;
+    return () => clearTimeout(t);
+  }, [prefillTicker]);
 
   const selectStock = (t: string) => {
     setTicker(t);

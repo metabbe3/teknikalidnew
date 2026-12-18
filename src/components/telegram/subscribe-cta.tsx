@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useState, useSyncExternalStore } from "react";
+import { useHydrated } from "@/hooks/use-hydrated";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { tgAnonSuffix } from "@/lib/tg-deeplink";
@@ -61,12 +62,9 @@ export function TelegramSubscribeCta({
   const base = botUrl ?? "https://t.me/TeknikalidAgentBot";
   // PRD prd-2026-11-18-01 AC1: suffix identitas web dari helper SATU PINTU
   // (tgAnonSuffix) — sebelumnya variant berita mengirim payload polos.
-  // Hydration-safe: SSR render tanpa suffix; efek menempel suffix identitas
-  // (PRD prd-2026-11-18-01 AC1) setelah mount — localStorage hanya ada di client.
-  const [anon, setAnon] = useState("");
-  useEffect(() => {
-    setAnon(tgAnonSuffix());
-  }, []);
+  // Hydration-safe: SSR render tanpa suffix; suffix identitas (PRD prd-2026-11-18-01 AC1) dibaca
+  // langsung dari localStorage sekali hydrated (was state filled in an effect).
+  const anon = useHydrated() ? tgAnonSuffix() : "";
   const start = startParam
     ? `?start=${encodeURIComponent(startParam + anon)}`
     : ticker

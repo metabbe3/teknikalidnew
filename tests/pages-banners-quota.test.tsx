@@ -134,17 +134,9 @@ describe("register page", () => {
 describe("TelegramSubscribeCta", () => {
   it("server: the plain link; client: with the identity suffix", () => {
     localStorage.setItem("eng_anon", "abcdef1234567890");
-    const html = renderToString(
-      <TelegramSubscribeCta variant="inline" ticker="BBCA.JK" className="x">
-        Pantau
-      </TelegramSubscribeCta>
-    );
+    const html = renderToString(<TelegramSubscribeCta variant="inline" ticker="BBCA.JK" />);
     expect(html).toBe(""); // mounted-gated: nothing until hydrated
-    const { container } = render(
-      <TelegramSubscribeCta variant="inline" ticker="BBCA.JK" className="x">
-        Pantau
-      </TelegramSubscribeCta>
-    );
+    const { container } = render(<TelegramSubscribeCta variant="inline" ticker="BBCA.JK" />);
     const href = container.querySelector("a")!.getAttribute("href")!;
     expect(href).toBe(`https://t.me/TeknikalidAgentBot?start=web_${encodeURIComponent("BBCA" + tgAnonSuffix())}`);
   });

@@ -40,11 +40,21 @@ export function readGuestQuota(): QuotaState {
   return { date: today(), count: 0 };
 }
 
+// Readers subscribe so a bump in one component reaches every meter at once
+const quotaListeners = new Set<() => void>();
+export function subscribeGuestQuota(listener: () => void): () => void {
+  quotaListeners.add(listener);
+  return () => {
+    quotaListeners.delete(listener);
+  };
+}
+
 export function bumpGuestQuota(): QuotaState {
   const s = readGuestQuota();
   s.count += 1;
   try {
     localStorage.setItem(QUOTA_KEY, JSON.stringify(s));
+    for (const listener of quotaListeners) listener();
   } catch {
     // ignore
   }

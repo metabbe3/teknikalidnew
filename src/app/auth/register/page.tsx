@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useState, useEffect } from "react";
+import { Suspense, useState } from "react";
 import Link from "next/link";
 import { signIn } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -22,12 +22,7 @@ import { trackCtaEvent } from "@/components/engagement-instrument";
 function RegisterContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [ctx, setCtx] = useState<string | null>(null);
-
-  useEffect(() => {
-    const c = searchParams.get("ctx");
-    if (c) setCtx(c);
-  }, [searchParams]);
+  const ctx = searchParams.get("ctx"); // straight from the URL (was state filled in an effect)
 
   const [step, setStep] = useState<1 | 2>(1);
   const [email, setEmail] = useState("");

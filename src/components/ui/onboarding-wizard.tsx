@@ -44,8 +44,21 @@ function readSignals(): Partial<Done> {
 export function OnboardingWizard() {
   const { status } = useSession();
   const [show, setShow] = useState(false);
-  const [dismissed, setDismissed] = useState(false);
-  const [done, setDone] = useState<Done>({ search: false, score: false, star: false });
+  const [userDismissed, setUserDismissed] = useState(false);
+  // What the reader already did is read once here (readSignals is {} where localStorage is missing);
+  // the card renders nothing until the session is known, so the server markup never differs.
+  const [done, setDone] = useState<Done>(() => ({ search: false, score: false, star: false, ...readSignals() }));
+  // three out of three closes the card for good: derived, the stamp below is the only write
+  const allDone = done.search && done.score && done.star;
+  const dismissed = userDismissed || allDone;
+  useEffect(() => {
+    if (!allDone) return;
+    try {
+      localStorage.setItem(WIZARD_KEY, "1");
+    } catch {
+      // ignore
+    }
+  }, [allDone]);
 
   // Init: gate user baru + isi sinyal yang sudah terjadi sebelumnya
   useEffect(() => {
@@ -63,7 +76,6 @@ export function OnboardingWizard() {
     } catch {
       // ignore
     }
-    setDone((d) => ({ ...d, ...readSignals() }));
     const t = setTimeout(() => setShow(true), 1500);
     return () => clearTimeout(t);
   }, []);
@@ -87,19 +99,8 @@ export function OnboardingWizard() {
   }, [show]);
 
   // 3/3 → auto-dismiss + persist (selesai natural, bukan di-skip)
-  useEffect(() => {
-    if (done.search && done.score && done.star) {
-      try {
-        localStorage.setItem(WIZARD_KEY, "1");
-      } catch {
-        // ignore
-      }
-      setDismissed(true);
-    }
-  }, [done]);
-
   const finish = () => {
-    setDismissed(true);
+    setUserDismissed(true);
     try {
       localStorage.setItem(WIZARD_KEY, "1");
     } catch {

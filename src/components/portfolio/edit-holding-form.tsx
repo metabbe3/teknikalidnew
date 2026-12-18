@@ -12,25 +12,21 @@ interface EditHoldingFormProps {
 }
 
 export function EditHoldingForm({ holding, open, onClose }: EditHoldingFormProps) {
-  const [buyPrice, setBuyPrice] = useState("");
-  const [quantity, setQuantity] = useState("");
-  const [buyDate, setBuyDate] = useState("");
-  const [notes, setNotes] = useState("");
+  if (!open) return null;
+  // A fresh form for every opening and every holding: React fills the fields from the key change
+  // (was an effect that re-synced each field when the form opened).
+  return <EditHoldingPanel key={holding.ticker} holding={holding} onClose={onClose} />;
+}
+
+function EditHoldingPanel({ holding, onClose }: { holding: HoldingItem; onClose: () => void }) {
+  const [buyPrice, setBuyPrice] = useState(String(holding.buyPrice));
+  const [quantity, setQuantity] = useState(String(Math.floor(holding.quantity / 100)));
+  const [buyDate, setBuyDate] = useState(holding.buyDate);
+  const [notes, setNotes] = useState(holding.notes ?? "");
   const [error, setError] = useState("");
 
   const updateHolding = useUpdateHolding();
   const { toast } = useToast();
-
-  useEffect(() => {
-    if (open && holding) {
-      setBuyPrice(String(holding.buyPrice));
-      setQuantity(String(Math.floor(holding.quantity / 100)));
-      setBuyDate(holding.buyDate);
-      setNotes(holding.notes ?? "");
-    }
-  }, [open, holding]);
-
-  if (!open) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

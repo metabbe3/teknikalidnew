@@ -15,7 +15,6 @@ export default function CompleteProfilePage() {
   const suggested = /^[a-zA-Z0-9_]{3,20}$/.test(emailLocal) ? emailLocal : "";
   const [username, setUsername] = useState(suggested);
   const [usernameTouched, setUsernameTouched] = useState(false);
-  const [usernameTaken, setUsernameTaken] = useState(false);
   const [name, setName] = useState(session?.user?.name || "");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -27,8 +26,10 @@ export default function CompleteProfilePage() {
   // ux-2026-11-07-01: cek ketersediaan debounced (reuse endpoint existing
   // /api/profile/check-username — pola sama profile/edit). Race-guard seq.
   const checkSeq = useRef(0);
+  // "taken" is remembered for the username it was checked for, so a new username starts clean at once
+  // (was a setUsernameTaken(false) at the top of the effect).
+  const [takenFor, setTakenFor] = useState<string | null>(null);
   useEffect(() => {
-    setUsernameTaken(false);
     if (!usernameValid) return;
     const seq = ++checkSeq.current;
     const t = setTimeout(async () => {
@@ -36,18 +37,21 @@ export default function CompleteProfilePage() {
         const res = await fetch(`/api/profile/check-username?username=${encodeURIComponent(username)}`);
         if (!res.ok || seq !== checkSeq.current) return;
         const data = await res.json();
-        setUsernameTaken(data.available === false);
+        setTakenFor(data.available === false ? username : null);
       } catch { /* best-effort, non-critical */ }
     }, 400);
     return () => clearTimeout(t);
   }, [username, usernameValid]);
+  const usernameTaken = takenFor === username;
 
   // Session client-side terisi SETELAH mount — useState(suggested) latch kosong.
-  // Sync sekali saat session ready, selama user belum menulis apa pun.
-  useEffect(() => {
-    if (usernameTouched) return;
-    if (suggested && username !== suggested) setUsername(suggested);
-  }, [suggested, username, usernameTouched]);
+  // Sync sekali saat suggestion berubah (session ready), selama user belum menulis apa pun —
+  // React: adjust state when a prop changes, done during render instead of an effect.
+  const [seenSuggested, setSeenSuggested] = useState<string | null | undefined>(undefined);
+  if (seenSuggested !== suggested) {
+    setSeenSuggested(suggested);
+    if (!usernameTouched && suggested && username !== suggested) setUsername(suggested);
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();

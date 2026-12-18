@@ -19,30 +19,35 @@ interface EditableArticle {
 }
 
 export function ArticleEditModal({ article, open, onClose }: { article: EditableArticle; open: boolean; onClose: () => void }) {
+  if (!open) return null;
+  // A fresh form for every opening and every article: React resets the fields because the key changes
+  // (was an effect that re-synced each field whenever the modal opened).
+  return <ArticleEditForm key={article.id} article={article} onClose={onClose} />;
+}
+
+function ArticleEditForm({ article, onClose }: { article: EditableArticle; onClose: () => void }) {
   const qc = useQueryClient();
   const [title, setTitle] = useState(article.title);
   const [excerpt, setExcerpt] = useState(article.excerpt);
-  const [content, setContent] = useState(article.content ?? "");
   const [tags, setTags] = useState(article.tags.join(", "));
   const [tickerTag, setTickerTag] = useState(article.tickerTag ?? "");
   const [isListed, setIsListed] = useState(article.isListed);
-
-  // Re-sync form each time the modal opens (possibly for a different article)
+  // product-audit-2026-10-29 QW4: content tidak ikut list API (payload ringan) — fetch on-demand
+  const [content, setContent] = useState("(memuat isi…)");
   useEffect(() => {
-    if (open) {
-      setTitle(article.title);
-      setExcerpt(article.excerpt);
-      setTags(article.tags.join(", "));
-      setTickerTag(article.tickerTag ?? "");
-      setIsListed(article.isListed);
-      // product-audit-2026-10-29 QW4: content tidak ikut list API (payload ringan) — fetch on-demand
-      setContent("(memuat isi…)");
-      fetch(`/api/admin/articles/${article.id}`)
-        .then((r) => (r.ok ? r.json() : null))
-        .then((j) => setContent(j?.data?.content ?? ""))
-        .catch(() => setContent(""));
-    }
-  }, [open, article]);
+    let cancelled = false;
+    fetch(`/api/admin/articles/${article.id}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => {
+        if (!cancelled) setContent(j?.data?.content ?? "");
+      })
+      .catch(() => {
+        if (!cancelled) setContent("");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [article.id]);
 
   const saveMut = useMutation({
     mutationFn: async () => {

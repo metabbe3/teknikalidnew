@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useHydrated } from "@/hooks/use-hydrated";
 import { useSession } from "next-auth/react";
 import { StockLogo } from "@/components/stock/stock-logo";
 import Link from "next/link";
@@ -22,52 +23,58 @@ function stripJkSuffix(ticker: string): string {
   return ticker.replace(/\.JK$/i, "");
 }
 
+/** The ticker the banner is about and the list to fetch the morning note for: derived from localStorage
+ * during render; null when there is nothing to show (signed-in reader, first visit under 24 h, snoozed today). */
+function pickCandidate(status: string): { ticker: string; query: string } | null {
+  if (status === "authenticated") return null;
+  try {
+    // ret-qw2: snooze per-hari-bursa (WIB) — bukan mati permanen lagi
+    const wibToday = new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10);
+    if (localStorage.getItem(DISMISSED_KEY) === wibToday) return null;
+    const raw = localStorage.getItem(VISITOR_KEY);
+    if (!raw) return null;
+    const visitor: VisitorState = JSON.parse(raw);
+    const now = Date.now();
+    const twentyFourHours = 24 * 60 * 60 * 1000;
+    // Must be a returning visitor (first visit > 24h ago)
+    if (!visitor.firstVisitAt || now - visitor.firstVisitAt < twentyFourHours) return null;
+    // ret-qw2: prioritas guest_watchlist (memori aktif), lalu kunjungan terakhir
+    const watched: string[] = JSON.parse(localStorage.getItem("guest_watchlist") ?? "[]");
+    const candidates = Array.from(new Set([...watched, ...(visitor.lastVisitedTickers ?? [])]));
+    if (!candidates.length) return null;
+    return { ticker: candidates[0], query: candidates.slice(0, 15).map(encodeURIComponent).join(",") };
+  } catch {
+    return null; // localStorage unavailable or parse error — silently skip
+  }
+}
+
 export function WelcomeBackBanner() {
   const { status } = useSession();
-  const [visible, setVisible] = useState(false);
-  const [ticker, setTicker] = useState<string | null>(null);
-  const [delta, setDelta] = useState<{ text: string } | null>(null);
-
+  const hydrated = useHydrated();
+  // the X hides it for this mount; the snooze stamp it writes covers the next mounts
+  const [hidden, setHidden] = useState(false);
+  const candidate = hydrated ? pickCandidate(status) : null;
+  const ticker = candidate?.ticker ?? null;
+  const query = candidate?.query ?? null;
+  // ret-qw2: delta semalam nyata (sinyal berbalik/cross/lonjakan) via mode publik — keyed by the list
+  const [delta, setDelta] = useState<{ key: string; text: string } | null>(null);
   useEffect(() => {
-    if (status === "authenticated") return;
+    if (!query) return;
+    let cancelled = false;
+    fetch(`/api/me/morning-delta?tickers=${query}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => {
+        const b = j?.data?.bullets?.[0];
+        if (!cancelled && b?.text) setDelta({ key: query, text: b.text });
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [query]);
 
-    try {
-      // ret-qw2: snooze per-hari-bursa (WIB) — bukan mati permanen lagi
-      const wibToday = new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10);
-      if (localStorage.getItem(DISMISSED_KEY) === wibToday) return;
-
-      const raw = localStorage.getItem(VISITOR_KEY);
-      if (!raw) return;
-
-      const visitor: VisitorState = JSON.parse(raw);
-      const now = Date.now();
-      const twentyFourHours = 24 * 60 * 60 * 1000;
-
-      // Must be a returning visitor (first visit > 24h ago)
-      if (!visitor.firstVisitAt || now - visitor.firstVisitAt < twentyFourHours) return;
-
-      // ret-qw2: prioritas guest_watchlist (memori aktif), lalu kunjungan terakhir
-      const watched: string[] = JSON.parse(localStorage.getItem("guest_watchlist") ?? "[]");
-      const candidates = Array.from(new Set([...watched, ...(visitor.lastVisitedTickers ?? [])]));
-      if (!candidates.length) return;
-
-      setTicker(candidates[0]);
-      setVisible(true);
-
-      // ret-qw2: delta semalam nyata (sinyal berbalik/cross/lonjakan) via mode publik
-      const q = candidates.slice(0, 15).map(encodeURIComponent).join(",");
-      fetch(`/api/me/morning-delta?tickers=${q}`)
-        .then((r) => (r.ok ? r.json() : null))
-        .then((j) => {
-          const b = j?.data?.bullets?.[0];
-          if (b?.text) setDelta({ text: b.text });
-        })
-        .catch(() => {});
-    } catch {
-      // localStorage unavailable or parse error — silently skip
-    }
-  }, [status]);
-
+  const visible = !hidden && ticker !== null;
+  const note = delta?.key === query ? delta.text : null;
   if (!visible || !ticker) return null;
 
   // tracking-audit G5: impresi banner delta — sekali per sesi
@@ -89,11 +96,11 @@ export function WelcomeBackBanner() {
         </div>
         <div className="min-w-0">
           <p className="text-sm text-text-secondary truncate">
-            {delta ? "Kabar pantauanmu:" : "Selamat datang kembali! Terakhir Anda melihat"}{" "}
+            {note ? "Kabar pantauanmu:" : "Selamat datang kembali! Terakhir Anda melihat"}{" "}
             <span className="font-mono font-semibold text-text-primary tabular-nums">{displayTicker}</span>
           </p>
-          {delta && (
-            <p className="text-[13px] text-text-primary font-medium truncate">{delta.text}</p>
+          {note && (
+            <p className="text-[13px] text-text-primary font-medium truncate">{note}</p>
           )}
         </div>
       </div>
@@ -116,7 +123,7 @@ export function WelcomeBackBanner() {
             } catch {
               // Silently ignore if localStorage is unavailable
             }
-            setVisible(false);
+            setHidden(true);
           }}
           className="shrink-0 p-1 rounded-md text-text-tertiary hover:text-text-secondary hover:bg-accent/5 transition-colors"
           aria-label="Tutup"

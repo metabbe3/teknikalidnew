@@ -58,13 +58,20 @@ export function AskAiFab() {
   const [items, setItems] = useState<ChatItem[]>([]);
   const [q, setQ] = useState("");
   const [loading, setLoading] = useState(false);
-  // animasi thinking (owner 30 Okt "mungkin animasi ketika thinking"): fase bergilir
-  const [thinkPhase, setThinkPhase] = useState(0);
+  // animasi thinking (owner 30 Okt "mungkin animasi ketika thinking"): fase bergilir, derived from loading;
+  // the counter restarts when a turn ends (adjusted during render instead of an effect)
+  const [thinkTick, setThinkTick] = useState(0);
+  const [wasLoading, setWasLoading] = useState(loading);
+  if (wasLoading !== loading) {
+    setWasLoading(loading);
+    if (!loading) setThinkTick(0);
+  }
   useEffect(() => {
-    if (!loading) { setThinkPhase(0); return; }
-    const iv = setInterval(() => setThinkPhase((p) => (p + 1) % 4), 1400);
+    if (!loading) return;
+    const iv = setInterval(() => setThinkTick((p) => p + 1), 1400);
     return () => clearInterval(iv);
   }, [loading]);
+  const thinkPhase = loading ? thinkTick % 4 : 0;
   const [error, setError] = useState<string | null>(null);
   const [nudge, setNudge] = useState(false);
   const router = useRouter();
