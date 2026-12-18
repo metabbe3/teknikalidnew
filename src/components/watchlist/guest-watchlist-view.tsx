@@ -20,27 +20,31 @@ type GuestQuote = {
 
 export function GuestWatchlistView({ presets = [] }: { presets?: WatchlistPreset[] }) {
   const { tickers, toggle, mounted } = useGuestWatchlist();
-  const [quotes, setQuotes] = useState<GuestQuote[]>([]);
-  const [loading, setLoading] = useState(true);
+  // Quotes are stored together with the list they were fetched for, so "loading" is a derivation:
+  // the stored list is not the current one. (Was a loading flag set in an effect.)
+  const listKey = tickers.join(",");
+  const [fetched, setFetched] = useState<{ key: string; quotes: GuestQuote[] } | null>(null);
 
   useEffect(() => {
     if (tickers.length === 0) return;
     let cancelled = false;
-    setLoading(true);
-    fetch(`/api/live-quotes?s=${tickers.join(",")}`)
+    fetch(`/api/live-quotes?s=${listKey}`)
       .then((res) => res.json())
       .then((data: { quotes?: GuestQuote[] }) => {
         if (cancelled) return;
-        setQuotes(data.quotes ?? []);
-        setLoading(false);
+        setFetched({ key: listKey, quotes: data.quotes ?? [] });
       })
       .catch(() => {
-        if (!cancelled) setLoading(false);
+        // keep the last good rows for the new list too
+        if (!cancelled) setFetched((prev) => ({ key: listKey, quotes: prev?.quotes ?? [] }));
       });
     return () => {
       cancelled = true;
     };
-  }, [tickers]);
+  }, [listKey, tickers.length]);
+
+  const quotes = fetched?.key === listKey ? fetched.quotes : [];
+  const loading = tickers.length > 0 && fetched?.key !== listKey;
 
   if (!mounted) return null;
 

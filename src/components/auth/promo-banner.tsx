@@ -1,26 +1,25 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { X, Gauge, Target, Bell, ArrowUpRight } from "lucide-react";
+import { useHydrated } from "@/hooks/use-hydrated";
 
 const DISMISS_KEY = "promo_founding_banner_dismissed";
 const BOT_URL = "https://t.me/TeknikalidAgentBot";
 
-export function PromoBanner() {
-  const [mounted, setMounted] = useState(false);
-  const [dismissed, setDismissed] = useState(true);
+/** read once on the client; false where localStorage is missing (server) */
+function readDismissed(): boolean {
+  try {
+    const val = localStorage.getItem(DISMISS_KEY);
+    return val === "true" || val === "1";
+  } catch {
+    return false;
+  }
+}
 
-  useEffect(() => {
-    try {
-      const val = localStorage.getItem(DISMISS_KEY);
-      const isDismissed = val === "true" || val === "1";
-      setDismissed(isDismissed);
-    } catch {
-      setDismissed(false);
-    } finally {
-      setMounted(true);
-    }
-  }, []);
+export function PromoBanner() {
+  const mounted = useHydrated();
+  const [dismissed, setDismissed] = useState(readDismissed);
 
   const handleDismiss = () => {
     setDismissed(true);
