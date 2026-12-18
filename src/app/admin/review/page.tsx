@@ -164,7 +164,7 @@ export default function ReviewQueuePage() {
                   <p className="text-xs text-text-primary">
                     {h.editor} · {new Date(h.at).toLocaleString("id-ID", { dateStyle: "short", timeStyle: "short" })}
                   </p>
-                  {h.note && <p className="text-xs text-text-tertiary mt-0.5">"{h.note}"</p>}
+                  {h.note && <p className="text-xs text-text-tertiary mt-0.5">&quot;{h.note}&quot;</p>}
                 </div>
               </div>
             ))}

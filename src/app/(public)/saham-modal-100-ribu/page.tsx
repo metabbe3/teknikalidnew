@@ -105,7 +105,7 @@ export default async function SahamModal100RibuPage() {
 
         <div className="mt-4 rounded-lg border border-amber-300/50 bg-amber-500/5 p-4 text-sm text-text-secondary leading-relaxed">
           <strong className="text-text-primary">Murah rupiah belum tentu murah risiko.</strong> Harga per lembar
-          rendah bukan tanda "saham murah" — perusahaan berkualitas justru biasanya berharga ribuan rupiah per
+          rendah bukan tanda &quot;saham murah&quot; — perusahaan berkualitas justru biasanya berharga ribuan rupiah per
           lembar. Gunakan daftar ini untuk belajar dengan modal kecil, bukan berburu keuntungan besar dari saham
           serpihan.
         </div>
@@ -194,7 +194,7 @@ export default async function SahamModal100RibuPage() {
           <p>
             <strong className="text-text-primary">1 lot = 100 lembar</strong> — satuan beli minimal di Bursa Efek
             Indonesia. Pemula sering mengira bisa membeli sekadar harga per lembar (misal Rp200), padahal situs
-            sekuritas selalu memproses kelipatan lot. Kolom "Modal 1 Lot" di atas menghitung 100 × harga terakhir.
+            sekuritas selalu memproses kelipatan lot. Kolom &quot;Modal 1 Lot&quot; di atas menghitung 100 × harga terakhir.
           </p>
           <p>
             Setelah menemukan kandidat terjangkau, langkah paling penting adalah memeriksa{" "}

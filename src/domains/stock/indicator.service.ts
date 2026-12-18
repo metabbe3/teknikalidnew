@@ -455,7 +455,6 @@ export const indicatorService = {
     const stocks = await stockRepository.findActiveStocks();
 
     const limit = pLimit(5);
-    let done = 0;
     const results = await Promise.allSettled(
       stocks.map((stock) => limit(async () => {
         await this.calculateAndSaveIndicators(stock.ticker);

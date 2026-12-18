@@ -554,7 +554,7 @@ export function AnalyticsTab() {
                   <span className={`font-mono font-medium truncate flex-1 ${v.isBot ? "text-gray-400" : "text-gray-800"}`}>{v.path}</span>
                   {v.keyword && (
                     <span className="text-blue-500 font-medium shrink-0 max-w-[150px] truncate">
-                      "{v.keyword}"
+                      &quot;{v.keyword}&quot;
                     </span>
                   )}
                   <span className="text-gray-400 shrink-0">
@@ -818,7 +818,7 @@ export function AnalyticsTab() {
                         <div className="flex flex-wrap gap-1 mt-1">
                           {page.inferredKeywords.map((kw, j) => (
                             <span key={j} className="text-[10px] bg-emerald-50 text-emerald-700 px-1.5 py-0.5 rounded-full border border-emerald-100">
-                              "{kw}"
+                              &quot;{kw}&quot;
                             </span>
                           ))}
                         </div>

@@ -130,7 +130,9 @@ export interface SnapWindow {
 }
 
 declare global {
-  interface Window extends SnapWindow {}
+  interface Window {
+    snap: SnapWindow["snap"];
+  }
 }
 
 // Plan definitions for premium features
