@@ -6,7 +6,7 @@
  *
  * Runner: npx tsx tests/compare-slug.test.ts  (node:test + assert)
  */
-import test from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 import { parseCompareSlug, safeDecodeCompareSlug, toJk } from "../src/domains/stock/compare.service";
 

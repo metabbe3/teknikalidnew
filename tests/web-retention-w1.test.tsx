@@ -9,7 +9,7 @@
  * 5. Logged-in: tidak ada GuestQuota yang jalan (perilaku lama).
  */
 
-import { describe, it } from "node:test";
+import { describe, it } from "vitest";
 import assert from "node:assert/strict";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -289,8 +289,8 @@ describe("W1 Retention — Web Freemium & Upsell", () => {
       (el) => el.getAttribute("data-engagement") === "agent_deeplink_banner"
     );
     assert.ok(
-      tgLink?.getAttribute("href")?.includes("t.me/TeknikalidAgentBot?start=src_stock_BBCA"),
-      "Deeplink lapis 2 harus membawa format src_stock_{ticker}"
+      tgLink?.getAttribute("href")?.includes("t.me/TeknikalidAgentBot?start=src_gate_BBCA"),
+      "Deeplink lapis 2 harus membawa format src_gate_{ticker} (kanonik wall-v2, prd-2026-11-16-01)"
     );
   });
 

@@ -1,4 +1,4 @@
-import { test } from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 import type { Root, Element, Text } from "hast";
 import { rehypeStockLinker, extractArticleTickers } from "../rehype-stock-linker";
