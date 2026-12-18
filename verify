@@ -1,0 +1,6 @@
+#!/bin/sh
+# verify — the project's deterministic check tool (code: scripts/verify/).
+#   verify seed | run <flow> | screenshot <page> | check
+# Works from any directory: always runs on the repository root.
+cd "$(dirname "$0")" || exit 1
+exec node --import tsx scripts/verify/main.ts "$@"

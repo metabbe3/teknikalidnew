@@ -7,6 +7,7 @@
     "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint",
+    "test": "node --import tsx --test \"tests/**/*.test.ts\" \"tests/**/*.test.tsx\" \"src/**/*.test.ts\" \"src/**/*.test.tsx\"",
     "backfill": "tsx --tsconfig tsconfig.json scripts/backfill-historical.ts",
     "update-prices": "tsx --tsconfig tsconfig.json scripts/update-prices.ts",
     "calc-indicators": "tsx --tsconfig tsconfig.json scripts/recalculate-indicators.ts",
@@ -62,6 +63,11 @@
     "yahoo-finance2": "^3.14.2",
     "zod": "^4.4.3"
   },
+  "overrides": {
+    "embedded-postgres": {
+      "pg": "$pg"
+    }
+  },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
   },
@@ -74,6 +80,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "compression": "^1.8.1",
+    "embedded-postgres": "17.12.0-beta.19",
     "eslint": "^9",
     "eslint-config-next": "16.3.8",
     "tailwindcss": "^4",
