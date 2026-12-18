@@ -24,7 +24,7 @@ const COMMANDS: Record<string, { takesName: boolean }> = {
 export const USAGE = [
   "usage:",
   "  verify seed               reset the local database and load the fixed dataset (prints row counts)",
-  "  verify run <flow>         home | stocks | api-market | cross-page — each run twice; no name = every flow",
+  "  verify run <flow>         home | stocks | api-market | cross-page — run twice, digests compared; no name lists them",
   "  verify screenshot <page>  full-page PNG of one page, printed with its sha256",
   "  verify check              CI rules + unit tests + every flow; exits non-zero naming the first broken rule",
 ].join("\n");

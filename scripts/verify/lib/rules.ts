@@ -22,8 +22,11 @@ export const RULES: readonly Rule[] = [
   { name: "lint", command: ["npm", "run", "lint"] },
   { name: "unit tests", command: ["npm", "test"] },
   { name: "build", command: ["npm", "run", "build"] },
-  // every flow, twice, on a fresh local database (verify run seeds first itself)
-  { name: "flows", command: ["node", "--import", "tsx", "scripts/verify/main.ts", "run"] },
+  // every flow, twice, each on its own app server over a freshly seeded local database
+  { name: "flow home", command: ["node", "--import", "tsx", "scripts/verify/main.ts", "run", "home"] },
+  { name: "flow stocks", command: ["node", "--import", "tsx", "scripts/verify/main.ts", "run", "stocks"] },
+  { name: "flow api-market", command: ["node", "--import", "tsx", "scripts/verify/main.ts", "run", "api-market"] },
+  { name: "flow cross-page", command: ["node", "--import", "tsx", "scripts/verify/main.ts", "run", "cross-page"] },
 ];
 
 export function verdict(results: readonly RuleResult[]): { ok: boolean; broken: RuleResult | null } {

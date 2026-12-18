@@ -29,13 +29,14 @@ PostgreSQL in `.verify/pgdata` (loopback only, never committed).
 
 ```bash
 ./verify seed                # reset the local database and load the fixed dataset; prints the row counts
-./verify run <flow>          # home | stocks | api-market | cross-page — each run twice, digests compared
+./verify run <flow>          # home | stocks | api-market | cross-page — the flow twice, digests compared; no name lists them
 ./verify screenshot <page>   # home | stocks — two full-page PNGs in .verify/screens, sha256 compared
 ./verify check               # prisma validate, prisma generate, tsc, lint, unit tests, build, every flow
 ```
 
 - Every command exits 0 only when its two results are identical (and every page answered 200).
-- `check` stops at the first rule that does not exit 0 and prints its last output lines.
+- `check` stops at the first rule that does not exit 0 and prints its last output lines
+  (prisma validate, prisma generate, tsc, lint, unit tests, build, then each flow as its own rule).
 - Facts are read from the pages' text (Top Gainer/Loser, breadth, IHSG) and from `/api/market`;
   `cross-page` fails when the Top Gainer numbers differ between `/`, `/stocks` and `/api/market`.
 - Screenshots use one viewport (1280×800), locale id-ID, Asia/Jakarta, reduced motion. Anything masked

@@ -9,8 +9,19 @@ import { RULES, verdict, type RuleResult } from "../../scripts/verify/lib/rules"
 import { isLoopbackUrl } from "../../scripts/verify/lib/local-db";
 import { canonicalJson, sha256Hex } from "../../scripts/verify/lib/canonical";
 
-test("check runs the rules in CI order (.github/workflows/ci.yml), then every flow", () => {
-  assert.deepEqual(RULES.map((r) => r.name), ["prisma validate", "prisma generate", "tsc", "lint", "unit tests", "build", "flows"]);
+test("check runs the rules in CI order (.github/workflows/ci.yml), then every flow, one rule each", () => {
+  assert.deepEqual(RULES.map((r) => r.name), [
+    "prisma validate",
+    "prisma generate",
+    "tsc",
+    "lint",
+    "unit tests",
+    "build",
+    "flow home",
+    "flow stocks",
+    "flow api-market",
+    "flow cross-page",
+  ]);
   for (const r of RULES) assert.ok(r.command.length > 0, r.name);
 });
 

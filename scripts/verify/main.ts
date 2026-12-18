@@ -52,21 +52,17 @@ async function runAndReport(server: Awaited<ReturnType<typeof startServer>>, flo
   return ok;
 }
 
-/**
- * `verify run` = every flow; `verify run <flow>` = one. Each flow gets its own app server on a
- * freshly seeded database, so no flow sees caches filled by another (the frozen clock never
- * expires them). Exit 0 only when every flow is identical twice and reports nothing broken.
- */
+/** `verify run <flow>`: one flow, twice, on its own app server over a freshly seeded database. Exit 0 only when both results are identical and nothing is broken. */
 async function cmdRun(name?: string): Promise<number> {
-  if (name !== undefined && !isFlow(name)) {
+  if (name === undefined) {
+    out(`flows: ${FLOW_NAMES.join(", ")}`);
+    return 0;
+  }
+  if (!isFlow(name)) {
     console.error(`verify: unknown flow "${name}" — flows: ${FLOW_NAMES.join(", ")}`);
     return 2;
   }
-  const flows: FlowName[] = name !== undefined && isFlow(name) ? [name] : [...FLOW_NAMES];
-  const results: boolean[] = [];
-  for (const flow of flows) results.push(await withServer((server) => runAndReport(server, flow)));
-  out(results.every(Boolean) ? `run: ${flows.length} flow(s) identical, nothing broken` : "run: FAIL — a flow gave two different results or reported a broken rule");
-  return results.every(Boolean) ? 0 : 1;
+  return withServer(async (server) => ((await runAndReport(server, name)) ? 0 : 1));
 }
 
 async function cmdScreenshot(name?: string): Promise<number> {
