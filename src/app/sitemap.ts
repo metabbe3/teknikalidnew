@@ -32,9 +32,8 @@ function lastNWeeks(n: number): Date[] {
   });
 }
 
-const getCachedSitemap = unstable_cache(
-  async (): Promise<MetadataRoute.Sitemap> => {
-    const baseUrl = SITE_URL;
+export async function buildSitemap(): Promise<MetadataRoute.Sitemap> {
+  const baseUrl = SITE_URL;
     const idx40Set = new Set(IDX40_TICKERS);
     const today = new Date();
 
@@ -56,11 +55,24 @@ const getCachedSitemap = unstable_cache(
       ORDER BY "stockId", date DESC
     `;
 
+    // Latest indicator date per stock (Wave-6 SEO: lastModified = max(indicator.date))
+    // 1 aggregate query using groupBy
+    const latestIndicatorDates = await prisma.stockIndicator.groupBy({
+      by: ["stockId"],
+      where: { interval: "1d" },
+      _max: { date: true },
+    });
+    const stockIdToIndicatorDate = new Map<number, Date>();
+    for (const row of latestIndicatorDates) {
+      if (row._max.date) {
+        stockIdToIndicatorDate.set(row.stockId, row._max.date);
+      }
+    }
+
     // Build ticker→date map via Stock table
-    // seo-2026-10-29 (delisting BEI 10 Nov): exclude non-active (suspended/delisted) dari sitemap
     const stockRecords = await prisma.stock.findMany({
-      where: { ticker: { in: IDX_STOCKS.map((s) => s.ticker) }, isActive: true },
-      select: { ticker: true, id: true },
+      where: { ticker: { in: IDX_STOCKS.map((s) => s.ticker) } },
+      select: { ticker: true, id: true, isActive: true },
     });
     const tickerToStockId = new Map(stockRecords.map((s) => [s.ticker, s.id]));
     const stockIdToDate = new Map(latestPriceDates.map((p) => [p.stockId, p.date]));
@@ -132,11 +144,13 @@ const getCachedSitemap = unstable_cache(
       .filter((id): id is string => id != null),
   );
 
-  // Enrich the shortlisted stocks with real dates
-  // seo-2026-10-29: guard final — ticker non-aktif (delisted/suspended) tak boleh masuk sitemap dari jalur manapun
-  const stockPages = IDX_STOCKS.filter((stock) => sitemapTickers.has(stock.ticker) && tickerToStockId.has(stock.ticker)).map((stock) => {
+  // Stock pages: honor the liquidity + GSC-intent shortlist (sitemapTickers) so
+  // illiquid/dormant microcaps stay reachable at runtime without diluting sitemap quality.
+  const stockPages = IDX_STOCKS.filter((stock) => sitemapTickers.has(stock.ticker)).map((stock) => {
     const sid = tickerToStockId.get(stock.ticker);
-    const realDate = sid ? stockIdToDate.get(sid) : undefined;
+    const realDate = sid
+      ? (stockIdToIndicatorDate.get(sid) ?? stockIdToDate.get(sid))
+      : undefined;
     return {
       url: `${baseUrl}/stocks/${stock.ticker}`,
       // seo-adv3 (purist audit 3 Nov): mass-stamp regeneratif merusak kepercayaan
@@ -150,7 +164,8 @@ const getCachedSitemap = unstable_cache(
   });
 
   // "Kenapa naik/turun hari ini" pages — segmentasi hijau vs merah dari data EOD terakhir.
-  // Naik hanya emit saat change% > 0; turun saat change% < 0; netral (0%) tidak di-emit keduanya.
+  // Restrict sitemap promotion to IDX40 liquid leaders so scaled-template URLs
+  // do not outweigh editorial guides for Google AdSense/quality classifiers.
   const equityStockList = await stockMarketService.getStockList().catch(() => []);
   const tickerChangeMap = new Map<string, number | null>(
     equityStockList.map((s) => [s.ticker, s.changePercent]),
@@ -158,9 +173,7 @@ const getCachedSitemap = unstable_cache(
 
   const kenapaPages: MetadataRoute.Sitemap = [];
   for (const stock of IDX_STOCKS) {
-    if (!sitemapTickers.has(stock.ticker)) continue;
-    // ADV-2 kurasi (3 Nov): hanya survivor + GSC-intent keep yang masuk sitemap —
-    // noindex di sitemap = sinyal kontradiktif (Purist audit)
+    if (!idx40Set.has(stock.ticker)) continue;
     if (!KURASI_KEEP.has(stock.ticker.replace(/\.JK$/, "").toUpperCase())) continue;
     const change = tickerChangeMap.get(stock.ticker) ?? null;
     if (change === null || change === 0) continue; // Netral (0%) → jangan emit keduanya
@@ -356,7 +369,8 @@ const getCachedSitemap = unstable_cache(
     // prd-2026-11-19-01 AC3: 3 halaman pivot yatim masuk sitemap (klaster 6,6%
     // views / 29% register situs — funnel konversi tertinggi, sebelumnya 0 entry).
     { url: `${baseUrl}/agent`, lastModified: today, changeFrequency: "weekly", priority: 0.6 },
-    { url: `${baseUrl}/paper-trading`, lastModified: today, changeFrequency: "weekly", priority: 0.6 },
+    { url: `${baseUrl}/harga`, lastModified: today, changeFrequency: "weekly", priority: 0.7 },
+    // /paper-trading is intentionally disallowed in robots.ts & meta-noindexed; omit from sitemap
     { url: `${baseUrl}/bottom-fishing`, lastModified: today, changeFrequency: "weekly", priority: 0.6 },
     { url: `${baseUrl}/saham-modal-100-ribu`, lastModified: today, changeFrequency: "daily", priority: 0.8 },
     // seo-dr-2: /compare (shell 52 kata) + halaman legal keluar dari sitemap — buang beban crawl.
@@ -372,9 +386,12 @@ const getCachedSitemap = unstable_cache(
     // hanya 15 istilah depth-gated yang masuk sitemap (+15 URL, 0 perubahan lain).
     ...glossaryPages,
   ];
-},
-["sitemap-cache-v1"],
-{ revalidate: 3600, tags: ["sitemap"] },
+}
+
+const getCachedSitemap = unstable_cache(
+  buildSitemap,
+  ["sitemap-cache-v1"],
+  { revalidate: 3600, tags: ["sitemap"] },
 );
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

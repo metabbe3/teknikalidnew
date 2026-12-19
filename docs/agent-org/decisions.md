@@ -943,3 +943,13 @@ Backup 2026-11-12T01:16 valid (<24j). Frasa old→new + posisi tercatat di field
 - Koreksi reviewer: klaim "MBMA bukan #1 (BBRI 490,6jt)" SALAH BASIS — artikel eksplisit volume lembar (MBMA 149,3jt #1 benar); patch = tambah kualifier lembar-vs-rupiah (nilai: ANTM 55,0M > MBMA 51,4M).
 - Lesson: kalimat pasca-patch "terbesar), [ICBP" memicu false-association superlative_token di replay_sql_gate (replay TGUK vs live top-mover) → reorder kata ("justru [ICBP" ) = gate PASS. Catat pola utk generator: jangan taruh ticker link tepat setelah frasa superlatif berkurung.
 - EOD 20-Nov benar (Sabtu tanpa sesi); health 200; 0 build 0 deploy.
+
+### 2026-12-05 16:13 WIB — AdSense & DB Hygiene Cleanup (policy SQL destruktif log)
+- Backup valid: `~/backups/teknikalid/db-20261205.sql.gz` (68.3 MB, `last-success` 2026-12-05T01:15, <24 jam) ✓
+- `SELECT COUNT(*)` preview verified before DELETE; 0 FK constraints on `"Article"`.
+- Rowcounts deleted inside `BEGIN...COMMIT` + `VACUUM ANALYZE`:
+  - `"Article"` (legacy 308-redirected `DAILY_SNAPSHOT` `saham-*` + `STOCK_ANALYSIS` `analisa-teknikal-*` + 1 abandoned Sep-15 `DRAFT`): `DELETE 57`
+  - `"CachedApiCall"` (`"expiresAt" < NOW()`): `DELETE 4020`
+  - `"CronLog"` (`"startedAt" < NOW() - INTERVAL '14 days'`): `DELETE 38076`
+  - `"AppErrorLog"` (`"createdAt" < NOW() - INTERVAL '30 days'`): `DELETE 14`
+- Rollback: restore from `~/backups/teknikalid/db-20261205.sql.gz`.

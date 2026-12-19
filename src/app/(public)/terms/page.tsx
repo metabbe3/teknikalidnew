@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { LegalPage } from "@/components/layout/legal-page";
 
 export const metadata: Metadata = {
   title: "Ketentuan Layanan",
-  description: "Ketentuan layanan TeknikalID — syarat dan ketentuan penggunaan platform analisa teknikal saham.",
+  description:
+    "Ketentuan layanan TeknikalID — syarat dan ketentuan penggunaan platform analisa teknikal saham IDX.",
   alternates: { canonical: "/terms" },
 };
 
@@ -11,63 +13,70 @@ export const revalidate = 86400;
 
 export default function TermsPage() {
   return (
-    <LegalPage title="Terms of Service">
+    <LegalPage title="Ketentuan Layanan" updatedAt="Terakhir diperbarui: Desember 2026">
       <section className="space-y-2">
-        <h2 className="text-lg font-semibold text-text-primary">Acceptance of Terms</h2>
+        <h2 className="text-lg font-semibold text-text-primary">1. Penerimaan Ketentuan</h2>
         <p>
-          By accessing and using TeknikalID, you accept and agree to be bound by these terms of
-          service. If you do not agree, please do not use this website.
+          Dengan mengakses dan menggunakan TeknikalID, Anda menyetujui untuk terikat oleh ketentuan
+          layanan ini. Apabila Anda tidak menyetujui bagian mana pun dari ketentuan ini, mohon
+          untuk tidak melanjutkan penggunaan situs ini.
         </p>
       </section>
 
       <section className="space-y-2">
-        <h2 className="text-lg font-semibold text-text-primary">Use of Service</h2>
+        <h2 className="text-lg font-semibold text-text-primary">2. Penggunaan Layanan</h2>
         <p>
-          TeknikalID provides technical analysis data and tools for Indonesia Stock Exchange
-          (IDX) stocks. The service is provided free of charge for personal, non-commercial use.
-          You agree not to:
+          TeknikalID menyediakan data analisa teknikal, panduan edukasi pasar modal, serta alat
+          bantu riset saham Bursa Efek Indonesia (IDX) untuk penggunaan personal dan non-komersial.
+          Pengguna dilarang untuk:
         </p>
         <ul className="list-disc list-inside space-y-1">
-          <li>Use automated systems to scrape or bulk-download data from this website</li>
-          <li>Attempt to overload or disrupt the service</li>
-          <li>Redistribute data from this service without permission</li>
-          <li>Use the service for any unlawful purpose</li>
+          <li>Menggunakan skrip otomatis untuk melakukan scraping atau unduh massal data situs</li>
+          <li>Mengganggu stabilitas server, membebani API secara berlebihan, atau mencoba akses tidak sah</li>
+          <li>Mendistribusikan ulang konten atau data dari TeknikalID untuk tujuan komersial tanpa izin</li>
+          <li>Menggunakan layanan untuk aktivitas yang melanggar hukum di Republik Indonesia</li>
         </ul>
       </section>
 
       <section className="space-y-2">
-        <h2 className="text-lg font-semibold text-text-primary">Intellectual Property</h2>
+        <h2 className="text-lg font-semibold text-text-primary">3. Hak Kekayaan Intelektual</h2>
         <p>
-          The TeknikalID website, including its design, code, and original content, is the
-          intellectual property of TeknikalID. Stock data is sourced from third-party providers
-          and is subject to their respective terms.
+          Desain antarmuka, kode aplikasi, artikel Akademi, dan penyusunan analisis pada
+          TeknikalID merupakan kekayaan intelektual TeknikalID. Data harga pasar bersumber dari
+          penyedia data pihak ketiga dan tunduk pada ketentuan masing-masing penyedia.
         </p>
       </section>
 
       <section className="space-y-2">
-        <h2 className="text-lg font-semibold text-text-primary">No Warranty</h2>
+        <h2 className="text-lg font-semibold text-text-primary">4. Bukan Nasihat Keuangan</h2>
         <p>
-          The service is provided &quot;as is&quot; and &quot;as available&quot; without warranties
-          of any kind, either express or implied. We do not guarantee that the service will be
-          uninterrupted, timely, secure, or error-free.
+          Seluruh materi di TeknikalID bersifat edukatif dan informasional, bukan rekomendasi beli
+          atau jual efek. Silakan baca halaman{" "}
+          <Link href="/disclaimer" className="text-accent hover:underline">
+            Disclaimer
+          </Link>{" "}
+          dan{" "}
+          <Link href="/metodologi" className="text-accent hover:underline">
+            Metodologi
+          </Link>{" "}
+          kami sebelum mengambil keputusan investasi.
         </p>
       </section>
 
       <section className="space-y-2">
-        <h2 className="text-lg font-semibold text-text-primary">Limitation of Liability</h2>
+        <h2 className="text-lg font-semibold text-text-primary">5. Batasan Tanggung Jawab</h2>
         <p>
-          In no event shall TeknikalID be liable for any indirect, incidental, special,
-          consequential, or punitive damages arising from your use of the service. This includes
-          any financial losses resulting from investment decisions made based on data provided
-          by TeknikalID.
+          Layanan disediakan sebagaimana adanya (&ldquo;as is&rdquo;) tanpa jaminan bebas kesalahan
+          atau keterlambatan data. TeknikalID tidak bertanggung jawab atas kerugian finansial
+          langsung maupun tidak langsung yang timbul dari keputusan trading atau investasi Anda.
         </p>
       </section>
 
       <section className="space-y-2">
-        <h2 className="text-lg font-semibold text-text-primary">Changes to Terms</h2>
+        <h2 className="text-lg font-semibold text-text-primary">6. Perubahan Ketentuan</h2>
         <p>
-          We reserve the right to modify these terms at any time. Continued use of the service
-          after changes constitutes acceptance of the updated terms.
+          Kami dapat memperbarui ketentuan ini sewaktu-waktu. Penggunaan situs secara berkelanjutan
+          setelah pembaruan dianggap sebagai persetujuan atas ketentuan terbaru.
         </p>
       </section>
     </LegalPage>

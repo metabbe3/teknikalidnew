@@ -26,3 +26,26 @@
 {"ts": "2026-11-20T06:55:16", "actor": "CEO-0815-1120", "file": "product-backlog.json", "op": "update", "v0": 104, "v1": 105, "ids": []}
 {"ts": "2026-11-20T22:36:28", "actor": "product-agent-nightly-1120", "file": "product-backlog.json", "op": "append", "v0": 105, "v1": 106, "ids": []}
 {"ts": "2026-11-21T09:36:02", "actor": "sre-shift-sabtu-21nov", "file": "product-backlog.json", "op": "append", "v0": 106, "v1": 107, "ids": []}
+{"ts": "2026-11-22T06:54:14", "actor": "CEO-0815-1122", "file": "product-backlog.json", "op": "append", "v0": 107, "v1": 108, "ids": ["statejson-hardening-2026-11-22"]}
+{"ts": "2026-11-22T08:07:58", "actor": "COUNCIL-1122", "file": "product-backlog.json.journal.jsonl", "op": "update", "v0": 108, "v1": 109, "ids": []}
+{"ts": "2026-11-22T10:20:00", "actor": "researcher-cron-1122", "file": "product-backlog.json", "op": "update", "v0": 109, "v1": 110, "ids": ["idea-2026-11-20-1"]}
+{"ts": "2026-11-23T06:53:35", "actor": "CEO-0815-1123", "file": "product-backlog.json.journal.jsonl", "op": "flip", "v0": 110, "v1": 111, "ids": ["sre-2026-11-03-2"]}
+{"ts": "2026-11-23T06:53:35", "actor": "CEO-0815-1123", "file": "product-backlog.json.journal.jsonl", "op": "flip", "v0": 111, "v1": 112, "ids": ["sre-2026-11-21-1"]}
+{"ts": "2026-11-23T06:53:35", "actor": "CEO-0815-1123", "file": "product-backlog.json.journal.jsonl", "op": "flip", "v0": 112, "v1": 113, "ids": ["sre-2026-11-21-2"]}
+{"ts": "2026-11-23T06:53:35", "actor": "CEO-0815-1123", "file": "product-backlog.json.journal.jsonl", "op": "flip", "v0": 113, "v1": 114, "ids": ["idea-2026-11-16-1"]}
+{"ts": "2026-11-23T06:53:35", "actor": "CEO-0815-1123", "file": "product-backlog.json.journal.jsonl", "op": "flip", "v0": 114, "v1": 115, "ids": ["idea-2026-11-20-2"]}
+{"ts": "2026-11-23T10:21:25", "actor": "unknown", "file": "product-backlog.json.journal.jsonl", "op": "flip", "v0": 115, "v1": 116, "ids": ["idea-2026-11-20-1"]}
+{"ts": "2026-11-23T22:37:36", "actor": "PRODUCT-AGENT-NIGHTLY-1123", "file": "product-backlog.json.journal.jsonl", "op": "append", "v0": 116, "v1": 117, "ids": []}
+{"ts": "2026-11-23T23:07:40", "actor": "cto-night-1123", "file": "product-backlog.json.journal.jsonl", "op": "patch", "v0": 117, "v1": 118, "ids": ["idea-2026-11-23-1"]}
+{"ts": "2026-11-24T06:57:59", "actor": "CEO-0815-1124", "file": "product-backlog.json.journal.jsonl", "op": "update", "v0": 118, "v1": 119, "ids": ["sec-2026-11-23-01"]}
+{"ts": "2026-11-24T06:57:59", "actor": "CEO-0815-1124", "file": "product-backlog.json.journal.jsonl", "op": "update", "v0": 119, "v1": 120, "ids": ["sec-2026-11-23-02"]}
+{"ts": "2026-11-24T06:57:59", "actor": "CEO-0815-1124", "file": "product-backlog.json.journal.jsonl", "op": "update", "v0": 120, "v1": 121, "ids": ["sec-2026-11-23-03"]}
+{"ts": "2026-11-24T06:57:59", "actor": "CEO-0815-1124", "file": "product-backlog.json.journal.jsonl", "op": "update", "v0": 121, "v1": 122, "ids": ["sec-2026-11-23-04"]}
+{"ts": "2026-11-24T06:57:59", "actor": "CEO-0815-1124", "file": "product-backlog.json.journal.jsonl", "op": "update", "v0": 122, "v1": 123, "ids": ["idea-2026-11-23-1"]}
+{"ts": "2026-11-24T08:06:00", "actor": "CTO-PAGI-1124", "file": "product-backlog.json.journal.jsonl", "op": "update", "v0": 123, "v1": 124, "ids": []}
+{"ts": "2026-11-24T22:39:12", "actor": "PRODUCT-AGENT-NIGHTLY-1124", "file": "product-backlog.json.journal.jsonl", "op": "append", "v0": 124, "v1": 125, "ids": []}
+{"ts": "2026-11-25T09:43:28", "actor": "SRE-RABU-1125", "file": "product-backlog.json.journal.jsonl", "op": "append", "v0": 125, "v1": 126, "ids": []}
+{"ts": "2026-11-28T09:39:36", "actor": "SRE-SABTU-1128", "file": "product-backlog.json.journal.jsonl", "op": "append", "v0": 146, "v1": 148, "ids": ["sre-2026-11-28-1", "sre-2026-11-28-2"]}
+{"ts": "2026-12-02T09:30:00", "actor": "SRE-RABU-1202", "file": "product-backlog.json", "op": "append", "v0": 151, "v1": 153, "ids": ["sre-2026-12-02-1", "sre-2026-12-02-2"]}
+{"ts": "2026-12-05T09:30:00", "actor": "SRE-SABTU-1205", "file": "product-backlog.json", "op": "update+append", "v0": 158, "v1": 160, "ids": ["sre-2026-12-02-1(root-cause)", "sre-2026-12-05-1", "sre-2026-12-05-2"]}
+{"ts": "2026-12-10T21:45:00+07:00", "actor": "ITSEC-KAMIS-1210", "op": "append", "summary": "+4 sec entries (P0-lanjut TikTok hari-7, deploy-gap b104ae6, gitleaks 58 tracked-hits, deps 26 + offsite hari-39); backup .bak-20261210-itsec", "version": 169}

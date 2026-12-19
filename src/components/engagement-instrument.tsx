@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { classifyLandingSource } from "@/lib/landing-source";
 
 /**
  * Engagement telemetry beacon (prd-2026-10-10-01).
@@ -18,7 +19,7 @@ const ENDPOINT = "/api/public/engagement";
 const DWELL_TICKS = [15, 60, 180];
 const MAX_BATCH = 10;
 
-type EngEventType = "dwell_tick" | "scroll_max" | "cta_click" | "nav_click";
+type EngEventType = "dwell_tick" | "scroll_max" | "cta_click" | "nav_click" | "landing_source";
 
 interface QueuedEvent {
   type: EngEventType;
@@ -170,6 +171,21 @@ export function EngagementInstrument() {
 
     try {
       anonId = getAnonId();
+
+      // prd-2026-11-21-01 AC1: landing_source — event PERTAMA per device, sekali
+      // seumur localStorage (bukan per-halaman). Referrer beacon pertama =
+      // first-touch acquisition; nav internal teknikal.id = direct by design.
+      try {
+        if (!localStorage.getItem("eng_lsrc")) {
+          const info = classifyLandingSource(document.referrer);
+          localStorage.setItem("eng_lsrc", info.refGroup);
+          push({ type: "landing_source", label: info.refGroup, path: currentPath() });
+          if (info.refHost) {
+            push({ type: "landing_source", label: `host:${info.refHost}`.slice(0, 64), path: currentPath() });
+          }
+          flush(false);
+        }
+      } catch { /* silent — instrument must never break */ }
 
       // tracking-audit G2: dwell aktif hanya saat tab VISIBLE (dulu: tab background ikut dihitung)
       // + RESET tiap pindah halaman SPA (dulu: timer lanjut lintas halaman → inflasi dwell).

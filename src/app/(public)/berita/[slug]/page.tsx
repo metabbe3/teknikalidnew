@@ -18,7 +18,8 @@ import { SnapshotBriefing, type SnapshotBriefingData } from "@/components/berita
 import { RelatedSignals } from "@/components/berita/related-signals";
 import { TelegramSubscribeCta } from "@/components/telegram/subscribe-cta";
 import { GuestSellModal } from "@/components/telegram/guest-sell-modal";
-import { UhuAskCtaLink } from "@/components/uhu/uhu-provider";
+import { AdSlot } from "@/components/ads/ad-slot";
+import { AdsenseScript } from "@/components/ads/adsense-script";
 import { decimalToNumber, bigIntToNumber } from "@/lib/serialize";
 import { isStaleArticle, DATA_SOURCE_LABEL } from "@/domains/article/article-freshness";
 
@@ -341,10 +342,16 @@ export default async function BeritaArticlePage({
                     </div>
                     <div className="flex flex-col leading-tight">
                       <span className="text-text-secondary font-medium">
-                        Diproduksi oleh sistem TeknikalID{article.reviewedBy ? ` · Ditinjau oleh ${article.reviewedBy.name}` : ""}
+                        Tim Editorial TeknikalID · Ditinjau oleh{" "}
+                        <Link href="/about" className="hover:text-accent underline-offset-2 hover:underline">
+                          {article.reviewedBy?.name ?? "Nicholas Andrian Surjadi"}
+                        </Link>
                       </span>
                       <span className="font-mono text-[11px] text-text-tertiary">
-                        Data terakhir: {new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", year: "numeric" }).format(new Date(article.updatedAt))} · Sumber: {DATA_SOURCE_LABEL}
+                        Data terakhir: {new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", year: "numeric" }).format(new Date(article.updatedAt))} · Sumber: {DATA_SOURCE_LABEL} ·{" "}
+                        <Link href="/metodologi" className="hover:text-accent underline-offset-2 hover:underline">
+                          Metodologi
+                        </Link>
                       </span>
                     </div>
                   </div>
@@ -436,13 +443,6 @@ export default async function BeritaArticlePage({
                     </Link>
                   )}
                 </div>
-                <UhuAskCtaLink
-                  guestHref="/agent"
-                  data-engagement="funnel_beritaTopBotCta"
-                  className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-accent/30 bg-accent/10 px-3 py-1.5 text-xs font-semibold text-accent hover:bg-accent/20 transition-colors shrink-0"
-                >
-                  <MessageCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /> Tanya dampak berita ini ke AI — gratis 3x
-                </UhuAskCtaLink>
               </div>
 
               {/* Snapshot briefing dashboard (DAILY_SNAPSHOT only) */}
@@ -461,33 +461,29 @@ export default async function BeritaArticlePage({
                 <ArticleContent content={article.content} title={article.title} />
               )}
 
-              {/* CTA Bot di Akhir Artikel (T3) */}
+              {/* CTA Bot Telegram di Akhir Artikel */}
               <div className="mt-6 rounded-xl border border-accent/30 bg-gradient-to-br from-accent/10 via-accent/5 to-transparent p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="min-w-0">
                   <p className="text-xs font-semibold uppercase tracking-wider text-accent">
-                    Tanya AI via Telegram
+                    Pantau Otomatis via Telegram
                   </p>
                   <p className="text-sm font-semibold text-text-primary mt-0.5">
                     {primaryClean
-                      ? `Ingin tahu strategi entry, support-resistance, & dampak berita ini pada ${primaryClean}?`
-                      : "Ingin tahu saham apa yang diuntungkan dari berita pasar hari ini?"}
+                      ? `Pasang alert harga & pantau level support-resistance ${primaryClean} di Telegram`
+                      : "Terima ringkasan pasar sore & alert level harga langsung di Telegram"}
                   </p>
                   <p className="text-xs text-text-secondary mt-1">
-                    Tanya langsung ke Agent AI TeknikalID di Telegram — respons instan berbasis data teknikal &amp; fundamental (gratis 3x/hari).
+                    Hubungkan @TeknikalidAgentBot untuk notifikasi harga 24/7 dan brief penutupan bursa pukul 15:35 WIB.
                   </p>
                 </div>
-                <UhuAskCtaLink
-                  guestHref="/agent"
-                  data-engagement="funnel_newsBotCta_click"
-                  className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-accent px-4 py-2.5 text-xs font-bold text-white hover:bg-accent/90 transition-colors shrink-0"
-                >
-                  <span className="inline-flex items-center gap-1.5">
-                    <MessageCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    {primaryClean ? `Analisa ${primaryClean} di Bot` : "Tanya AI di Bot Telegram"}
-                  </span>
-                  <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </UhuAskCtaLink>
               </div>
+
+              {/* Slot iklan bawah artikel — ads-2026-11-26-01. Dormant sampai
+                  NEXT_PUBLIC_ADSENSE_SLOT_BERITA diisi dari AdSense console;
+                  slot belum ada di console = render null (nol CLS, nol ruang
+                  kosong). */}
+              <AdsenseScript />
+              <AdSlot slotId={process.env.NEXT_PUBLIC_ADSENSE_SLOT_BERITA} />
 
               {/* Jembatan analisa teknikal emiten yang dibahas (Batch C) */}
               <div className="mt-8 p-4 sm:p-5 rounded-xl border border-border bg-bg-card flex flex-col sm:flex-row sm:items-center justify-between gap-3">

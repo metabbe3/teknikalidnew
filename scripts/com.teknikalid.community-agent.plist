@@ -6,13 +6,9 @@
     <string>com.teknikalid.community-agent</string>
     <key>ProgramArguments</key>
     <array>
-        <string>/usr/bin/curl</string>
-        <string>-sf</string>
-        <string>-X</string>
-        <string>POST</string>
-        <string>-H</string>
-        <string>Authorization: Bearer 7oeU08oT1N0aXViLT1IxYMA02BLSdbeY</string>
-        <string>http://localhost:3000/api/cron/community-agent</string>
+        <string>/bin/sh</string>
+        <string>-c</string>
+        <string>. /Users/nicholasandriansurjadi/.config/teknikalid/cron.env &amp;&amp; [ -n "${CRON_SECRET:-}" ] &amp;&amp; exec /usr/bin/curl -sf -X POST -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/cron/community-agent</string>
     </array>
     <!-- Fire every 30 minutes; API route handles active-hours + weekend checks -->
     <key>StartInterval</key>

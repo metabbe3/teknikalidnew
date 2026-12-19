@@ -322,7 +322,7 @@ export const stockMarketService = {
     const base = await fetchStockBase(ticker);
 
     return {
-      stock: { id: base.stock.id, ticker: base.stock.ticker, name: base.stock.name, sector: base.stock.sector },
+      stock: { id: base.stock.id, ticker: base.stock.ticker, name: base.stock.name, sector: base.stock.sector, isActive: base.stock.isActive },
       latest: {
         open: base.latest ? decimalToNumber(base.latest.open) : null,
         high: base.latest ? decimalToNumber(base.latest.high) : null,

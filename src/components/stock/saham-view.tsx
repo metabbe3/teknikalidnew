@@ -5,7 +5,6 @@ import { useSearchParams, usePathname } from "next/navigation";
 import dynamic from "next/dynamic";
 import { StockTable, type StockRow } from "@/components/stock/stock-table";
 import ScreenerClient from "@/components/screener/screener-client";
-import { ScreenerAiButton } from "@/components/screener/screener-ai-modal";
 
 export type SahamViewMode = "semua" | "screener" | "swing" | "pasar";
 
@@ -168,12 +167,13 @@ export function SahamView({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <div
-          role="tablist"
-          aria-label="Mode tampilan"
-          className="flex max-w-full overflow-x-auto items-center gap-1 rounded-lg border border-border bg-bg-card p-1"
-        >
+      <div className="sticky top-14 z-30 -mx-4 px-4 bg-bg-primary/95 py-2 backdrop-blur-sm">
+        <div className="flex items-center gap-2">
+          <div
+            role="tablist"
+            aria-label="Mode tampilan"
+            className="flex max-w-full overflow-x-auto items-center gap-1 rounded-lg border border-border bg-bg-card p-1"
+          >
           <ViewTab
             active={mode === "semua"}
             onClick={() => switchTab("semua")}
@@ -224,7 +224,7 @@ export function SahamView({
             </>
           )}
         </div>
-        <ScreenerAiButton />
+        </div>
       </div>
 
       {mode === "screener" ? (

@@ -81,6 +81,9 @@ export const metadata: Metadata = {
       ? { "msvalidate.01": process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION }
       : undefined,
   },
+  ...(process.env.NEXT_PUBLIC_ADSENSE_CLIENT
+    ? { other: { "google-adsense-account": process.env.NEXT_PUBLIC_ADSENSE_CLIENT } }
+    : {}),
   alternates: {
     // seo-adv3 (purist audit 3 Nov): TANPA canonical default di layout — semua
     // halaman punya metadata sendiri; yang tidak (mis. 404/error) TIDAK boleh

@@ -1,15 +1,17 @@
 import Link from "next/link";
+import { StockAiChip as BotTelegramChip } from "@/components/stock/stock-ai-chip";
 
 const navLinks = [
   { href: "/", label: "Beranda" },
-  { href: "/stocks", label: "Saham IDX" },
-  { href: "/stocks?view=screener", label: "Screener Saham" },
+  { href: "/stocks", label: "Saham" },
+  { href: "/stocks?view=screener", label: "Screener" },
   { href: "/berita", label: "Berita & Analisis" },
-  { href: "/akademi", label: "Akademi" },
-  { href: "/compare", label: "Bandingkan Saham" },
-  { href: "/paper-trading", label: "Latihan Trading" },
-  { href: "/track-record", label: "Riwayat Akurasi Sinyal" },
+  { href: "/akademi", label: "Akademi Saham" },
+  { href: "/agent", label: "Bot Telegram" },
+  { href: "/harga", label: "Harga" },
 ];
+
+export { navLinks as footerNavLinks };
 
 const marketToolLinks = [
   { href: "/kalender-dividen", label: "Kalender Dividen" },
@@ -19,6 +21,7 @@ const marketToolLinks = [
   { href: "/bottom-fishing", label: "Radar Saham Diskon" },
   { href: "/swing", label: "Setup Swing Hari Ini" },
   { href: "/laporan-pasar", label: "Laporan Pasar Mingguan" },
+  { href: "/broker-saham-terbaik", label: "Broker Saham Terbaik" },
   { href: "/pasar", label: "Koran Pasar Live" },
 ];
 
@@ -47,17 +50,24 @@ export function Footer() {
             <p className="text-xs text-text-secondary max-w-xs leading-relaxed">
               Analisa teknikal untuk trader Indonesia — saham IDX dan aset lainnya. Data bersumber dari Yahoo Finance dengan jeda ~5-10 menit. Bukan rekomendasi investasi.
             </p>
-            <a
-              href="https://t.me/TeknikalidAgentBot?start=kopi_footer"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-3 inline-flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-2 text-xs font-medium text-text-primary transition-colors hover:border-accent/60 hover:text-accent"
-            >
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z" />
-              </svg>
-              Brief &amp; sinyal harian di Telegram
-            </a>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+                <BotTelegramChip
+                baseHref="https://t.me/TeknikalidAgentBot?start=kopi_footer"
+                chipKey="kopi_footer"
+                className="inline-flex items-center gap-1.5 rounded-md border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-text-primary transition-colors hover:border-accent/60 hover:text-accent"
+              >
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z" />
+                </svg>
+                Bot Telegram
+              </BotTelegramChip>
+              <Link
+                href="/harga"
+                className="inline-flex items-center gap-1 rounded-md border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-text-secondary transition-colors hover:border-accent/60 hover:text-accent"
+              >
+                Lihat Paket Mulai Rp14.900
+              </Link>
+            </div>
             <div className="flex items-center gap-2 pt-1">
               <a
                 href="https://instagram.com/teknikal.id"

@@ -8,6 +8,7 @@ export const metadata: Metadata = {
   title: "Bandingkan Saham IDX — Perbandingan Harga, RSI, MACD & Indikator Teknikal",
   description: "Bandingkan performa hingga 4 saham IDX sekaligus. Grafik overlay perbandingan harga, RSI, MACD, dan tabel indikator teknikal side-by-side gratis.",
   alternates: { canonical: "/compare" },
+  robots: { index: false, follow: true },
   keywords: [
     "bandingkan saham", "perbandingan saham", "compare saham idx",
     "perbandingan indikator teknikal", "saham vs saham",

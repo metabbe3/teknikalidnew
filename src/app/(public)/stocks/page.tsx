@@ -21,6 +21,7 @@ import { GuestStar } from "@/components/stock/guest-star";
 import { WeeklySignalWidget } from "@/components/signal/weekly-signal-widget";
 import { KenapaMoversModule } from "@/components/stock/kenapa-movers-module";
 import { ChannelCta } from "@/components/stock/channel-cta";
+import { ReturnTomorrowCta } from "@/components/return-tomorrow-cta";
 
 export const dynamic = "force-dynamic";
 
@@ -415,6 +416,10 @@ export default async function StocksPage() {
         <div className="mt-4 flex justify-center">
           <ChannelCta />
         </div>
+
+        {/* prd-2026-11-21-01 AC2: follow-up SSR utk landing panas one-visit
+            (/stocks 16 first-seen 7d) — alasan eksplisit kembali besok */}
+        <ReturnTomorrowCta variant="stocks" />
 
         {/* ── SEO Content Block: Educational + FAQ (folded into details — Batch A) ── */}
         <section className="mt-16">

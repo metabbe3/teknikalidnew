@@ -4,6 +4,7 @@ services:
       context: .
       args:
         - NEXT_PUBLIC_CRYPTO_ENABLED=${NEXT_PUBLIC_CRYPTO_ENABLED:-}
+        - NEXT_PUBLIC_ADSENSE_CLIENT=${NEXT_PUBLIC_ADSENSE_CLIENT:-}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:

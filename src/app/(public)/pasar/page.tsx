@@ -7,7 +7,6 @@ import { StockLogo } from "@/components/stock/stock-logo";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageHero } from "@/components/layout/page-hero";
 import { AgentKopiBanner } from "@/components/telegram/agent-kopi-banner";
-import { UhuAskCtaLink } from "@/components/uhu/uhu-provider";
 import dynamicImport from "next/dynamic";
 
 import { pasarLiveService, isLiveWindow, isMarketHours, wibNow, wibHHMM, type PasarTopSignal, type PasarForeignItem, isWibWeekday } from "@/domains/stock/pasar-live.service";
@@ -79,13 +78,6 @@ export default async function PasarPage() {
             </span>
             <WibClock />
             <span className="text-text-tertiary text-sm">·</span>
-            <UhuAskCtaLink
-              guestHref="/agent"
-              pageContextOverride="/pasar"
-              className="text-sm font-medium text-accent hover:underline"
-            >
-              Tanya kondisi pasar di AI — gratis 3x
-            </UhuAskCtaLink>
             {oversoldCountWeekend >= 150 && (
               <Link
                 href="/saham-oversold"
@@ -140,13 +132,6 @@ export default async function PasarPage() {
           </span>
           <WibClock />
           <span className="text-text-tertiary text-sm">·</span>
-          <UhuAskCtaLink
-            guestHref="/agent"
-            pageContextOverride="/pasar"
-            className="text-sm font-medium text-accent hover:underline"
-          >
-            Bingung sama pasar? Tanya AI di Telegram — gratis 3x
-          </UhuAskCtaLink>
           {oversoldCount >= 150 && (
             <Link
               href="/saham-oversold"

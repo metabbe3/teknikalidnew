@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
-import { SITE_URL } from "@/lib/constants";
+import { SITE_URL, IDX40_TICKERS } from "@/lib/constants";
 import KURASI_KEEP_STATIC from "@/lib/seo/kurasi-keep"; // wave-4c: static import (dynamic import gagal di standalone → fail-open bug)
 import { ArticleType, ArticleStatus } from "@/generated/prisma/client";
 import { ArticleContent, estimateReadingTime } from "@/components/article/article-renderer";
@@ -124,30 +124,13 @@ export async function generateMovementMetadataHelper(
 
   const ogImage = `${SITE_URL}/api/og?title=${encodeURIComponent(title)}&type=movement&ticker=${tickerClean}`;
 
-  // ADV-2 kurasi (3 Nov): hanya survivor (top-300 dollar volume + big-move
-  // 90d) + GSC-intent keep yang di-index; sisanya noindex — melunasi utang
-  // thin-content spam-classifier.
-  // Wave-4 fix (3 Nov): whitelist beku churn ~50%/bln (74 masuk/53 keluar,
-  // data DB) → mover BARU non-whitelist ke-noindex justru di puncak demand.
-  // Hybrid: whitelist statis (sitemap) OR big-move |Δ|≥5% 14 hari terakhir
-  // (prices sudah termuat dari getStockDetailForPage — tanpa query tambahan).
-  // Fallback: error import → whitelist kosong → jangan blokir (fail-open lama).
-  let isCurated = true;
-  {
-    const keep = KURASI_KEEP_STATIC; // wave-4c: static — dynamic import tak ter-trace di standalone
-    if (keep.size > 0 && !keep.has(tickerClean.toUpperCase())) {
-      const prices = data.prices ?? []; // urut baru→tua, 21 baris
-      const recent = prices.slice(0, 15);
-      isCurated = recent.some((p, i) => {
-        if (i === 0) return false;
-        const prev = recent[i - 1];
-        const prevClose = Number(prev?.close);
-        const curClose = Number(p?.close);
-        if (!prevClose || !curClose) return false;
-        return Math.abs(curClose / prevClose - 1) >= 0.05;
-      });
-    }
-  }
+  // Restrict indexed /saham/*/kenapa-* pages to IDX40 liquid leaders or pages
+  // backed by a published editorial MOVEMENT_ANALYSIS article so templated
+  // microcap movement pages do not trigger scaled-content quality downgrades.
+  const idx40Clean = new Set(IDX40_TICKERS.map((t) => t.replace(/\.JK$/i, "").toUpperCase()));
+  const isCurated = Boolean(data.article) || (
+    idx40Clean.has(tickerClean.toUpperCase()) && KURASI_KEEP_STATIC.has(tickerClean.toUpperCase())
+  );
 
   return {
     // seo-2026-11-05: absolute — tanpa suffix root (title sudah ~60chr dengan ticker)

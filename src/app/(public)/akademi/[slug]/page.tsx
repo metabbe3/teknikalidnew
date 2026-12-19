@@ -14,6 +14,8 @@ const ArticleQuiz = dynamicImport(
   { loading: () => null },
 );
 import { LiveIndicatorExample } from "@/components/akademi/live-indicator-example";
+import { AdsenseScript } from "@/components/ads/adsense-script";
+import { AdSlot } from "@/components/ads/ad-slot";
 
 export async function generateMetadata({
   params,
@@ -306,6 +308,14 @@ export default async function ArticlePage({
                   </Link>
                 </section>
               )}
+
+              <AdsenseScript />
+              <AdSlot
+                slotId={
+                  process.env.NEXT_PUBLIC_ADSENSE_SLOT_AKADEMI ??
+                  process.env.NEXT_PUBLIC_ADSENSE_SLOT_BERITA
+                }
+              />
 
               {/* Prev / Next navigation */}
               {(prevArticle || nextArticle) && (
