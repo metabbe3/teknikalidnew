@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import { createChart, LineSeries, type IChartApi, type MouseEventParams, ColorType } from "lightweight-charts";
 import { stripJk } from "@/lib/utils";
+import { isTooltipOnLeft } from "@/lib/chart-tooltip";
 import { formatDecimalId } from "@/lib/format-number";
 
 interface ChartSeries {
@@ -25,6 +26,7 @@ export function NormalizedOverlayChart({ series }: NormalizedOverlayChartProps) 
   const containerRef = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi | null>(null);
   const [tooltip, setTooltip] = useState<TooltipData | null>(null);
+  const [containerWidth, setContainerWidth] = useState<number | null>(null);
 
   const handleCrosshairMove = useCallback((param: MouseEventParams) => {
     if (!param.time || !param.point) {
@@ -108,7 +110,9 @@ export function NormalizedOverlayChart({ series }: NormalizedOverlayChartProps) 
 
     const resizeObserver = new ResizeObserver(() => {
       if (containerRef.current) {
-        chart.applyOptions({ width: containerRef.current.clientWidth });
+        const width = containerRef.current.clientWidth;
+        chart.applyOptions({ width });
+        setContainerWidth(width); // tooltip flip reads this from state, never the ref during render
       }
     });
     resizeObserver.observe(containerRef.current);
@@ -121,8 +125,7 @@ export function NormalizedOverlayChart({ series }: NormalizedOverlayChartProps) 
     };
   }, [series, handleCrosshairMove]);
 
-  const containerWidth = containerRef.current?.clientWidth ?? 600;
-  const tooltipOnLeft = tooltip && tooltip.x > containerWidth - 200;
+  const tooltipOnLeft = tooltip !== null && isTooltipOnLeft(tooltip.x, containerWidth);
 
   return (
     <div className="depth-shadow-strong rounded-xl overflow-hidden bg-bg-card relative">

@@ -1,3 +1,4 @@
+import { ReactionType } from "@/generated/prisma/enums";
 import { prisma } from "@/lib/prisma";
 import { AUTHOR_SELECT, serializeAuthor } from "@/lib/author-select";
 import { cursorWhere } from "@/lib/pagination";
@@ -461,7 +462,7 @@ export const communityRepository = {
 
   createReaction(userId: string, postId: string, type: string) {
     return prisma.reaction.create({
-      data: { userId, postId, type: type as any },
+      data: { userId, postId, type: type as ReactionType },
     });
   },
 

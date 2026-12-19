@@ -2,7 +2,7 @@
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
-import { timeAgo } from "@/lib/time";
+import { isStaleRun, timeAgo } from "@/lib/time";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -203,10 +203,7 @@ export default function AgentHubPage() {
             const config = configs.find((c) => c.agentType === agent.type);
             const isEnabled = config?.isEnabled ?? true;
             const toggleLoading = toggleMutation.isPending && toggleMutation.variables?.agentType === agent.type;
-            const isStale =
-              isEnabled &&
-              !!agent.lastRun &&
-              Date.now() - new Date(agent.lastRun).getTime() > STALE_THRESHOLD_MS;
+            const isStale = isEnabled && isStaleRun(agent.lastRun, STALE_THRESHOLD_MS);
 
             return (
               <Card key={agent.type} className={`hover:shadow-md transition-shadow ${isEnabled ? "" : "opacity-60"}`}>

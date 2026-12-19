@@ -6,10 +6,11 @@
 import Link from "next/link";
 import { GraduationCap } from "lucide-react";
 import { suggestEduForIndicator, dailyRotation } from "@/lib/akademi/learning-path";
+import { dayIndexUtc } from "@/lib/time";
 
 export function EduCard({ rsi14, macdSignal }: { rsi14: number | null; macdSignal?: string | null }) {
   const contextual = suggestEduForIndicator({ rsi14, macdSignal });
-  const dayIndex = Math.floor(Date.now() / 86_400_000);
+  const dayIndex = dayIndexUtc();
   const suggestion = contextual ?? dailyRotation(dayIndex);
 
   return (

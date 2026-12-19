@@ -17,9 +17,8 @@ type DirectiveNode = {
 };
 
 export function remarkCallouts() {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return (tree: Root) => {
-    visit(tree, (node: any) => {
+    visit(tree, (node: unknown) => {
       const d = node as DirectiveNode;
       if (
         d.type !== "containerDirective" &&

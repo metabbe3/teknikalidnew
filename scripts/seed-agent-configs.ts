@@ -4,6 +4,7 @@
  * Run: npx tsx scripts/seed-agent-configs.ts
  */
 
+import { Prisma } from "../src/generated/prisma/client";
 import { prisma } from "../src/lib/prisma";
 import { runScript } from "./lib/run";
 
@@ -124,15 +125,15 @@ runScript("seed-agent-configs", async () => {
       where: { agentType: cfg.agentType },
       update: {
         scheduleCron: cfg.scheduleCron,
-        scheduleMeta: cfg.scheduleMeta as any,
-        config: cfg.config as any,
+        scheduleMeta: cfg.scheduleMeta as unknown as Prisma.InputJsonValue,
+        config: cfg.config as unknown as Prisma.InputJsonValue,
       },
       create: {
         agentType: cfg.agentType,
         isEnabled: cfg.isEnabled,
         scheduleCron: cfg.scheduleCron,
-        scheduleMeta: cfg.scheduleMeta as any,
-        config: cfg.config as any,
+        scheduleMeta: cfg.scheduleMeta as unknown as Prisma.InputJsonValue,
+        config: cfg.config as unknown as Prisma.InputJsonValue,
       },
     });
     console.log(`  ✓ ${cfg.agentType}: ${result.id}`);

@@ -5,6 +5,7 @@
  * Or via LaunchAgent: scripts/com.teknikalid.agent-worker.plist
  */
 
+import { writeFileSync } from "node:fs";
 import { prisma } from "@/lib/prisma";
 import { getAgent } from "@/domains/agent-hub/agents";
 import { agentHubRepository } from "@/domains/agent-hub/agent-hub.repository";
@@ -36,7 +37,7 @@ const AGENT_TIMEOUTS: Record<string, number> = {
 // async/await, so even a long LLM run never blocks it (no false kills).
 function touchHeartbeat() {
   try {
-    require("fs").writeFileSync("/tmp/worker-heartbeat", String(Date.now()));
+    writeFileSync("/tmp/worker-heartbeat", String(Date.now()));
   } catch { /* best-effort, non-critical */ }
 }
 

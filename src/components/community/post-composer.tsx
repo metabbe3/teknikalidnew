@@ -29,7 +29,9 @@ export function PostComposer({ onPostCreated }: PostComposerProps) {
   const [mentionIndex, setMentionIndex] = useState(0);
   const [pollMode, setPollMode] = useState(false);
   const [pollOptions, setPollOptions] = useState(["", ""]);
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  // DOM node held in state (callback ref) so event handlers never read a ref —
+  // react-hooks/refs: refs must not be read from render-scoped closures (T-034).
+  const [textareaEl, setTextareaEl] = useState<HTMLTextAreaElement | null>(null);
   const suggestionsRef = useRef<HTMLDivElement>(null);
   const stockSearchRef = useRef<HTMLDivElement>(null);
   const mentionRef = useRef<HTMLDivElement>(null);
@@ -110,7 +112,7 @@ export function PostComposer({ onPostCreated }: PostComposerProps) {
 
   const selectMention = useCallback(
     (user: MentionUser) => {
-      const textarea = textareaRef.current;
+      const textarea = textareaEl;
       if (!textarea) return;
       const cursorPos = textarea.selectionStart;
       const textBeforeCursor = content.slice(0, cursorPos);
@@ -129,12 +131,12 @@ export function PostComposer({ onPostCreated }: PostComposerProps) {
         textarea.focus();
       });
     },
-    [content]
+    [content, textareaEl]
   );
 
   const insertEmoji = useCallback(
     (emoji: string) => {
-      const textarea = textareaRef.current;
+      const textarea = textareaEl;
       if (!textarea) return;
       const start = textarea.selectionStart;
       const end = textarea.selectionEnd;
@@ -147,7 +149,7 @@ export function PostComposer({ onPostCreated }: PostComposerProps) {
         textarea.focus();
       });
     },
-    [content]
+    [content, textareaEl]
   );
 
   const handleKeyDown = useCallback(
@@ -164,7 +166,7 @@ export function PostComposer({ onPostCreated }: PostComposerProps) {
           return;
         } else if (e.key === "Enter" && !e.shiftKey) {
           e.preventDefault();
-          selectMention(mentionUsers[mentionIndex]);
+          selectMention(mentionUsers[mentionIndex], textareaEl);
           return;
         } else if (e.key === "Escape") {
           setMentionOpen(false);
@@ -188,7 +190,7 @@ export function PostComposer({ onPostCreated }: PostComposerProps) {
         setShowSuggestions(false);
       }
     },
-    [showSuggestions, filteredTickers, suggestionIndex, selectTicker, mentionOpen, mentionUsers, mentionIndex, selectMention]
+    [showSuggestions, filteredTickers, suggestionIndex, selectTicker, mentionOpen, mentionUsers, mentionIndex, selectMention, textareaEl]
   );
 
   const selectStockFromSearch = (ticker: string) => {
@@ -263,7 +265,7 @@ export function PostComposer({ onPostCreated }: PostComposerProps) {
     >
       <div className="relative">
         <textarea
-          ref={textareaRef}
+          ref={setTextareaEl}
           value={content}
           onChange={handleChange}
           onKeyDown={handleKeyDown}
@@ -314,7 +316,7 @@ export function PostComposer({ onPostCreated }: PostComposerProps) {
                       <button
                         key={user.id}
                         type="button"
-                        onClick={() => selectMention(user)}
+                        onClick={() => selectMention(user, textareaEl)}
                         onMouseEnter={() => setMentionIndex(i)}
                         className={`w-full text-left px-3 py-2 flex items-center gap-2.5 transition-colors ${
                           i === mentionIndex
@@ -346,7 +348,7 @@ export function PostComposer({ onPostCreated }: PostComposerProps) {
                       <button
                         key={user.id}
                         type="button"
-                        onClick={() => selectMention(user)}
+                        onClick={() => selectMention(user, textareaEl)}
                         onMouseEnter={() => setMentionIndex(i)}
                         className={`w-full text-left px-3 py-2 flex items-center gap-2.5 transition-colors ${
                           i === mentionIndex

@@ -15,13 +15,13 @@ import { isIndexNowEnabled, prepareIndexNowUrls, pingIndexNow } from "../src/lib
 const ORIG_FETCH = globalThis.fetch;
 
 function mockFetch(handler: (url: string, init?: RequestInit) => { status?: number; delay?: number; throw?: boolean }, counter: { calls: number }) {
-  globalThis.fetch = (async (url: any, init?: any) => {
+  globalThis.fetch = (async (url: string | URL | Request, init?: RequestInit) => {
     counter.calls++;
     const cfg = handler(String(url), init as RequestInit);
     if (cfg.throw) throw new Error("mock network down");
     if (cfg.delay) await new Promise((r) => setTimeout(r, cfg.delay));
     return new Response("", { status: cfg.status ?? 202 });
-  }) as any;
+  }) as unknown as typeof globalThis.fetch;
 }
 
 test.afterEach(() => {
