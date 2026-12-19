@@ -72,7 +72,6 @@ export function ScreenerAiButton() {
       setInput(q);
       openUhu("/stocks");
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mounted]);
   useEffect(() => {
     if (!open) return;

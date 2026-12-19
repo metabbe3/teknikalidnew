@@ -97,7 +97,7 @@ export function StockAiModalButton({ ticker, name }: { ticker: string; name: str
       setInput(tanyaParam);
       openUhu(ticker);
     }
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []);
   return (
     <button
       type="button"
