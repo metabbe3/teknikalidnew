@@ -6,6 +6,7 @@
  * bawah dari kode pre-refactor, commit 87d96bf). Angka /laporan-pasar tidak
  * boleh bergeser sedikit pun — ini refactor konsolidasi, bukan perubahan
  * metode.
+ * (movers: parity dengan rumus lama berakhir di T-007, 2026-12-19 — lihat bagian 5.)
  *
  * Run: npx tsx scripts/selftest/market-snapshot-engine.selftest.ts
  * Exit 0 = PASS semua.
@@ -90,21 +91,20 @@ const engineSectors = marketEngine.sectorAverages(withSector);
   check("sectorAverages A", engineSectors.find((s) => s.sector === "A"), { sector: "A", avgChange: 5, count: 2 });
 }
 
-// 5) movers parity — sorted.slice(0,5) / slice(-5).reverse() lama (weekly)
+// 5) movers — sejak T-007 (2026-12-19) BUKAN parity dengan rumus lama: engine menyaring tanda
+//    perubahan sebelum top-n, jadi daftar boleh lebih pendek dari n dan saham 0% tidak masuk.
+//    Kontrak lengkap: tests/market-engine.test.ts.
 {
-  const sorted = [...withChange].sort((a, b) => b.changePercent - a.changePercent);
-  const oldGainers = sorted.slice(0, 5);
-  const oldLosers = sorted.slice(-5).reverse();
   const { gainers, losers } = marketEngine.movers(withChange, 5);
-  check("movers gainers parity", gainers, oldGainers);
-  check("movers losers parity", losers, oldLosers);
-  // Kasus n*2 >= rows: jalur weekly lama gainers ∩ losers TIDAK kosong by-design.
+  // 4 baris naik di fixture → 4 gainer; AALI 0% (dulu gainer ke-5) keluar.
+  check("movers gainers: rising rows only, best first", gainers.map((g) => g.ticker), ["PTMR.JK", "BSWD.JK", "MDKA.JK", "BBCA.JK"]);
+  // 2 baris turun (ZERO −100, BRIS −10), terburuk dahulu; dulu diisi AALI/BBCA/MDKA.
+  check("movers losers: falling rows only, worst first", losers.map((l) => l.ticker), ["ZERO.JK", "BRIS.JK"]);
+  // Kasus n*2 >= rows: dengan saringan tanda gainers dan losers tidak pernah tumpang tindih (T-007).
   const small = withChange.slice(0, 3);
   const { gainers: g2, losers: l2 } = marketEngine.movers(small, 5);
-  // input = slice baris ASLI {AALI 0%, BBCA +10%, BRIS -10%} — engine mengurutkan sendiri;
-  // n=5 > 3 rows → gainers(desc)=semua, losers(asc)=kebalikannya, overlap by-design.
-  check("movers overlap by-design (n*2>rows)", [g2.map((x) => x.ticker), l2.map((x) => x.ticker)],
-    [["BBCA.JK", "AALI.JK", "BRIS.JK"], ["BRIS.JK", "AALI.JK", "BBCA.JK"]]);
+  // input = {AALI 0%, BBCA +10%, BRIS -10%} → hanya BBCA naik, hanya BRIS turun, AALI di keduanya tidak.
+  check("movers no overlap when n*2>rows (T-007)", [g2.map((x) => x.ticker), l2.map((x) => x.ticker)], [["BBCA.JK"], ["BRIS.JK"]]);
 }
 
 // 6) movers excludeOverlap — jalur snapshot harian (gainerSet filter lama)
