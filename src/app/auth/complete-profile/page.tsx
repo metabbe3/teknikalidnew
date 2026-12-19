@@ -9,6 +9,24 @@ import { USERNAME_REGEX } from "@/lib/constants";
 import { trackCtaEvent } from "@/components/engagement-instrument";
 import { getStoredAuthNext, clearStoredAuthNext } from "@/lib/safe-redirect";
 
+// Session client-side terisi SETELAH mount — useState(suggested) latch kosong.
+// Sync sekali saat suggestion berubah (session ready), selama user belum menulis apa pun —
+// React: adjust state when a prop changes, done during render instead of an effect.
+// T-034 (CTO 2026-12-19 18:47): moved out of the component unchanged, so CompleteProfilePage stays
+// within the owner's CCN limit 15; tests/pages-banners-quota.test.tsx "after mount" pins it.
+function useSyncSuggestion(
+  suggested: string,
+  username: string,
+  setUsername: (value: string) => void,
+  usernameTouched: boolean,
+) {
+  const [seenSuggested, setSeenSuggested] = useState<string | null | undefined>(undefined);
+  if (seenSuggested !== suggested) {
+    setSeenSuggested(suggested);
+    if (!usernameTouched && suggested && username !== suggested) setUsername(suggested);
+  }
+}
+
 export default function CompleteProfilePage() {
   const { data: session, update } = useSession();
   const router = useRouter();
@@ -45,14 +63,8 @@ export default function CompleteProfilePage() {
   }, [username, usernameValid]);
   const usernameTaken = takenFor === username;
 
-  // Session client-side terisi SETELAH mount — useState(suggested) latch kosong.
-  // Sync sekali saat suggestion berubah (session ready), selama user belum menulis apa pun —
-  // React: adjust state when a prop changes, done during render instead of an effect.
-  const [seenSuggested, setSeenSuggested] = useState<string | null | undefined>(undefined);
-  if (seenSuggested !== suggested) {
-    setSeenSuggested(suggested);
-    if (!usernameTouched && suggested && username !== suggested) setUsername(suggested);
-  }
+  // Session client-side terisi SETELAH mount: sync saat suggestion berubah, selama user belum menulis (useSyncSuggestion).
+  useSyncSuggestion(suggested, username, setUsername, usernameTouched);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();

@@ -90,6 +90,18 @@ describe("complete-profile page", () => {
     expect((screen.getByPlaceholderText("trader_jakarta") as HTMLInputElement).value).toBe("budisantoso");
   });
 
+  it("the username fills with the e-mail suggestion when the session arrives after mount and the user has not typed", () => {
+    // T-034 (CTO 2026-12-19 18:47): pins the render-time sync that replaced the setState-in-effect —
+    // the suggestion changes between renders (session ready after mount) and the form is still untouched.
+    // Rerun: npx vitest run tests/pages-banners-quota.test.tsx -t "after mount"
+    const { rerender } = render(<CompleteProfilePage />);
+    expect((screen.getByPlaceholderText("trader_jakarta") as HTMLInputElement).value).toBe("");
+    session.status = "authenticated";
+    session.data = { user: { id: "u1", email: "Budi.Santoso@mail.com" } };
+    rerender(<CompleteProfilePage />);
+    expect((screen.getByPlaceholderText("trader_jakarta") as HTMLInputElement).value).toBe("budisantoso");
+  });
+
   it("a username typed before the session arrives is kept", () => {
     const { rerender } = render(<CompleteProfilePage />);
     fireEvent.change(screen.getByPlaceholderText("trader_jakarta"), { target: { value: "mine_123" } });
