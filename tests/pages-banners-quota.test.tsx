@@ -37,6 +37,7 @@ import { WelcomeBackBanner } from "../src/components/ui/welcome-back-banner";
 import { tgAnonSuffix } from "../src/lib/tg-deeplink";
 
 const calls: string[] = [];
+const beacons: string[] = [];
 let respond: (url: string) => unknown = () => ({});
 const H24 = 24 * 60 * 60 * 1000;
 const NOW = new Date("2026-12-18T22:00:00Z").getTime();
@@ -49,6 +50,7 @@ beforeEach(() => {
   localStorage.clear();
   sessionStorage.clear();
   calls.length = 0;
+  beacons.length = 0;
   respond = () => ({});
   reg.executeRegister.mockReset().mockResolvedValue({ ok: true });
   reg.ctx = "";
@@ -59,9 +61,16 @@ beforeEach(() => {
       return Promise.resolve({ ok: true, json: () => Promise.resolve(respond(String(url))) });
     }),
   );
+  // happy-dom 21 implements navigator.sendBeacon as a real, uncaught window.fetch to http://localhost:3000;
+  // the fetch stub above does not cover it, and a browser beacon never rejects. Record it instead.
+  vi.spyOn(navigator, "sendBeacon").mockImplementation((url: string | URL) => {
+    beacons.push(String(url));
+    return true;
+  });
 });
 afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
   vi.useRealTimers();
 });
@@ -155,6 +164,8 @@ describe("GuestStockTracker", () => {
     render(<GuestStockTracker ticker="TLKM.JK" />);
     expect(JSON.parse(localStorage.getItem("teknikal:guest_quota")!).count).toBe(25);
     expect(screen.getByText("Kuota gratis hari ini habis")).toBeTruthy();
+    // one quota event and one guest-pass claim per ticker first seen today; a ticker already seen sends nothing
+    expect(beacons).toEqual(["/api/public/engagement", "/api/track/guest-pass", "/api/public/engagement", "/api/track/guest-pass"]);
   });
 
   it("a signed-in reader is not counted and sees no meter", () => {
@@ -163,6 +174,7 @@ describe("GuestStockTracker", () => {
     const { container } = render(<GuestStockTracker ticker="BBCA.JK" />);
     expect(localStorage.getItem("teknikal:guest_quota")).toBeNull();
     expect(container.innerHTML).toBe("");
+    expect(beacons).toEqual([]);
   });
 });
 
@@ -252,6 +264,8 @@ describe("WelcomeBackBanner", () => {
     expect(screen.queryByText(/Selamat datang kembali/)).toBeNull();
     authed.unmount();
     void rerender;
+    // the impression beacon fires once per session, on the first render that shows the banner
+    expect(beacons).toEqual(["/api/public/engagement"]);
   });
 
   it("a returning visitor sees the last ticker, the morning note when there is one, and the X snoozes for today", async () => {
@@ -261,6 +275,7 @@ describe("WelcomeBackBanner", () => {
     render(<WelcomeBackBanner />);
     expect(screen.getByText(/Selamat datang kembali/)).toBeTruthy();
     expect(calls).toEqual(["/api/me/morning-delta?tickers=TLKM.JK,BBCA.JK"]);
+    expect(beacons).toEqual(["/api/public/engagement"]);
     expect(await screen.findByText(/Kabar pantauanmu/)).toBeTruthy();
     expect(screen.getByText("IHSG melemah 0,8%")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /Tutup|Tidak, nanti|Nanti/ }));
