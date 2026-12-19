@@ -1,4 +1,4 @@
-import { test } from "node:test";
+import { test } from "vitest"; // was node:test on main; T-034 runs the unit suites with vitest
 import assert from "node:assert/strict";
 import { classifyLandingSource } from "../src/lib/landing-source";
 

@@ -23,13 +23,14 @@ interface MoversPollPayload {
  * aktif; gagal fetch = tetap pakai data terakhir yang baik.
  */
 export function TickerTape({ items }: { items: TickerItem[] }) {
-  const [display, setDisplay] = useState<TickerItem[]>(() =>
-    items.filter((s) => s.changePercent !== null)
-  );
-
-  useEffect(() => {
-    setDisplay(items.filter((s) => s.changePercent !== null));
-  }, [items]);
+  const withChange = (list: TickerItem[]) => list.filter((s) => s.changePercent !== null);
+  const [display, setDisplay] = useState<TickerItem[]>(() => withChange(items));
+  // A new `items` prop resets the tape (React: adjust state when a prop changes — was an effect).
+  const [prevItems, setPrevItems] = useState(items);
+  if (prevItems !== items) {
+    setPrevItems(items);
+    setDisplay(withChange(items));
+  }
 
   useEffect(() => {
     if (typeof window === "undefined") return;

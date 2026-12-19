@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { PageHero } from "@/components/layout/page-hero";
 import { MarketBreathStrip } from "@/components/ui/market-breath-strip";
 import { weeklyReportService, toMonday } from "@/domains/stock/weekly-report.service";
+import { isFutureWeek } from "@/lib/time";
 import { formatPrice, formatPercent, stripJk, changeColor } from "@/lib/utils";
 import { SITE_URL } from "@/lib/constants";
 import { Gem, TrendingUp } from "lucide-react";
@@ -57,7 +58,7 @@ export default async function LaporanMingguPage({
 
   // Sync future-week rejection BEFORE any DB await — after streaming starts,
   // notFound() can only produce a soft-404 (200 + 404 body).
-  if (toMonday(parsed).getTime() > Date.now()) notFound();
+  if (isFutureWeek(toMonday(parsed))) notFound();
 
   // Non-Monday dates silently rendered the week's Monday page with a mismatched
   // canonical — normalize to the Monday slug (308, keeps one URL per edition).

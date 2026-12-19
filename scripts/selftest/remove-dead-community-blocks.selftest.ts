@@ -42,7 +42,7 @@ assert(!stockPageContent.includes("Sentimen Komunitas"), "String 'Sentimen Komun
 // 5. Grep-level check on src/
 const allSrcFiles = getAllFiles(path.join(root, "src"));
 let sentimentGaugeMatches = 0;
-let stockDiscussionMatches: string[] = [];
+const stockDiscussionMatches: string[] = [];
 
 for (const file of allSrcFiles) {
   const content = fs.readFileSync(file, "utf8");

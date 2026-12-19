@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, useEffect } from "react";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
+import { useHydrated } from "@/hooks/use-hydrated";
 
 type SignalSlug = "saham-oversold" | "saham-golden-cross" | "saham-volume-spike";
 
@@ -40,11 +40,7 @@ export function registerCtaHref(slug: SignalSlug): string {
  */
 export function RegisterCta({ slug }: { slug: SignalSlug }) {
   const { status } = useSession();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useHydrated();
 
   // Authenticated: no CTA (AC4)
   if (status === "authenticated") return null;

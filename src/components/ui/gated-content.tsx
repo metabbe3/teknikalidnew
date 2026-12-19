@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, useEffect } from "react";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { getGateRegisterHref } from "@/lib/register-funnel";
+import { useHydrated } from "@/hooks/use-hydrated";
 
 interface GatedContentProps {
   children: React.ReactNode;
@@ -21,11 +21,7 @@ export function GatedContent({
   context,
 }: GatedContentProps) {
   const { status } = useSession();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useHydrated();
 
   // Authenticated: render children normally
   if (status === "authenticated") {

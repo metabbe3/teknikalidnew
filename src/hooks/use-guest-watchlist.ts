@@ -3,11 +3,13 @@
 /**
  * Guest watchlist hook (Retention Loop v1 — PRD idea-2026-10-09-1).
  * Hanya aktif untuk user UNAUTHENTICATED; user login tetap jalur Watchlist DB.
- * SSR-safe: render pertama selalu list kosong, isi dibaca di useEffect pasca-mount.
+ * SSR-safe: server & render hydration membaca list kosong (getServerSnapshot); list localStorage dibaca
+ * lewat useSyncExternalStore begitu hydration selesai — tanpa setState di dalam effect.
  * Lintas-komponen via CustomEvent (GUEST_WATCHLIST_EVENT) — bintang di list & detail sinkron.
  */
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useSyncExternalStore } from "react";
 import { useSession } from "next-auth/react";
+import { useHydrated } from "@/hooks/use-hydrated";
 import {
   readGuestWatchlist,
   toggleGuestWatchlistTicker,
@@ -16,31 +18,45 @@ import {
   REGISTER_PROMPT_EVENT,
 } from "@/lib/guest-storage";
 
+// Referensi stabil — getSnapshot useSyncExternalStore TIDAK BOLEH balik array baru
+// (bug 7 Nov: infinite re-render React #185, lihat guest-quota.tsx).
+const NO_TICKERS: string[] = [];
+let cachedTickers: string[] = NO_TICKERS;
+let cachedKey = "";
+function stableGuestWatchlist(): string[] {
+  const tickers = readGuestWatchlist();
+  const key = JSON.stringify(tickers);
+  if (key !== cachedKey) {
+    cachedKey = key;
+    cachedTickers = tickers;
+  }
+  return cachedTickers;
+}
+
 export function useGuestWatchlist() {
   const { status } = useSession();
   const enabled = status === "unauthenticated";
+  const mounted = useHydrated();
 
-  const [tickers, setTickers] = useState<string[]>([]);
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-    if (!enabled) return;
-    setTickers(readGuestWatchlist());
-    const onChange = (e: Event) => {
-      const detail = (e as CustomEvent<string[]>).detail;
-      if (Array.isArray(detail)) setTickers(detail);
-    };
-    window.addEventListener(GUEST_WATCHLIST_EVENT, onChange);
-    return () => window.removeEventListener(GUEST_WATCHLIST_EVENT, onChange);
-  }, [enabled]);
+  const subscribe = useCallback(
+    (onChange: () => void) => {
+      if (!enabled) return () => {};
+      window.addEventListener(GUEST_WATCHLIST_EVENT, onChange);
+      return () => window.removeEventListener(GUEST_WATCHLIST_EVENT, onChange);
+    },
+    [enabled],
+  );
+  const tickers = useSyncExternalStore(
+    subscribe,
+    () => (enabled ? stableGuestWatchlist() : NO_TICKERS),
+    () => NO_TICKERS,
+  );
 
   const toggle = useCallback(
     (ticker: string): { added: boolean } | null => {
       if (!enabled) return null;
       const result = toggleGuestWatchlistTicker(ticker);
       if (result) {
-        setTickers(result.list);
         window.dispatchEvent(new CustomEvent(GUEST_WATCHLIST_EVENT, { detail: result.list }));
         // Moment-of-intent (prd-2026-10-26-01) → ret-qw4 (riset retensi 2026-10-30):
         // sheet registrasi DITUNDA ke simpanan ke-3 — simpanan 1-2 justru momen rayakan,
@@ -62,7 +78,6 @@ export function useGuestWatchlist() {
       if (!enabled) return null;
       const result = addManyGuestWatchlistTickers(batch);
       if (result && result.addedCount > 0) {
-        setTickers(result.list);
         window.dispatchEvent(new CustomEvent(GUEST_WATCHLIST_EVENT, { detail: result.list }));
         // moment-of-intent: preset langsung menghasilkan >=3 simpanan → sheet
         // register boleh muncul (konsisten logika toggle, prd-2026-10-26-01)

@@ -11,7 +11,7 @@
  *  - npx tsx --test tests/swing-backtest.test.ts
  */
 
-import test from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 import { computeSwingStats, type SwingRow } from "../src/domains/stock/swing-backtest.service";
 

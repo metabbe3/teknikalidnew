@@ -1,4 +1,4 @@
-import { test } from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 import { formatDecimalId, formatRupiah } from "../src/lib/format-number";
 

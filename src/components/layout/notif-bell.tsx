@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
+import { useHydrated } from "@/hooks/use-hydrated";
 import { Bell } from "lucide-react";
 
 export type NotifKind = "blast" | "pulse" | "alert" | "uhu";
@@ -151,10 +152,8 @@ export function NotifBell() {
   // block untuk fixed/absolute (panel lama "tumbuh ke atas" & kepotong). Solusi: render
   // panel via portal ke document.body (lolos dari containing block) + hitung posisi
   // desktop dari koordinat tombol lonceng saat ini.
-  const [mounted, setMounted] = useState(false);
+  const mounted = useHydrated();
   const [panelPos, setPanelPos] = useState<{ top: number; right: number } | null>(null);
-
-  useEffect(() => setMounted(true), []);
 
   useEffect(() => {
     if (!open) return;

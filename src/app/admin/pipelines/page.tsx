@@ -22,7 +22,7 @@ import {
   Settings,
   Wifi,
 } from "lucide-react";
-import { timeAgo } from "@/lib/time";
+import { isoDaysAgo, isoToday, timeAgo } from "@/lib/time";
 
 // ---------------------------------------------------------------------------
 // Tab definitions
@@ -549,10 +549,8 @@ function CronJobsTab() {
 function SyncLogsTab() {
   const [syncSubTab, setSyncSubTab] = useState<"eod" | "intraday">("eod");
 
-  const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)
-    .toISOString()
-    .slice(0, 10);
-  const today = new Date().toISOString().slice(0, 10);
+  const thirtyDaysAgo = isoDaysAgo(30);
+  const today = isoToday();
 
   const [from, setFrom] = useState(thirtyDaysAgo);
   const [to, setTo] = useState(today);

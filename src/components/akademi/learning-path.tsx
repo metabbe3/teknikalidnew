@@ -5,12 +5,14 @@
  * "mulai dari mana" dalam 3 detik). Progress = localStorage "✓ Selesai" per artikel.
  */
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useHydrated } from "@/hooks/use-hydrated";
 import Link from "next/link";
 import { LEARNING_TRACKS } from "@/lib/akademi/learning-path";
 import { GraduationCap, ChevronRight, Check } from "lucide-react";
 
 const DONE_KEY = "akademi-done";
+const NO_DONE: string[] = [];
 
 export function readDone(): string[] {
   if (typeof window === "undefined") return [];
@@ -22,11 +24,14 @@ export function readDone(): string[] {
 }
 
 export function LearningPath() {
-  const [done, setDone] = useState<string[]>([]);
-  useEffect(() => setDone(readDone()), []);
+  // Read once on the client, shown only once hydrated: the server markup (0 %) must match the first
+  // client render. readDone is [] where localStorage is missing.
+  const hydrated = useHydrated();
+  const [storedDone, setDone] = useState<string[]>(readDone);
+  const done = hydrated ? storedDone : NO_DONE;
 
   const toggle = (slug: string) => {
-    const next = done.includes(slug) ? done.filter((s) => s !== slug) : [...done, slug];
+    const next = storedDone.includes(slug) ? storedDone.filter((s) => s !== slug) : [...storedDone, slug];
     setDone(next);
     try {
       localStorage.setItem(DONE_KEY, JSON.stringify(next));

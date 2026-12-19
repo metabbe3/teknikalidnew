@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useEffect, useLayoutEffect } from "react";
+import { useState } from "react";
 import { createPortal } from "react-dom";
+import { useHydrated } from "@/hooks/use-hydrated";
 import { IDX_STOCKS } from "@/lib/constants";
 import { STRATEGY_TAGS } from "./constants";
 import { usePlaceOrder } from "@/hooks/use-paper-trading";
@@ -22,14 +23,23 @@ interface TradeModalProps {
   initialSide?: "BUY" | "SELL";
 }
 
+function nameOfTicker(ticker?: string): string {
+  return ticker ? (IDX_STOCKS.find((s) => s.ticker === ticker)?.name ?? "") : "";
+}
+
 export function TradeModal({ onClose, initialTicker, initialSide }: TradeModalProps) {
-  const [mounted, setMounted] = useState(false);
-  useLayoutEffect(() => { setMounted(true); }, []);
+  const mounted = useHydrated();
 
   const [side, setSide] = useState<"BUY" | "SELL">(initialSide ?? "BUY");
   const [orderType, setOrderType] = useState<"MARKET" | "LIMIT" | "STOP">("MARKET");
   const [ticker, setTicker] = useState(initialTicker ?? "");
-  const [tickerName, setTickerName] = useState("");
+  const [tickerName, setTickerName] = useState(() => nameOfTicker(initialTicker));
+  // A new initialTicker resyncs the name (React: adjust state when a prop changes — was an effect).
+  const [prevInitialTicker, setPrevInitialTicker] = useState(initialTicker);
+  if (prevInitialTicker !== initialTicker) {
+    setPrevInitialTicker(initialTicker);
+    if (initialTicker) setTickerName(nameOfTicker(initialTicker));
+  }
   const [search, setSearch] = useState("");
   const [showSearch, setShowSearch] = useState(!initialTicker);
   const [quantity, setQuantity] = useState("");
@@ -41,13 +51,6 @@ export function TradeModal({ onClose, initialTicker, initialSide }: TradeModalPr
 
   const placeOrder = usePlaceOrder();
   const { toast } = useToast();
-
-  useEffect(() => {
-    if (initialTicker) {
-      const stock = IDX_STOCKS.find((s) => s.ticker === initialTicker);
-      setTickerName(stock?.name ?? "");
-    }
-  }, [initialTicker]);
 
   const filteredStocks = IDX_STOCKS.filter(
     (s) =>

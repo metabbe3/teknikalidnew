@@ -1,7 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { tgDeepLink, tgAnonSuffix } from "@/lib/tg-deeplink";
+
+const botStart = (payload: string) => `https://t.me/TeknikalidAgentBot?start=${encodeURIComponent(payload)}`;
+// The identity suffix lives in localStorage: the full link is a snapshot of that store, read once per
+// render after hydration (the suffix does not change during a session, so there is nothing to subscribe to).
+const subscribeToNothing = () => () => {};
 
 /**
  * WatchTelegramButton (PRD prd-2026-11-18-01 AC1): tombol "Pantau via Telegram"
@@ -9,8 +14,7 @@ import { tgDeepLink, tgAnonSuffix } from "@/lib/tg-deeplink";
  * (__a_<12hex> dari localStorage eng_anon) IKUT terkirim; server component
  * tidak bisa baca localStorage makanya href lama inline selalu polos.
  *
- * Hydration-safe: render href dasar (tanpa suffix) saat SSR/first paint,
- * perbarui ke href penuh di efek — tanpa mismatch.
+ * Hydration-safe: render href dasar (tanpa suffix) saat SSR/hydration, lalu href penuh — tanpa mismatch.
  */
 export function WatchTelegramButton({
   ticker,
@@ -29,19 +33,11 @@ export function WatchTelegramButton({
   const baseParam =
     startParam ??
     `${ticker.replace(/\.JK$/, "").toUpperCase()}_JK`;
-  const [href, setHref] = useState(
-    `https://t.me/TeknikalidAgentBot?start=${encodeURIComponent(baseParam)}`
+  const href = useSyncExternalStore(
+    subscribeToNothing,
+    () => (startParam ? botStart(startParam + tgAnonSuffix()) : tgDeepLink([ticker])),
+    () => botStart(baseParam)
   );
-
-  useEffect(() => {
-    setHref(
-      startParam
-        ? `https://t.me/TeknikalidAgentBot?start=${encodeURIComponent(
-            startParam + tgAnonSuffix()
-          )}`
-        : tgDeepLink([ticker])
-    );
-  }, [ticker, startParam]);
 
   return (
     <a

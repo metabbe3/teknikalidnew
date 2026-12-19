@@ -1,9 +1,10 @@
 /**
  * AC2 (prd-2026-10-16-01): unit test window-return math dari fixture —
  * golden_cross @T -> close(T+5) vs close(T) == angka render.
- * Pragmatic node script (no jest infra): node --experimental-strip-types tests/track-record.test.ts
+ * Pragmatic script-style asserts, collected by vitest (`npm test`).
  * (fallback: npx tsx tests/track-record.test.ts)
  */
+import { test } from "vitest";
 import { computeWindowStats, isDirectionWin, rankBestWindow, type SignalRow } from "../src/lib/track-record-math";
 
 let failures = 0;
@@ -74,8 +75,13 @@ assert(rankBestWindow(ranked, 100) === null, "minSample filter: tak ada yang lol
 assert(isDirectionWin("golden_cross", 0.5) && !isDirectionWin("golden_cross", -0.5), "golden: naik=benar");
 assert(isDirectionWin("death_cross", -0.5) && !isDirectionWin("death_cross", 0.5), "death: turun=benar");
 
-if (failures > 0) {
+// Runs under vitest (`npm test`); also runnable standalone: npx tsx tests/track-record.test.ts
+if (typeof process.exit === "function" && failures > 0 && !(globalThis as { __vitest_worker__?: boolean }).__vitest_worker__) {
   console.error(`\n${failures} assertion(s) failed`);
   process.exit(1);
 }
 console.log("\nAll track-record window math tests passed");
+
+test("track-record-math: all script-style asserts above passed", () => {
+  if (failures > 0) throw new Error(`${failures} assertion(s) failed`);
+});

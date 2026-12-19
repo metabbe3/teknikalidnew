@@ -5,9 +5,9 @@
  * bump kuota harian sekali per ticker/hari + render meter.
  * Dipasang di halaman detail saham (server component parent).
  */
-import { useEffect, useState } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { useSession } from "next-auth/react";
-import { bumpGuestQuota, readGuestQuota, GuestQuotaMeter } from "./guest-quota-meter";
+import { bumpGuestQuota, readGuestQuota, GuestQuotaMeter, subscribeGuestQuota } from "./guest-quota-meter";
 import { getAnonIdSafe } from "@/lib/anon-id-safe";
 
 const SEEN_KEY = "teknikal:guest_quota_seen";
@@ -19,7 +19,12 @@ function today(): string {
 
 export function GuestStockTracker({ ticker }: { ticker: string }) {
   const { status } = useSession();
-  const [views, setViews] = useState<number | null>(null);
+  // the daily quota is a store: read after the bump below through its subscription (was setState in the effect)
+  const views = useSyncExternalStore(
+    subscribeGuestQuota,
+    () => (status === "unauthenticated" ? readGuestQuota().count : null),
+    () => null,
+  );
 
   useEffect(() => {
     if (status !== "unauthenticated") return;
@@ -78,7 +83,6 @@ export function GuestStockTracker({ ticker }: { ticker: string }) {
     } catch {
       // ignore private mode
     }
-    setViews(readGuestQuota().count);
   }, [status, ticker]);
 
   return views !== null ? <GuestQuotaMeter stockViews={views} /> : null;

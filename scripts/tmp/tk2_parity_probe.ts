@@ -11,7 +11,7 @@ import pg from "pg";
 import { PrismaPg } from "@prisma/adapter-pg";
 const prisma = new PrismaClient({ adapter: new PrismaPg(new pg.Pool({ connectionString: url, max: 4 })) });
 
-let queries = { old: 0, new: 0 };
+const queries = { old: 0, new: 0 };
 
 async function main() {
   const stock = await prisma.stock.findUnique({ where: { ticker: "BBCA.JK" } });

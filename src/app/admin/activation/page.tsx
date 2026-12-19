@@ -285,7 +285,7 @@ export default async function AdminActivationPage() {
         <ul className="list-disc pl-5 space-y-1">
           <li>
             <strong className="text-gray-700">Hero AI CTA / Block CTA:</strong> Titik masuk
-            pengunjung dari tombol "Tanya AI Saham" di hero atau tombol "Tanya AI tentang emiten ini" di analisis saham.
+            pengunjung dari tombol &quot;Tanya AI Saham&quot; di hero atau tombol &quot;Tanya AI tentang emiten ini&quot; di analisis saham.
           </li>
           <li>
             <strong className="text-gray-700">Buka Chat:</strong> Event saat pengunjung tamu pertama kali membuka widget Uhu chat.

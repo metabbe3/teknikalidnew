@@ -2,6 +2,7 @@ import { communityRepository, serializeAuthor } from "./community.repository";
 import { socialGraphService } from "@/domains/social/social-graph.service";
 import { eventBus } from "@/lib/event-bus";
 import { stockMarketService } from "@/domains/stock/stock-market.service";
+import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { PREDICTION_OUTCOME } from "@/lib/constants";
 import { getAvatarUrl } from "@/lib/avatar";
@@ -780,8 +781,8 @@ export const communityService = {
 
     await prisma.cachedApiCall.upsert({
       where: { cacheKey },
-      create: { cacheKey, data: result as any, expiresAt: new Date(Date.now() + 6 * 60 * 60 * 1000) },
-      update: { data: result as any, expiresAt: new Date(Date.now() + 6 * 60 * 60 * 1000) },
+      create: { cacheKey, data: result as unknown as Prisma.InputJsonValue, expiresAt: new Date(Date.now() + 6 * 60 * 60 * 1000) },
+      update: { data: result as unknown as Prisma.InputJsonValue, expiresAt: new Date(Date.now() + 6 * 60 * 60 * 1000) },
     });
 
     return result;

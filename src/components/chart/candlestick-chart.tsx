@@ -13,6 +13,7 @@ import {
   ColorType,
 } from "lightweight-charts";
 import { formatPrice, formatVolume } from "@/lib/utils";
+import { clampTooltipLeft } from "@/lib/chart-tooltip";
 
 interface CandleData {
   date: string | number;
@@ -130,6 +131,7 @@ export function CandlestickChart({
   const containerRef = useRef<HTMLDivElement>(null);
   const stateRef = useRef<ChartState | null>(null);
   const [tooltip, setTooltip] = useState<TooltipData | null>(null);
+  const [containerWidth, setContainerWidth] = useState<number | null>(null);
   const dataMapRef = useRef<Map<string, CandleData>>(new Map());
   const compareMapRef = useRef<Map<string, number>>(new Map());
 
@@ -377,6 +379,7 @@ export function CandlestickChart({
       for (const entry of entries) {
         const { width, height } = entry.contentRect;
         chart.applyOptions({ width, height });
+        setContainerWidth(width); // tooltip clamping reads this from state, never the ref during render
       }
     });
     observer.observe(containerRef.current);
@@ -605,7 +608,7 @@ export function CandlestickChart({
         <div
           className="absolute pointer-events-none z-10 bg-gray-900/95 text-white rounded-lg px-3 py-2 text-[11px] font-mono leading-relaxed shadow-lg backdrop-blur-sm border border-gray-700/50"
           style={{
-            left: Math.min(tooltip.x + 12, (containerRef.current?.clientWidth ?? 400) - 200),
+            left: clampTooltipLeft(tooltip.x, containerWidth),
             top: Math.max(tooltip.y - 80, 8),
           }}
         >

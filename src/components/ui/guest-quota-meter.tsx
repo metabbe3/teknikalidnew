@@ -6,9 +6,9 @@
  * anon gak punya session server). SSR-safe: render null sampai mounted.
  * Logged-in user tidak pernah melihat ini.
  */
-import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import { AlertTriangle, Eye } from "lucide-react";
+import { useHydrated } from "@/hooks/use-hydrated";
 
 const QUOTA_KEY = "teknikal:guest_quota";
 // product-audit-2026-10-29 QW5: sinkron dengan guest-pass.ts GUEST_DAILY_FREE 5 → 25
@@ -40,11 +40,21 @@ export function readGuestQuota(): QuotaState {
   return { date: today(), count: 0 };
 }
 
+// Readers subscribe so a bump in one component reaches every meter at once
+const quotaListeners = new Set<() => void>();
+export function subscribeGuestQuota(listener: () => void): () => void {
+  quotaListeners.add(listener);
+  return () => {
+    quotaListeners.delete(listener);
+  };
+}
+
 export function bumpGuestQuota(): QuotaState {
   const s = readGuestQuota();
   s.count += 1;
   try {
     localStorage.setItem(QUOTA_KEY, JSON.stringify(s));
+    for (const listener of quotaListeners) listener();
   } catch {
     // ignore
   }
@@ -53,9 +63,7 @@ export function bumpGuestQuota(): QuotaState {
 
 export function GuestQuotaMeter({ stockViews }: { stockViews: number }) {
   const { status } = useSession();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => setMounted(true), []);
+  const mounted = useHydrated();
 
   if (!mounted || status === "authenticated" || status === "loading") return null;
 

@@ -1,3 +1,4 @@
+import { snapshotAgeDays } from "@/lib/time";
 import Link from "next/link";
 import { weeklySignalService } from "@/domains/stock/weekly-signal.service";
 
@@ -31,7 +32,7 @@ export async function WeeklySignalWidget() {
   // simpler, conservative in the safe direction (7 calendar days ≥ 5 business days
   // only when no holidays; a long weekend can make 7 calendar = 4 business, so we
   // occasionally keep the "minggu ini" label slightly longer than strictly allowed).
-  const ageDays = Math.floor((Date.now() - snapshotDate.getTime()) / 86_400_000);
+  const ageDays = snapshotAgeDays(snapshotDate);
   const stale = ageDays > 7;
 
   return (

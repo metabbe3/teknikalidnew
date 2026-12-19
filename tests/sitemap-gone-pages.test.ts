@@ -1,4 +1,4 @@
-import { test } from "node:test";
+import { test } from "vitest"; // was node:test on main (T-022); T-034 runs the unit suites with vitest
 import assert from "node:assert/strict";
 
 // T-022 (2026-12-19): /akademi/tanya/[slug] route was removed (2d1eaac2), but the

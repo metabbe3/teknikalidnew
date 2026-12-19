@@ -243,7 +243,7 @@ export default async function ProfilePage({
     rsi14: number | null;
     macdSignal: string | null;
   }> = [];
-  let sectorBreakdown: Record<string, number> = {};
+  const sectorBreakdown: Record<string, number> = {};
 
   if (user.portfolioPublic || isOwner) {
     const holdings = await prisma.portfolioHolding.findMany({

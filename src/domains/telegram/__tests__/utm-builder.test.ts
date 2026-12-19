@@ -1,4 +1,4 @@
-import { describe, it } from "node:test";
+import { describe, it } from "vitest";
 import assert from "node:assert/strict";
 import { tgWebUrl as mjsTgWebUrl } from "../../../../scripts/telegram-bot/utm.mjs";
 import {

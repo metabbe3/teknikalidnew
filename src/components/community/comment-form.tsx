@@ -29,7 +29,10 @@ export function CommentForm({
   const [mentionQuery, setMentionQuery] = useState("");
   const [mentionOpen, setMentionOpen] = useState(false);
   const [mentionIndex, setMentionIndex] = useState(0);
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  // DOM node held in state (callback ref) so event handlers never read a ref —
+  // react-hooks/refs: refs must not be read from render-scoped closures (T-034).
+  // The two <textarea> branches are mutually exclusive, so the last mounted node wins, same as the old shared ref.
+  const [textareaEl, setTextareaEl] = useState<HTMLTextAreaElement | null>(null);
   const mentionRef = useRef<HTMLDivElement>(null);
   const createComment = useCreateComment();
   const { users: mentionUsers, isLoading: mentionLoading } = useMentionSearch(mentionQuery);
@@ -45,8 +48,7 @@ export function CommentForm({
   }, []);
 
   const selectMention = useCallback(
-    (user: MentionUser) => {
-      const textarea = textareaRef.current;
+    (user: MentionUser, textarea: HTMLTextAreaElement | null) => {
       if (!textarea) return;
       const cursorPos = textarea.selectionStart;
       const textBeforeCursor = content.slice(0, cursorPos);
@@ -90,8 +92,8 @@ export function CommentForm({
 
   const insertEmoji = useCallback(
     (emoji: string) => {
-      const textarea = textareaRef.current;
-      if (!textarea) return;
+      if (!textareaEl) return;
+      const textarea = textareaEl;
       const start = textarea.selectionStart;
       const end = textarea.selectionEnd;
       const newContent = content.slice(0, start) + emoji + content.slice(end);
@@ -103,7 +105,7 @@ export function CommentForm({
         textarea.focus();
       });
     },
-    [content]
+    [content, textareaEl]
   );
 
   const handleKeyDown = useCallback(
@@ -119,7 +121,7 @@ export function CommentForm({
           return;
         } else if (e.key === "Enter" && !e.shiftKey) {
           e.preventDefault();
-          selectMention(mentionUsers[mentionIndex]);
+          selectMention(mentionUsers[mentionIndex], textareaEl);
           return;
         } else if (e.key === "Escape") {
           setMentionOpen(false);
@@ -127,7 +129,7 @@ export function CommentForm({
         }
       }
     },
-    [mentionOpen, mentionUsers, mentionIndex, selectMention]
+    [mentionOpen, mentionUsers, mentionIndex, selectMention, textareaEl]
   );
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -170,7 +172,7 @@ export function CommentForm({
                 <button
                   key={user.id}
                   type="button"
-                  onClick={() => selectMention(user)}
+                  onClick={() => selectMention(user, textareaEl)}
                   onMouseEnter={() => setMentionIndex(i)}
                   className={`w-full text-left px-3 py-2 flex items-center gap-2.5 transition-colors ${
                     i === mentionIndex ? "bg-bg-hover" : "hover:bg-bg-hover"
@@ -200,7 +202,7 @@ export function CommentForm({
                 <button
                   key={user.id}
                   type="button"
-                  onClick={() => selectMention(user)}
+                  onClick={() => selectMention(user, textareaEl)}
                   onMouseEnter={() => setMentionIndex(i)}
                   className={`w-full text-left px-3 py-2 flex items-center gap-2.5 transition-colors ${
                     i === mentionIndex ? "bg-bg-hover" : "hover:bg-bg-hover"
@@ -257,7 +259,7 @@ export function CommentForm({
       <form onSubmit={handleSubmit} className="flex items-start gap-2 mt-2">
         <div className="relative flex-1">
           <textarea
-            ref={textareaRef}
+            ref={setTextareaEl}
             value={content}
             onChange={handleChange}
             onKeyDown={handleKeyDown}
@@ -301,7 +303,7 @@ export function CommentForm({
         )}
         <div className="flex-1 relative">
           <textarea
-            ref={textareaRef}
+            ref={setTextareaEl}
             value={content}
             onChange={handleChange}
             onKeyDown={handleKeyDown}

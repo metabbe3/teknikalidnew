@@ -53,9 +53,11 @@ export default function TickerManagerPage() {
 
   const summary = data?.summary;
 
+  const tickers = data?.tickers;
+
   const filtered = useMemo(() => {
-    if (!data?.tickers) return [];
-    let rows = data.tickers;
+    if (!tickers) return [];
+    let rows = tickers;
     if (tab === "active") rows = rows.filter((t) => t.isActive);
     if (tab === "inactive") rows = rows.filter((t) => !t.isActive);
     const q = search.toLowerCase();
@@ -66,7 +68,7 @@ export default function TickerManagerPage() {
         t.name.toLowerCase().includes(q) ||
         t.sector.toLowerCase().includes(q),
     );
-  }, [data?.tickers, tab, search]);
+  }, [tickers, tab, search]);
 
   async function toggleActive(ticker: string, currentActive: boolean) {
     if (currentActive) {

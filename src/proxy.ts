@@ -339,7 +339,7 @@ export async function proxy(request: NextRequest) {
       stockPageViolations.set(ip, entry);
       // OWNER 16 Okt: eskalasi blokir CGNAT 1 jam DIMATIKAN (82% BlockedIp ternyata
       // manusia CGNAT). Soft-limit window 1 menit saja; tanpa block otomatis.
-      let retryMs = RATE_WINDOW; // soft-limit: tunggu window 1 menit ini berakhir
+      const retryMs = RATE_WINDOW; // soft-limit: tunggu window 1 menit ini berakhir
       return accessLimitedResponse(request, 429, retryMs);
     }
   }

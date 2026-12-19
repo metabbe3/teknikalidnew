@@ -1,4 +1,5 @@
 import Midtrans from "midtrans-client";
+import { createHash } from "node:crypto";
 
 const isProduction = process.env.MIDTRANS_IS_PRODUCTION === "true";
 
@@ -55,10 +56,8 @@ export function verifySignature(
   serverKey: string,
   signatureKey: string
 ): boolean {
-  const crypto = require("crypto");
   const input = orderId + statusCode + grossAmount + serverKey;
-  const hash = crypto
-    .createHash("sha512")
+  const hash = createHash("sha512")
     .update(input)
     .digest("hex");
   return hash === signatureKey;
@@ -130,7 +129,9 @@ export interface SnapWindow {
 }
 
 declare global {
-  interface Window extends SnapWindow {}
+  interface Window {
+    snap: SnapWindow["snap"];
+  }
 }
 
 // Plan definitions for premium features

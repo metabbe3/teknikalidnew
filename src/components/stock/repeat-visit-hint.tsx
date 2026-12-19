@@ -10,7 +10,7 @@
  * Hilang otomatis 8 detik / saat diklik / selamanya setelah diklik (flag dismissed).
  * Gayanya = micro-feedback pasif (👍/👎 verdict), bukan modal.
  */
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { useSession } from "next-auth/react";
 import { readGuestWatchlist } from "@/lib/guest-storage";
 
@@ -26,37 +26,64 @@ function safeSet(key: string, val: string) {
   try { window.localStorage.setItem(key, val); } catch { /* private mode */ }
 }
 
+// The per-ticker visit counter is an external store (localStorage): the effect below only writes it;
+// the hint is derived from the count during render (was a show flag set in the effect).
+const VISITS_EVENT = "teknikal:visits-changed";
+const visitListeners = new Set<() => void>();
+function subscribeVisits(onChange: () => void) {
+  visitListeners.add(onChange);
+  window.addEventListener(VISITS_EVENT, onChange);
+  return () => {
+    visitListeners.delete(onChange);
+    window.removeEventListener(VISITS_EVENT, onChange);
+  };
+}
+function readVisits(ticker: string): number {
+  const n = Number(safeGet(VISITS_KEY(ticker)) ?? "0");
+  return Number.isFinite(n) ? n : 0;
+}
+function inWatchlist(ticker: string): boolean {
+  try {
+    return readGuestWatchlist().includes(ticker);
+  } catch {
+    return false; // storage bermasalah → diam
+  }
+}
+function dismissedBefore(ticker: string): boolean {
+  return !!safeGet(DISMISS_KEY(ticker));
+}
+
 export function RepeatVisitHint({ ticker }: { ticker: string }) {
   const { status } = useSession();
-  const [show, setShow] = useState(false);
+  const isGuest = status === "unauthenticated";
+  const visits = useSyncExternalStore(subscribeVisits, () => readVisits(ticker), () => 0);
+  const [dismissedNow, setDismissedNow] = useState<string | null>(null); // clicked this mount, per ticker
+  const [dwelled, setDwelled] = useState<string | null>(null); // ret-qw8: first visit, stayed >= 45 s
 
+  // Count the visit (an unauthenticated reader who does not watch the ticker yet and never dismissed it).
   useEffect(() => {
-    if (status !== "unauthenticated") return;
-    // Sudah di watchlist → tidak perlu nudge
-    try {
-      if (readGuestWatchlist().includes(ticker)) return;
-    } catch { /* storage bermasalah → diam */ }
-    if (safeGet(DISMISS_KEY(ticker))) return;
+    if (!isGuest) return;
+    if (inWatchlist(ticker)) return; // Sudah di watchlist → tidak perlu nudge
+    if (dismissedBefore(ticker)) return;
+    safeSet(VISITS_KEY(ticker), String(readVisits(ticker) + 1));
+    for (const listener of visitListeners) listener();
+  }, [ticker, isGuest]);
 
-    const raw = safeGet(VISITS_KEY(ticker));
-    const n = Number(raw || "0") + 1;
-    if (!Number.isFinite(n)) return;
-    safeSet(VISITS_KEY(ticker), String(n));
-
-    if (n >= TRIGGER_AT) {
-      setShow(true);
-      return; // tanpa auto-hide (ret-qw8): jangan lenyap saat user sedang serius membaca
-    }
-    // ret-qw8: kunjungan pertama — tampil hanya jika user betah >=45 detik
-    const t = window.setTimeout(() => setShow(true), DWELL_MS);
+  // ret-qw8: kunjungan pertama — tampil hanya jika user betah >=45 detik
+  useEffect(() => {
+    if (!isGuest || visits !== 1 || inWatchlist(ticker) || dismissedBefore(ticker)) return;
+    const t = window.setTimeout(() => setDwelled(ticker), DWELL_MS);
     return () => window.clearTimeout(t);
-  }, [ticker, status]);
+  }, [ticker, isGuest, visits]);
 
+  const eligible = isGuest && dismissedNow !== ticker && !inWatchlist(ticker) && !dismissedBefore(ticker);
+  // tanpa auto-hide (ret-qw8): jangan lenyap saat user sedang serius membaca
+  const show = eligible && (visits >= TRIGGER_AT || dwelled === ticker);
   if (!show) return null;
 
   const handleStar = () => {
     safeSet(DISMISS_KEY(ticker), "1");
-    setShow(false);
+    setDismissedNow(ticker);
     // ret-qw8: 1-ketuk langsung simpan — bukan scroll ke tombol lain
     const btn = document.querySelector<HTMLElement>(
       'button[aria-label*="Pantau ' + ticker + '"]',

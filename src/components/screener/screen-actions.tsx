@@ -3,11 +3,12 @@
 /**
  * ScreenActions — Copy Link Hasil Screener + Simpan preset ini (guest, localStorage).
  * Retention Loop v1 — PRD idea-2026-10-09-1, AC1 + AC2.
- * SSR-safe: semua state render hanya setelah mounted (useEffect), 0 hydration mismatch.
+ * SSR-safe: semua state render hanya setelah hydration (useHydrated), 0 hydration mismatch.
  */
 import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import { useSavedScreens } from "@/hooks/use-saved-screens";
+import { useHydrated } from "@/hooks/use-hydrated";
 
 function LinkIcon() {
   return (
@@ -35,7 +36,7 @@ export function ScreenActions({ currentUrl, shareQuery, saveLabel }: { currentUr
   const isGuest = !session?.user;
   const { save, screens } = useSavedScreens();
 
-  const [mounted, setMounted] = useState(false);
+  const mounted = useHydrated();
   const [toast, setToast] = useState<string | null>(null);
   const [justSaved, setJustSaved] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -44,19 +45,10 @@ export function ScreenActions({ currentUrl, shareQuery, saveLabel }: { currentUr
 
   // currentUrl dipakai next-param register; shareQuery = query param screener utk disimpan/dibagikan
   useEffect(() => {
-    setMounted(true);
-  }, []);
-  useEffect(() => {
     if (!toast) return;
     const t = setTimeout(() => setToast(null), 2400);
     return () => clearTimeout(t);
   }, [toast]);
-
-  useEffect(() => {
-    if (!mounted || !isGuest) return;
-    const qs = shareQuery.startsWith("?") ? shareQuery.slice(1) : shareQuery;
-    setJustSaved(screens.some((s) => s.queryString === qs));
-  }, [mounted, isGuest, shareQuery, screens]);
 
   const handleCopy = async () => {
     const url = `${window.location.origin}/stocks?${shareQuery}`;

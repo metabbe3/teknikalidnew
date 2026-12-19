@@ -6,6 +6,7 @@ import { MessageCircle, X } from "lucide-react";
 import { stripJk } from "@/lib/utils";
 import { tgDeepLink } from "@/lib/tg-deeplink";
 import { signalBadge } from "@/lib/seo/signal-badge";
+import { useHydrated } from "@/hooks/use-hydrated";
 
 const DISMISSED_KEY = "bouncer_hook_dismissed";
 const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
@@ -48,14 +49,12 @@ export function BouncerHook({
   isAuthed = false,
 }: BouncerHookProps) {
   const { status } = useSession();
-  const [mounted, setMounted] = useState(false);
-  const [dismissed, setDismissed] = useState(true);
+  const mounted = useHydrated();
+  // read once on the client: checkIsDismissed() is false where localStorage is missing (server)
+  const [dismissed, setDismissed] = useState(() => checkIsDismissed());
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    setMounted(true);
-    setDismissed(checkIsDismissed());
-
     let raf = 0;
     const onScroll = () => {
       cancelAnimationFrame(raf);

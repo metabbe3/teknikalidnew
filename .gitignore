@@ -79,3 +79,6 @@ docs/agent-org/*.bak-*
 
 # verify tool: local database + screenshots (never committed)
 .verify/
+
+# esbuild bundle of the custom server: the Docker builder stage rebuilds it (Dockerfile:22), so a local build must not bring it back
+dist/
