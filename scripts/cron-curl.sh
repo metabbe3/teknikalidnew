@@ -2,10 +2,14 @@
 # TeknikalID — Retry wrapper for cron curl jobs
 # Usage: cron-curl.sh <url> [method]
 # Retries up to 3 times with 10s delay to handle Docker startup race condition
-
+# CRON_SECRET comes from the environment (export it before calling); it is never stored in this repo.
+# Without it the script exits 2 before any request is made.
 URL="$1"
 METHOD="${2:-GET}"
-CRON_SECRET="FZlv5mT6Sgz7mRPJI4nKMG2ITm3UCTN"
+if [ -z "${CRON_SECRET:-}" ]; then
+  echo "[$(date '+%Y-%m-%d %H:%M:%S')] FAILED: CRON_SECRET is not set; nothing was sent" >&2
+  exit 2
+fi
 MAX_RETRIES=3
 RETRY_DELAY=10
 

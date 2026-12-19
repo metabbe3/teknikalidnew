@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-const ADMIN_SECRET = process.env.ADMIN_SECRET ?? "9e1df42e99104d3e529b55d00a5af09c";
+const ADMIN_SECRET = process.env.ADMIN_SECRET ?? "ci-only-admin-fixture-not-prod"; // a test fixture, never a real secret (T-004)
 
 test.describe("Admin Auth", () => {
   test("unauthenticated /admin returns 404", async ({ page }) => {

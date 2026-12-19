@@ -6,8 +6,9 @@
     <string>com.teknikalid.agent-worker</string>
     <key>ProgramArguments</key>
     <array>
-        <string>/bin/bash</string>
-        <string>/Users/nicholasandriansurjadi/run-agent-worker.sh</string>
+        <string>/bin/sh</string>
+        <string>-c</string>
+        <string>. /Users/nicholasandriansurjadi/.config/teknikalid/cron.env &amp;&amp; [ -n "${DATABASE_URL:-}" ] &amp;&amp; exec /bin/bash /Users/nicholasandriansurjadi/run-agent-worker.sh</string>
     </array>
     <key>RunAtLoad</key>
     <true/>

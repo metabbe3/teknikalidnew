@@ -6,13 +6,9 @@
 	<string>com.teknikalid.eod-sync</string>
 	<key>ProgramArguments</key>
 	<array>
-		<string>/usr/bin/curl</string>
-		<string>-sf</string>
-		<string>-X</string>
-		<string>GET</string>
-		<string>-H</string>
-		<string>Authorization: Bearer 7oeU08oT1N0aXViLT1IxYMA02BLSdbeY</string>
-		<string>https://teknikal.id/api/cron/sync-eod</string>
+		<string>/bin/sh</string>
+		<string>-c</string>
+		<string>. /Users/nicholasandriansurjadi/.config/teknikalid/cron.env &amp;&amp; [ -n "${CRON_SECRET:-}" ] &amp;&amp; exec /usr/bin/curl -sf -X GET -H "Authorization: Bearer $CRON_SECRET" https://teknikal.id/api/cron/sync-eod</string>
 	</array>
 	<key>StandardErrorPath</key>
 	<string>/Users/nicholasandriansurjadi/Documents/teknikalidnew/logs/eod-sync.log</string>

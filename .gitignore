@@ -76,3 +76,6 @@ docs/agent-org/*.bak-*
 
 # Heimdall tool state
 .heimdall/
+
+# verify tool: local database + screenshots (never committed)
+.verify/

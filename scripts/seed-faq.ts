@@ -2,7 +2,7 @@
  * Seed script: Generate initial FAQ content from the curated topic catalog.
  *
  * Usage:
- *   DATABASE_URL="postgresql://teknikalid:5gaWHFzdeG7P3jG8SS0zhgNqytGPN0@localhost:5433/teknikalid" npx tsx scripts/seed-faq.ts
+ *   DATABASE_URL="postgresql://teknikalid:<password>@localhost:5433/teknikalid" npx tsx scripts/seed-faq.ts
  */
 import { faqService } from "../src/domains/faq/faq.service";
 import { runScript } from "./lib/run";
