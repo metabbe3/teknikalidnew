@@ -206,30 +206,40 @@ export interface DailyAnalysisModel {
   volumeFact: string;
 }
 
-/**
- * Data and facts for the block. null — and one throttled log — when a query fails or times
- * out, or the data is missing or stale. Kept apart from the JSX so the component has no
- * try/catch around rendering (react-hooks/error-boundaries): rendering errors were never
- * caught by it anyway; only the loading errors were, and still are.
- */
-export async function loadDailyAnalysisModel(ticker: string): Promise<DailyAnalysisModel | null> {
-  try {
-    const clean = stripJk(ticker).toUpperCase();
-    const canonicalTicker = `${clean}.JK`;
-    const rawTicker = ticker.toUpperCase();
+type IndicatorRow = {
+  date: Date;
+  signalScore: number | null;
+  signalLabel: string | null;
+  rsi14: number | null;
+  smaCrossSignal: string | null;
+  emaCrossSignal: string | null;
+  isGorengan: boolean | null;
+};
 
-    // 1. StockIndicator terbaru untuk ticker (latest + prev = take 2)
-    const indicatorsPromise = prisma.$queryRaw<
-      {
-        date: Date;
-        signalScore: number | null;
-        signalLabel: string | null;
-        rsi14: number | null;
-        smaCrossSignal: string | null;
-        emaCrossSignal: string | null;
-        isGorengan: boolean | null;
-      }[]
-    >(Prisma.sql`
+type PriceRow = {
+  date: Date;
+  close: number | null;
+  prevClose: number | null;
+  volume: number | null;
+};
+
+/** The three spellings the Stock table may hold for one ticker: canonical, raw, bare. */
+function tickerVariants(ticker: string): {
+  clean: string;
+  canonicalTicker: string;
+  rawTicker: string;
+} {
+  const clean = stripJk(ticker).toUpperCase();
+  return { clean, canonicalTicker: `${clean}.JK`, rawTicker: ticker.toUpperCase() };
+}
+
+/** 1. Latest StockIndicator rows for the ticker (latest + prev = take 2); null on error or timeout. */
+async function fetchLatestIndicators(
+  canonicalTicker: string,
+  rawTicker: string,
+  clean: string,
+): Promise<IndicatorRow[] | null> {
+  const rows = prisma.$queryRaw<IndicatorRow[]>(Prisma.sql`
       SELECT
         si.date,
         si."signalScore"::float8 AS "signalScore",
@@ -245,28 +255,16 @@ export async function loadDailyAnalysisModel(ticker: string): Promise<DailyAnaly
       ORDER BY si.date DESC
       LIMIT 2
     `);
+  return withTimeoutGuard(rows, 3000, clean);
+}
 
-    const indicators = await withTimeoutGuard(indicatorsPromise, 3000, clean);
-    const indicator = indicators?.[0] ?? null;
-    const prevIndicator = indicators?.[1] ?? null;
-    if (!indicator) return null;
-
-    // Stale check > 5 hari (silent null, bukan skeleton)
-    const now = new Date();
-    const indDate = new Date(indicator.date);
-    if (isNaN(indDate.getTime())) return null;
-    const ageDays = (now.getTime() - indDate.getTime()) / (1000 * 60 * 60 * 24);
-    if (ageDays > 5) return null;
-
-    // 2. Perubahan harga terakhir (LAG window StockPrice) + volume vs avgVol20 (N minimal = 21 baris)
-    const priceRowsPromise = prisma.$queryRaw<
-      {
-        date: Date;
-        close: number | null;
-        prevClose: number | null;
-        volume: number | null;
-      }[]
-    >(Prisma.sql`
+/** 2. The last 21 StockPrice sessions (LAG window StockPrice); null on error or timeout. */
+async function fetchRecentPrices(
+  canonicalTicker: string,
+  rawTicker: string,
+  clean: string,
+): Promise<PriceRow[] | null> {
+  const rows = prisma.$queryRaw<PriceRow[]>(Prisma.sql`
       WITH recent AS (
         SELECT
           p.date,
@@ -285,33 +283,132 @@ export async function loadDailyAnalysisModel(ticker: string): Promise<DailyAnaly
       )
       SELECT * FROM recent ORDER BY date DESC
     `);
+  return withTimeoutGuard(rows, 3000, clean);
+}
 
-    const priceRows = await withTimeoutGuard(priceRowsPromise, 3000, clean);
+/** Over 5 days old, or an unparsable date: stale is silent (null, no skeleton, no log). */
+function isStaleIndicator(date: Date, now: Date): boolean {
+  const indDate = new Date(date);
+  if (isNaN(indDate.getTime())) return true;
+  const ageDays = (now.getTime() - indDate.getTime()) / (1000 * 60 * 60 * 24);
+  return ageDays > 5;
+}
+
+/**
+ * Latest close vs the session before it, and the latest volume vs the mean of the up to
+ * 20 sessions before it (N minimal = 21 rows). No guard here on purpose: a malformed row
+ * throws, and the loader's catch turns that into null plus one throttled log.
+ */
+function computePriceFacts(priceRows: PriceRow[]): {
+  latestPrice: PriceRow | null;
+  avgVol20: number | null;
+  priceChangePct: number | null;
+  volumeRatio: number | null;
+} {
+  const latestPrice = priceRows[0] ?? null;
+  let avgVol20: number | null = null;
+  if (priceRows.length > 1) {
+    const prevSessions = priceRows.slice(1, 21);
+    const sum = prevSessions.reduce((acc, row) => acc + (row.volume ?? 0), 0);
+    avgVol20 = sum / prevSessions.length;
+  }
+
+  let priceChangePct: number | null = null;
+  if (
+    latestPrice?.close != null &&
+    latestPrice?.prevClose != null &&
+    latestPrice.prevClose > 0
+  ) {
+    priceChangePct =
+      ((latestPrice.close - latestPrice.prevClose) / latestPrice.prevClose) * 100;
+  }
+
+  let volumeRatio: number | null = null;
+  if (latestPrice?.volume != null && avgVol20 != null && avgVol20 > 0) {
+    volumeRatio = latestPrice.volume / avgVol20;
+  }
+
+  return { latestPrice, avgVol20, priceChangePct, volumeRatio };
+}
+
+/** Tailwind class for the score: bullish above +0.15, bearish below −0.15, else neutral. */
+function scoreColorClass(scoreNum: number | null): string {
+  if (scoreNum == null) return "text-text-secondary font-semibold";
+  if (scoreNum > 0.15) return "text-bullish font-semibold";
+  if (scoreNum < -0.15) return "text-bearish font-semibold";
+  return "text-text-secondary font-semibold";
+}
+
+/** Fact 1: the signal score as the block prints it (sign, decimal comma, label, colour). */
+function formatScore(indicator: VerdictIndicatorInput): {
+  scoreFormatted: string;
+  labelText: string;
+  scoreColor: string;
+} {
+  const scoreNum = indicator.signalScore != null ? Number(indicator.signalScore) : null;
+  const scoreFormatted =
+    scoreNum != null
+      ? `${scoreNum >= 0 ? "+" : ""}${scoreNum.toFixed(2).replace(".", ",")}`
+      : "—";
+  return {
+    scoreFormatted,
+    labelText: signalLabelId(indicator.signalLabel),
+    scoreColor: scoreColorClass(scoreNum),
+  };
+}
+
+/** Fact 2: the most recent moving-average cross (SMA first), or the neutral line. */
+function buildCrossFact(indicator: VerdictIndicatorInput): string {
+  if (indicator.smaCrossSignal === "golden_cross") {
+    return "Terbentuk Golden Cross (SMA 50 memotong ke atas SMA 200) — indikasi tren jangka menengah menguat";
+  }
+  if (indicator.smaCrossSignal === "death_cross") {
+    return "Terbentuk Death Cross (SMA 50 memotong ke bawah SMA 200) — indikasi tren jangka menengah melemah";
+  }
+  if (indicator.emaCrossSignal === "bullish") {
+    return "EMA 12 melintas ke atas EMA 26 — momentum jangka pendek menguat";
+  }
+  if (indicator.emaCrossSignal === "bearish") {
+    return "EMA 12 melintas ke bawah EMA 26 — momentum jangka pendek melemah";
+  }
+  return "Posisi moving average netral tanpa sinyal cross baru";
+}
+
+/** Fact 3: the latest volume against the 20-session mean. */
+function buildVolumeFact(latestPrice: PriceRow | null, avgVol20: number | null): string {
+  if (latestPrice?.volume == null) return "Data volume perdagangan belum tersedia";
+  const volStr = formatVolume(latestPrice.volume);
+  if (avgVol20 === null || !(avgVol20 > 0)) return `${volStr} lembar`;
+  const ratio = latestPrice.volume / avgVol20;
+  const ratioStr = ratio.toFixed(1).replace(".", ",");
+  if (ratio >= 1.2) {
+    return `${volStr} (${ratioStr}x di atas rata-rata 20 sesi — minat transaksi tinggi)`;
+  }
+  if (ratio <= 0.8) {
+    return `${volStr} (${ratioStr}x di bawah rata-rata 20 sesi — perdagangan relatif sepi)`;
+  }
+  return `${volStr} (${ratioStr}x rata-rata 20 sesi — volume normal)`;
+}
+
+/**
+ * Data and facts for the block. null — and one throttled log — when a query fails or times
+ * out, or the data is missing or stale. Kept apart from the JSX so the component has no
+ * try/catch around rendering (react-hooks/error-boundaries): rendering errors were never
+ * caught by it anyway; only the loading errors were, and still are.
+ */
+export async function loadDailyAnalysisModel(ticker: string): Promise<DailyAnalysisModel | null> {
+  try {
+    const { clean, canonicalTicker, rawTicker } = tickerVariants(ticker);
+
+    const indicators = await fetchLatestIndicators(canonicalTicker, rawTicker, clean);
+    const indicator = indicators?.[0] ?? null;
+    const prevIndicator = indicators?.[1] ?? null;
+    if (!indicator) return null;
+    if (isStaleIndicator(indicator.date, new Date())) return null;
+
+    const priceRows = await fetchRecentPrices(canonicalTicker, rawTicker, clean);
     if (!priceRows) return null;
-
-    const latestPrice = priceRows[0] ?? null;
-    let avgVol20: number | null = null;
-    if (priceRows.length > 1) {
-      const prevSessions = priceRows.slice(1, 21);
-      const sum = prevSessions.reduce((acc, row) => acc + (row.volume ?? 0), 0);
-      avgVol20 = sum / prevSessions.length;
-    }
-
-    // Hitung volumeRatio & priceChangePct untuk deteksi anomali
-    let priceChangePct: number | null = null;
-    if (
-      latestPrice?.close != null &&
-      latestPrice?.prevClose != null &&
-      latestPrice.prevClose > 0
-    ) {
-      priceChangePct =
-        ((latestPrice.close - latestPrice.prevClose) / latestPrice.prevClose) * 100;
-    }
-
-    let volumeRatio: number | null = null;
-    if (latestPrice?.volume != null && avgVol20 != null && avgVol20 > 0) {
-      volumeRatio = latestPrice.volume / avgVol20;
-    }
+    const { latestPrice, avgVol20, priceChangePct, volumeRatio } = computePriceFacts(priceRows);
 
     const anomalies = detectAnomalies({
       ticker: clean,
@@ -325,54 +422,9 @@ export async function loadDailyAnalysisModel(ticker: string): Promise<DailyAnaly
     const verdictLine = buildVerdictLine(indicator);
     if (!verdictLine) return null;
 
-    // Fakta 1: Skor sinyal
-    const scoreNum =
-      indicator.signalScore != null ? Number(indicator.signalScore) : null;
-    const scoreFormatted =
-      scoreNum != null
-        ? `${scoreNum >= 0 ? "+" : ""}${scoreNum.toFixed(2).replace(".", ",")}`
-        : "—";
-    const labelText = signalLabelId(indicator.signalLabel);
-    const scoreColor =
-      scoreNum != null
-        ? scoreNum > 0.15
-          ? "text-bullish font-semibold"
-          : scoreNum < -0.15
-            ? "text-bearish font-semibold"
-            : "text-text-secondary font-semibold"
-        : "text-text-secondary font-semibold";
-
-    // Fakta 2: Cross terbaru
-    let crossFact = "Posisi moving average netral tanpa sinyal cross baru";
-    if (indicator.smaCrossSignal === "golden_cross") {
-      crossFact = "Terbentuk Golden Cross (SMA 50 memotong ke atas SMA 200) — indikasi tren jangka menengah menguat";
-    } else if (indicator.smaCrossSignal === "death_cross") {
-      crossFact = "Terbentuk Death Cross (SMA 50 memotong ke bawah SMA 200) — indikasi tren jangka menengah melemah";
-    } else if (indicator.emaCrossSignal === "bullish") {
-      crossFact = "EMA 12 melintas ke atas EMA 26 — momentum jangka pendek menguat";
-    } else if (indicator.emaCrossSignal === "bearish") {
-      crossFact = "EMA 12 melintas ke bawah EMA 26 — momentum jangka pendek melemah";
-    }
-
-    // Fakta 3: Volume vs rata-rata
-    let volumeFact = "Data volume perdagangan belum tersedia";
-    if (latestPrice?.volume != null) {
-      const volStr = formatVolume(latestPrice.volume);
-      if (avgVol20 != null && avgVol20 > 0) {
-        const ratio = latestPrice.volume / avgVol20;
-        const ratioStr = ratio.toFixed(1).replace(".", ",");
-        if (ratio >= 1.2) {
-          volumeFact = `${volStr} (${ratioStr}x di atas rata-rata 20 sesi — minat transaksi tinggi)`;
-        } else if (ratio <= 0.8) {
-          volumeFact = `${volStr} (${ratioStr}x di bawah rata-rata 20 sesi — perdagangan relatif sepi)`;
-        } else {
-          volumeFact = `${volStr} (${ratioStr}x rata-rata 20 sesi — volume normal)`;
-        }
-      } else {
-        volumeFact = `${volStr} lembar`;
-      }
-    }
-
+    const { scoreFormatted, labelText, scoreColor } = formatScore(indicator);
+    const crossFact = buildCrossFact(indicator);
+    const volumeFact = buildVolumeFact(latestPrice, avgVol20);
     const asOf = formatAsOfDate(indicator.date);
 
     const faqJsonLd = buildFaqJsonLd({
