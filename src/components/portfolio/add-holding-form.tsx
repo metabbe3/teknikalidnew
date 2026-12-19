@@ -14,9 +14,12 @@ interface AddHoldingFormProps {
 
 export function AddHoldingForm({ open, onClose, prefillTicker }: AddHoldingFormProps) {
   if (!open) return null;
-  // A fresh form for every opening: React resets the fields because the key changes (was an effect
-  // that reset each field whenever the form opened). The panel is only mounted while open.
-  return <AddHoldingPanel onClose={onClose} prefillTicker={prefillTicker} />;
+  // A fresh form for every opening and for every other prefill ticker: the panel is mounted only
+  // while open and its key changes with the ticker, so React remounts it and the fields start
+  // empty (was an effect that reset each field when the form opened or the prefill changed).
+  return (
+    <AddHoldingPanel key={prefillTicker ?? ""} onClose={onClose} prefillTicker={prefillTicker} />
+  );
 }
 
 function AddHoldingPanel({ onClose, prefillTicker }: { onClose: () => void; prefillTicker?: string }) {

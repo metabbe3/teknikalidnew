@@ -120,6 +120,15 @@ describe("AddHoldingForm", () => {
     expect(screen.getByText(bbc.ticker.replace(".JK", ""))).toBeTruthy();
   });
 
+  it("another ticker while the form is open starts a fresh form (the old effect reset on a new prefill)", () => {
+    const tlkm = IDX_STOCKS.find((s) => s.ticker === "TLKM.JK")!;
+    const { rerender } = render(<AddHoldingForm open onClose={() => {}} prefillTicker="BBCA.JK" />);
+    fireEvent.change(screen.getByPlaceholderText("9500"), { target: { value: "9100" } });
+    rerender(<AddHoldingForm open onClose={() => {}} prefillTicker="TLKM.JK" />);
+    expect((screen.getByPlaceholderText("9500") as HTMLInputElement).value).toBe("");
+    expect(screen.getByText(tlkm.ticker.replace(".JK", ""))).toBeTruthy();
+  });
+
   it("without a prefill the search step shows", () => {
     render(<AddHoldingForm open onClose={() => {}} />);
     expect(screen.getByPlaceholderText("Cari saham... (misal: BBCA, Bank Central)")).toBeTruthy();
