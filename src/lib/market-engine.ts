@@ -82,6 +82,8 @@ export const marketEngine = {
   },
 
   /** Top movers: n gainer teratas & n loser terbawah (worst-first).
+   * Hanya perubahan bertanda sesuai: saham 0,00% tidak masuk loser (T-007) —
+   * daftar boleh lebih pendek dari n saat kurang dari n saham turun/naik.
    * excludeOverlap=true → losers tidak tumpang tindih gainers (jalur snapshot
    * harian: pool likuid kecil); default false (jalur laporan mingguan). */
   movers<T extends { ticker: string; changePercent: number }>(
@@ -89,11 +91,12 @@ export const marketEngine = {
     n: number,
     opts?: { excludeOverlap?: boolean },
   ): { gainers: T[]; losers: T[] } {
-    const gainers = [...rows].sort((a, b) => b.changePercent - a.changePercent).slice(0, n);
+    const gainers = rows.filter((r) => r.changePercent > 0).sort((a, b) => b.changePercent - a.changePercent).slice(0, n);
+    const falling = rows.filter((r) => r.changePercent < 0);
     const pool = opts?.excludeOverlap
-      ? rows.filter((r) => !gainers.some((g) => g.ticker === r.ticker))
-      : rows;
-    const losers = [...pool].sort((a, b) => a.changePercent - b.changePercent).slice(0, n);
+      ? falling.filter((r) => !gainers.some((g) => g.ticker === r.ticker))
+      : falling;
+    const losers = pool.sort((a, b) => a.changePercent - b.changePercent).slice(0, n);
     return { gainers, losers };
   },
 
