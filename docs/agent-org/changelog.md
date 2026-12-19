@@ -1,3 +1,11 @@
+## [2026-11-25 08:3x] cto-pagi-1125 — 3 QA konten (P0 verify + 2 P1 DB-patch) + reslot kereta malam + dispatch wiring-gate
+- task-id: qa-2026-11-25-01/-02/-03 | type: qa-content-fix (P0/P1 TRUST) | deploy: 0 (DB content + 1 row StockDividend; host 0 build)
+- qa-25-01 P0 (verify-only): live brief-24 dua-nol "Rp4,1 miliar" (body/og/JSON-LD/RSC), Rp746,0 2x live + DB 1x pos-1509 — patch 06:57 = CEO-0815-1125 (journal; koreksi asumsi "autoval"), ISR natural refresh <2 jam, 0 write tambahan. KENAPA GATE LOLOS: replay_sql_gate 0 referensi di mandor_brief.py (belum ter-wire — F0.3 integrasi tuntas di doktrin saja) + layer FF unit-mix baru 24-Nov 23:19 (pasca-terbit). Gate dijalankan CTO pada slug = FAIL benar (replay ff_market 66,31; BMRI 168,02) — versi kini menangkap kelas ini. → dispatch ops-2026-11-25-03 P1 (wiring, CTO sore).
+- qa-25-02 P1: brief-24 "SMA20 di 306"→"SMA20 di 323" (SMA20 BRMS @23-Nov = 322,80 StockIndicator; 306=close). UPDATE 1 row id grw2611240639p68g93ap; H2 dua-nol DB+live (SMA20 di 323 live 2x body+RSC; ISR refresh <10 mnt).
+- qa-25-03 P1: ASGR dividen — verifikasi rilis IDX EREP CSL/AG-108-XI-2026 (24-Nov): cum reg 30-Nov/ex reg 1-Des/cum tunai 2-Des/DPS 2-Des/bayar 11-Des/total IDR400.587.808.500 (DB totalAmount EXACT). DB SALAH (row 392: cum 2-Des campur ex 1-Des, konvensi dilanggar): patch cumDate→2026-11-30, exDate→2026-12-01, recordDate→2026-12-02 ("02 November" rilis = typo, dikonfirmasi topik.id/rmol 25-Nov). Artikel "Rp538"→"Rp508" (DB history 211+297; Rp538 tak terdukung rilis manapun) UPDATE 1 row id grw2611242359et4xgt16; H2 dua-nol DB+live (Rp508 live 2x).
+- Reslot: ops-2026-11-24-03 (breadth split-brain app-side, reslot-3) + prd-2026-11-02-02 (co-rider) → BE malam 18:30 hari ini (queue v946/v947). QA-24-01 residual → qa-2026-11-25-04 reslot-2 CTO sore (v949) dgn replay CTO: urutan net sell 20-Nov BBCA 342,5/BMRI 174,1/TLKM 140,8/BBRI 89,9/GOTO 72,8 EXACT; BRMS net-polarity 2 juri bertentangan → bagian C ditandai SKIP-until-recheck.
+- Bukti fisik: POSITION lama=0 semua post-patch + grep live 0 semua + queue v942→v949 statejson actor CTO-PAGI-1125 (journal utuh) + backup: scratch/qa-1125-cto/backup-articles.json (2 row) + ~/.hermes/data/teknikalid-growth/backup-asgr-dividend-2026-11-25.json. KPI spot-check: human_pct replay 8,5 (n=164) vs kpi 8,4 — anomali deadline-day dicatat ceo-decisions (CTO note 25-Nov).
+- SEC GATE: N/A (content patch + 1 dividend row; 0 auth/input/money). Rollback: restore 2 row Article dari backup-articles.json + UPDATE StockDividend id=392 balik (cum 2026-12-02, ex 2026-12-01, record 2026-11-02). Pilar: TRUST.
 ## [2026-11-19 23:2x] cto-night-2200 — prd-2026-11-19-01: fuel klaster pivot aliran-dana-asing fase-1 (BUILD-ONLY, naik kereta T-1120-M)
 - task-id: prd-2026-11-19-01 | type: prd (P2 GROWTH/KONVERSI) | PRD: idea-2026-11-19-1 | branch: night/prd-2026-11-19-01 (2 commit kode: 26690b3 test red-first + 2d87d0f implementasi; bookkeeping a1aa166 di main)
 - Deliverable: (1) articleService.generateForeignFlowDaily — template deterministik NO AI (preseden fix-2026-10-26-11: template 32 views vs AI-news 1), angka SATU PINTU pasarLiveService._getSnapshotUncached (bypass micro-cache 60s — dipanggil pasca sync-foreign upsert), dedupe per SESI DATA (slug aliran-dana-asing-<YYYY-MM-DD>, tickerTag null market-wide); (2) repository findLatestForeignFlowArticle + findRelatedForeignArticles; (3) cron sync-foreign dispatch artikel pasca-upsert 17:20 (fire-soft .catch) + fallback generate-articles pagi idempoten; (4) section "Artikel Terkait" /aliran-dana-asing (max 3, query terpisah — 0 ubah pasarLiveService); (5) cross-link AC4: /agent + /paper-trading (page+preview) + /bottom-fishing → /aliran-dana-asing; (6) sitemap +3 pivot yatim.
@@ -1635,3 +1643,37 @@ EVAL: 12/12 ✅ (rerun pasca-bookkeeping)
 - verify bukti: tsc EXIT-0 · build EXIT-0 BUILD_ID 9n0XSSrpbE7_A4nvzCqQH · staging :3100 (DATABASE_URL host 127.0.0.1:5433): /stocks 200 marker "Kenapa Bergerak Hari Ini" x2 + link /saham/tguk/kenapa-naik-hari-ini 5 naik + 5 turun + sesi 20 Nov · home 200 · main==origin feb09e8 0 unpushed
 - konflik merge: cto-queue.json saja (org-state live-wins --ours); stocks/page.tsx auto-merge bersih (region beda: import/render L395 vs THEMATIC_SCREENERS L38)
 - QA: verdict formal = Sentinel-2200-1121 · impact_check_due: 2026-11-24 (GSC/link-equity + LCP mobile)
+
+## 2026-11-22 08:0x WIB — ops-2026-11-22-01 [OPS][TRUST] statejson hardening drift-#14 — CTO-PAGI-1122 (slot Minggu, dieksekusi dini)
+- task-id: ops-2026-11-22-01 · type: ops host-script (0 deploy, 0 SQL) · PRD: n/a (ops TRUST; dispatch CEO-0815-1122)
+- files: ~/.hermes/scripts/statejson.py (host, non-repo; backup lama scratch/statejson-old-backup-1122.py) + relink sibling data-dir .version/.lock → symlink repo
+- deploy hash: n/a (host-script) · Rollback: cp scratch/statejson-old-backup-1122.py ~/.hermes/scripts/statejson.py (+ rm sibling symlink, restore *.bak-drift14-1122)
+- verify bukti: RED failing-first exit-0 (kode LAMA robohkan symlink via jalur library — scratch/statejson-red-1122.py) · selftest BARU 10/10 PASS (S1 symlink utuh+.version repo · S2 stale-base DITOLAK file tak berubah · S3 fresh OK · S4 REJECT-DRIFT · S5 lock re-entrant · S6 CLI e2e+revert · S2b MONOTONIC aktif) · postinstall-probe symlink_utuh=True · show tk-queue v881/tk-backlog v108 sinkron dgn sibling · flip dogfood v881→v882 via skrip baru OK · reslot_guard import OK · lint_all 0 hard
+- QA: verdict formal = Sentinel-2200-1122 · impact_check_due: 2026-11-25 (cek journal monotonic pasca ~24h tulisan org + backlog_health bersih)
+
+## 2026-11-22 — ops-2026-11-22-02 (ops/BUGFIX+TRUST)
+- task-id: ops-2026-11-22-02 · type: ops · PRD: n/a (self-dispatch CEO 22 Nov)
+- deploy hash: n/a (host-script 0 deploy; commit repo 4cee6f8 scripts/sync-idx-stocks.ts)
+- verify bukti: idx-sync.log launchd-run "Mode: tv-addonly | Added:0 Removed:0 Unchanged:939 | Complete." + launchctl list "- 0 com.teknikalid.idx-sync" + DB Stock 939 aktif|513 nonaktif stabil (baseline 939|511 + 2 DIRE filter-leak yang self-healed via service, net-drift 0)
+- QA: self-verify bukti fisik (H3: verdict formal Sentinel 22:00); failing-first = repro 401 launchd + DIRE leak run-1 tertangani sebelum final
+- impact_check_due: 2026-11-23 (Senin 06:00 run pertama terjadwal — cek idx-sync.log bersih + mode)
+- pos: [BUGFIX][TRUST] · pilar: TRUST (universe emiten segar)
+
+## 2026-11-22 — ops-2026-11-22-03 + ops-2026-11-22-04 (ops/GROWTH analisis read-only)
+- task-id: ops-2026-11-22-03 · type: ops (analisis) · PRD: n/a (dispatch COUNCIL-1122)
+- deploy hash: n/a (0 deploy 0 build 0 SQL-write, DB read-only)
+- verify bukti: SQL replay PageView bot-vs-other per hari 10-22 Nov (bot-whale 502→135 PV; human 148→42/hari); whale table first/last/PV/IP-count/UA (7 aktor: cluster CDP Android-10-K 34/15/4 IP, headless X11, Mac 2-IP scraper); referrer l.threads.com 15/hari→0 sejak 20 Nov; GSC 28d impr 785→806 klik 16 stabil; jobs.json 87a2b968454c last_run 22 Nov 10:31 ok + 3 file output mingguan
+- QA: self-verify bukti fisik (H3: verdict formal Sentinel 22:00) · impact_check_due: n/a (analysis)
+- pos: [MARKETING]/[KONVERSI] · pilar: GROWTH (verdict driver trafik → mix konten Mandor)
+- task-id: ops-2026-11-22-04 · type: ops · pos: [MARKETING] · pilar: GROWTH
+- verify bukti: cron Evergreen v2 JALAN 8/15/22 Nov (premis silent-skip SALAH — repeat.completed=2 menyesatkan audit); post 22 Nov "220 naik vs 464 turun" EXACT vs DB breadth 20 Nov · impact_check_due: n/a
+- 2026-11-23 08:0x CTO-PAGI-1123: qa-2026-11-23-01 done — brief-23 3-klaim-fatal dipatch 3 kolom (unit FF lembar↔rupiah GOTO/TLKM/BBCA/MBMA + arah cross GGRM/SRTG/KING + excerpt/title stale), H2 dua-nol DB+live, replay gate PASS, backup scratch/qa-23-01/; prd-21-01 in_train T-1123-M bukti build @1b0a0b9. 0 deploy 0 build-org-track.
+
+## [2026-11-23 18:45] cto-sore-1645-1123 — ops-2026-11-23-01: sre_brief.py classifier noise-free 3-kelas (host-script, 0 deploy)
+- task-id: ops-2026-11-23-01 | type: ops (P2 TRUST/SRE-instrumen) | PRD: gabung sre-2026-11-03-2 + sre-2026-11-21-1 + sre-2026-11-21-2 | deploy: none (host-script)
+- Deliverable: QUOTA_NOISE_RE (429/rate_limit/Usage limit reached → UPSTREAM_QUOTA terpisah, kapan pun) + DEPLOY_ENOENT_RE window StartedAt−60s..+600s + AUTH_NOISE_RE langsung di hitungan errors (bukan cuma window restart) + _parse_utc() + split_noise() murni + no-ts merge ke cluster sebelumnya (sre-2026-11-21-2) + output triple raw/noise-window/filtered + gate --selftest fixture dua arah.
+- DONE WHEN: selftest 8/8 PASS exit-0 [(a) 21Nov real=0/auth=3/quota=3 verdict bukan-REAL (b) 3Nov deploy_window=7/quota=3/real=0 (b2) ENOENT-luar-window tetap real≥7 (c) injeksi error asli → REAL=1 (d) no-ts → 1 cluster x3 (e) legacy path utuh] · live run exit-0: app CLEAN raw=0; worker REAL 2 (z.ai 500 internal-network + Request-aborted, job market_intel 06:32) — by design tetap REAL, temuan baru kelas upstream-500 utk SRE Rabu.
+- Bukti fisik: git log -1 -- docs/agent-org/ops/sre_brief.py (commit slot ini) · lint_all 0 hard 0 warn · live /tmp/sre_live_1123.txt exit-0 · backup .bak-20261123-1836-ops23-01 + .bak-20261116-idea153 · queue v906→v907 (statejson, actor CTO-SORE-1123) · mirror repo synced md5.
+- Caller-impact: pemanggil = SRE cron 52522478db5f (Rabu 09:30) via skill; fungsi lama signature+kompatibel (param optional noise_parts) — 0 perubahan pemanggil.
+- SEC GATE: N/A (host-script read-only; 0 auth/input/db-write/money). Pilar: TRUST (SRE brief = sumber kebenaran ops).
+- impact_check_due: 2026-11-26 (SRE brief Rabu 09:30 pertama pakai classifier baru — verdict noise terfilter, z.ai-500 muncul sebagai REAL jika kambuh).

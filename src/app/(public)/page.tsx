@@ -23,12 +23,13 @@ import { PersonalizedGreeting } from "@/components/home/personalized-greeting";
 import { articleRepository } from "@/domains/article/article.repository";
 import { SnapshotCard, type SnapshotCardData } from "@/components/berita/snapshot-card";
 import { DailyBriefHero } from "@/components/berita/daily-brief-hero";
-import { DailyBriefStrip } from "@/components/home/daily-brief-strip";
+import { ReturnTomorrowCta } from "@/components/return-tomorrow-cta";
 import { AgentKopiBanner } from "@/components/telegram/agent-kopi-banner";
 import { GuestSellModal } from "@/components/telegram/guest-sell-modal";
 import { MarketBreathStrip } from "@/components/ui/market-breath-strip";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Zap } from "lucide-react";
+import { AdsenseScript } from "@/components/ads/adsense-script";
 
 const HeroSearch = dynamicImport(
   () => import("@/components/home/hero-search").then((m) => ({ default: m.HeroSearch })),
@@ -168,19 +169,25 @@ export default async function HomePage() {
   const currentUser = await authService.getCurrentUser();
 
   // Fast cached calls only — hero renders immediately
-  const [overview, marketInfo, ihsgPrices, homeBrief, oversoldCount] = await Promise.all([
+  const [overview, marketInfo, ihsgPrices, homeBrief, oversoldCount, akademiGuides] = await Promise.all([
     stockMarketService.getMarketOverview(),
     stockMarketService.getMarketStatusForPage(),
     prisma.stock.findUnique({ where: { ticker: "^JKSE" } })
       .then((stock) => stock ? prisma.stockPrice.findMany({ where: { stockId: stock.id }, orderBy: { date: "desc" }, take: 2 }) : null)
       .catch(() => null),
-    // Latest daily brief — 1-click editorial surface for anonymous visitors
-    // (flow landing→berita→artikel was 2 clicks + required knowing the nav).
-    articleRepository.findLatestDailyBrief().catch(() => null),
+    // Latest daily brief — prefer market-wide NEWS, falling back to latest listed brief/snapshot so hero never goes stale.
+    articleRepository.findLatestFeaturedMarketBrief().catch(() => null),
     // Extreme-session badge (ceo-idea 17 Okt): oversold breadth count, same
     // criteria as /saham-oversold (RSI<30, non-gorengan, active equities).
     // code-audit-tk-1: SATU PINTU marketSnapshotService (dulu inline duplikat).
     marketSnapshotService.getOversoldCount(),
+    // Surface top educational Akademi guides directly on homepage (de-orphan 80+ editorial articles)
+    prisma.article.findMany({
+      where: { status: "PUBLISHED", articleType: "EDUCATIONAL" },
+      orderBy: { publishedAt: "desc" },
+      take: 4,
+      select: { slug: true, title: true, excerpt: true, tags: true },
+    }).catch(() => [] as Array<{ slug: string; title: string; excerpt: string | null; tags: string[] }>),
   ]);
 
   // Cross-sell agent (owner 6 Nov sore): pengguna login TANPA langganan agent
@@ -303,6 +310,7 @@ export default async function HomePage() {
 
   return (
     <div className="fade-in">
+      <AdsenseScript />
       {/* ── Editorial masthead hero ── */}
       <section className="relative overflow-hidden border-b border-border bg-bg-card">
         <div
@@ -338,9 +346,8 @@ export default async function HomePage() {
             {/* Owner 24 Okt: cari saham langsung dari homepage — hemat 1 step ke /stocks */}
             <div className="mt-7">
               <HeroSearch />
-              {/* Owner 24 Okt: tombol AI — cari saham sesuai kriteria bahasa manusia */}
               <p className="mt-2.5 text-xs text-text-tertiary">
-                Belum tahu cari apa?{" "}
+                Cari emiten BEI (BBCA, BBRI, TLKM), saring lewat Screener, atau pelajari indikator di Akademi.
               </p>
             </div>
 
@@ -358,17 +365,18 @@ export default async function HomePage() {
               >
                 Coba Screener
               </Link>
-              <a
-                href="https://t.me/TeknikalidAgentBot?start=kopi_homehero"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 text-text-primary/80 px-4 py-3 rounded-xl font-medium hover:text-[#229ED9] transition-colors"
+              <Link
+                href="/akademi"
+                className="inline-flex items-center gap-2 bg-bg-primary text-text-primary border border-border px-5 py-3 rounded-xl font-semibold hover:border-accent/40 transition-colors press-scale"
               >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="text-[#229ED9]">
-                  <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z" />
-                </svg>
-                Ikuti Channel Telegram
-              </a>
+                Belajar di Akademi
+              </Link>
+              <Link
+                href="/aliran-dana-asing"
+                className="inline-flex items-center gap-2 text-text-primary/80 px-4 py-3 rounded-xl font-medium hover:text-accent transition-colors"
+              >
+                Aliran Dana Asing →
+              </Link>
             </div>
           </div>
 
@@ -399,10 +407,10 @@ export default async function HomePage() {
                 <DailyBriefHero brief={homeBrief} variant="compact" />
               </div>
             )}
-            {/* Pasar 1 kalimat + chips Q&A (owner 27 Okt) — client fetch /api/brief/daily, fallback diam */}
-            <div className="mt-5">
-              <DailyBriefStrip />
-            </div>
+
+            {/* prd-2026-11-21-01 AC2: follow-up SSR utk landing panas one-visit
+                (/ 20 first-seen 7d) — janji nilai konkret "besok", bukan clickbait */}
+            <ReturnTomorrowCta variant="home" />
             {heroCards.length > 0 && (
               <div className="mt-6 grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 lg:hidden">
                 {heroCards.map((c) => (
@@ -496,6 +504,49 @@ export default async function HomePage() {
             </div>
           </div>
         </details>
+
+        {/* Akademi Edukasi — surface flagship educational articles directly on homepage */}
+        {akademiGuides.length > 0 && (
+          <section className="space-y-5" aria-label="Panduan Akademi TeknikalID">
+            <SectionHeading
+              title="Panduan &amp; Edukasi Saham Terbaru"
+              action={
+                <Link
+                  href="/akademi"
+                  className="text-xs font-semibold text-accent hover:underline"
+                >
+                  Lihat semua panduan Akademi →
+                </Link>
+              }
+            />
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {akademiGuides.map((guide) => (
+                <Link
+                  key={guide.slug}
+                  href={`/akademi/${guide.slug}`}
+                  className="group rounded-xl border border-border bg-bg-card p-5 hover:depth-shadow-hover transition-all flex flex-col justify-between"
+                >
+                  <div>
+                    <span className="inline-block text-[10px] font-semibold uppercase tracking-wider text-accent bg-accent/10 px-2 py-0.5 rounded-full mb-2.5">
+                      {guide.tags[0] ?? "Edukasi"}
+                    </span>
+                    <h3 className="text-sm font-bold text-text-primary group-hover:text-accent transition-colors line-clamp-2 leading-snug">
+                      {guide.title}
+                    </h3>
+                    {guide.excerpt && (
+                      <p className="mt-2 text-xs text-text-secondary line-clamp-3 leading-relaxed">
+                        {guide.excerpt}
+                      </p>
+                    )}
+                  </div>
+                  <span className="mt-4 text-xs font-semibold text-accent group-hover:underline">
+                    Baca panduan →
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* Platform Features — folded details */}
         <PlatformFeatures />

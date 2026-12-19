@@ -41,18 +41,9 @@ export async function POST(request: NextRequest) {
         };
       }
 
-      // 1. Dispatch gen_snapshots (daily snapshot for all tickers)
-      const isSnapshotRunning = await agentHubRepository.hasRunningJob("gen_snapshots" as AgentType);
-      if (isSnapshotRunning) {
-        skipped.push("gen_snapshots: already running");
-      } else {
-        const job = await agentHubService.createJob({
-          agentType: "gen_snapshots" as AgentType,
-          payload: {},
-          priority: 3,
-        });
-        dispatched.push(`gen_snapshots: ${job.id}`);
-      }
+      // 1. gen_snapshots DISABLED — legacy /berita/saham-* pages 308-redirect to /stocks/*
+      //    and are excluded from sitemaps and /berita archive.
+      skipped.push("gen_snapshots: disabled (legacy 308-redirected snapshots)");
 
       // 2. gen_trending_news DISABLED — AI news articles drove ~1 external view vs 32 for
       //    the free DAILY_SNAPSHOT templates (see analytics audit). AgentConfig.isEnabled

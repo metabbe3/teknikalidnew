@@ -2363,7 +2363,7 @@
     {
       "id": "sre-2026-11-03-2",
       "date": "2026-11-03",
-      "status": "approved",
+      "status": "dispatched_ops",
       "source": "sre",
       "title": "sre_brief.py classifier: 429 rate_limit upstream (Z.ai 5h-window) dilabel 'REAL ERROR — investigasi' padahal kuota eksternal; + ENOENT preview-props di jendela deploy dilabel real — tambah pattern known-benign ke classifier",
       "data": {
@@ -2622,7 +2622,7 @@
     },
     {
       "id": "idea-2026-11-08-1",
-      "status": "dispatched",
+      "status": "monitor",
       "source": "cto-idle",
       "priority": "P2",
       "north_star": "STICKY+GROWTH (Council 8 Nov prioritas #2: returning>=8% + weekend)",
@@ -2651,7 +2651,9 @@
       "prd_note": "PRD Product Agent 9 Nov 10:3x WIB — riset SQL read-only DB + state/posted.json + ig-post-log.txt + agent-bus/decisions. Koreksi data entry asli (bug TZ + atribusi artikel) dicatat di data_evidence; hipotesis direvisi dari jumlah-artikel ke distribusi-malam. CEO verdict APPROVE 07:05 hari ini (P2, lane Business/Mandor, freeze-safe — konten/penjadwalan bukan fitur produk). Jalur eksekusi: Content ops (Mandor); engineering hanya bila butuh cron weekend = ops ringan.",
       "insight": "CEO 11 Nov: konten lane Business (bukan kereta engineering) — eksekusi pertama Sabtu 14 Nov 18:00-20:00 slot weekend.",
       "dispatched_at": "2026-11-14",
-      "execution_note": "CEO 14 Nov: WEEK-1 DIMULAI MALAM INI Sabtu 14 Nov. Executor malam: Sosmed Content Brain 18:05 + directive Mandor (ceo-decisions 14 Nov). Target: >=1 artikel analisis WEB format rekap-reflektif (BUKAN news-flash) publish 18:00-20:00 WIB + push sosmed utm_campaign=weekend-w1; Minggu 15 Nov sama. Verdict go/no-go 29 Nov."
+      "execution_note": "CEO 14 Nov: WEEK-1 DIMULAI MALAM INI Sabtu 14 Nov. Executor malam: Sosmed Content Brain 18:05 + directive Mandor (ceo-decisions 14 Nov). Target: >=1 artikel analisis WEB format rekap-reflektif (BUKAN news-flash) publish 18:00-20:00 WIB + push sosmed utm_campaign=weekend-w1; Minggu 15 Nov sama. Verdict go/no-go 29 Nov.",
+      "note": " | VERDICT COUNCIL 22 Nov: CONVERT-TO-MONITOR — eksperimen 2 weekend (14-15 & 21-22 Nov) SELESAI, hipotesis TIDAK terkonfirmasi: Sabtu 21 Nov 42v vs target >=100/hari, konten listicle-industri hadir tapi 2v. Weekend tetap dilayani mesin otomatis + rekap mingguan Sabtu; TANPA slot manual tambahan. Monitor: weekend views di retro mingguan.",
+      "status_at": "2026-11-22"
     },
     {
       "id": "mandate-2026-11-07-01",
@@ -2725,7 +2727,7 @@
       "date": "2026-11-10",
       "type": "idea",
       "priority": "P2",
-      "status": "dispatched",
+      "status": "superseded",
       "source": "CEO mandate 10 Nov (North-Star-Review 9 Nov rekomendasi #3)",
       "north_star": "GROWTH (funnel register buta -> terukur)",
       "title": "MANDAT Product Agent (Kamis 10:15): REGISTER FUNNEL VISIBILITY — 6/7 register minggu lalu datang TANPA pageview terlacak (langsung OAuth); guest_quota banner 176 click/7d tak terhubung ke register",
@@ -2733,14 +2735,16 @@
       "first_step": "Product Agent Kamis: riset + PRD only jika lolos lensa freeze (tracking=boleh). Riset harus keluarkan: angka baseline funnel register OAuth-direct + proposal skema event + target konversi.",
       "DONE-WHEN": "Riset tertulis di entry ini: (1) baseline register 14d per-source (banner/direct/OAuth-path) terukur; (2) skema event register_step didefinisikan; (3) verdict PRD lanjut / stop.",
       "research_brief": "RESEARCHER 10 Nov 2026 (riset web eksternal): VERDICT: BUILD (riset-attribusi dulu sesuai DONE-WHEN, bukan langsung build event). Problem '6/7 register tanpa pageview terlacak' = pola attribution-loss PASCA-OAUTH yang terdokumentasi luas: redirect OAuth membuang referrer & query param sehingga sesi jatuh ke direct/none; fix kanonik = tulis cookie first-touch (landing path + utm + referrer) di page-load PERTAMA sebelum auth redirect, dibaca server-side saat account creation dan dipersist ke user record — cookie survives OAuth round-trips (~30 baris middleware; dev.to/johnbuilds how-to-persist-landing-page-attribution-across-oauth-redirects; pola sama indiehackers/coderlegion Mei 2026). GA4-level: kebanyakan tool analytic menandai sesi OAuth sebagai direct — direct traffic itu 'statement about missing evidence', bukan channel (talivia.com direct-traffic-attribution-saas). BEST PRACTICE: (1) capture first-touch di middleware SEBELUM redirect apa pun (landing path, referrer, utm_*) -> cookie first_touch maxAge panjang (30-90d), BUKAN cuma sesi; (2) tulis field attribution ke User saat signup server-side (bukan client-side post-hoc); (3) event funnel Granular: register_banner_click -> register_start -> register_success dgn source di tiap event — denominator conversion dihitung per people-exposed-to-CTA, bukan total visitors (Oribi 1.6M visitors/56 SaaS: signup rate rata2 4.7% visitors, 66% convert di visit pertama; visitor->trial organik ~3.1-8.5%: oribi.io/benchmark-reports/saas20, firstpagesage.com); (4) OAuth harus tetap kirim first-touch: cookie survives redirect — JANGAN andalkan state/URL param yang hilang; (5) benchmark target: pakai band per-denominator (form completion ~36-50%; visitor->signup freemium median ~5%, p25 2.5% p75 9% convradar/openview) — jangan bandingkan click->register dgn visitor->signup. ANTI-PATTERN: (a) atribusi dari last-pageview saja = buta utk OAuth-direct (persis bug sekarang); (b) survey 'dari mana kamu tahu kami' sebagai pengganti instrumentation; (c) mengejar per-user identity utk guest (privacy/consent overhead) — anon cookie cukup; (d) backfill dugaan utk 6 register lama yang sudah tanpa jejak — mulai dari sekarang, data lama biarkan none. BUKTI: KUAT utk mekanisme attribution-loss + fix cookie (pola standar industri, multi-sumber independen); angka target konversi spesifik teknikal.id tetap dari baseline internal 14d sesuai DONE-WHEN — benchmark eksternal hanya kalibrasi kasar.",
-      "research_note": "PRODUCT AGENT 11 Nov 23:1x (SQL read-only teknikalidnew-db-1): baseline register 14d = 13 (google 10, credentials 3); BLIND (tanpa PageView pra-register via initialAnonId) = 10/13 (77%); first-touch register 14d: no-first-touch 11, chatgpt.com 2; akar = jalur OAuth google TIDAK pernah menulis User.initialAnonId (coverage 3/44 user; auth.ts signIn/createUser tak menyentuh anonId; hanya register/route.ts credentials yang menulis); banner quota click 7d = 163 tak terhubung register. Skema event register_step didefinisikan di PRD. VERDICT PRD: LANJUT -> prd-2026-11-11-01 (spec_ready; gate ACK owner area auth). DONE-WHEN idea terpenuhi."
+      "research_note": "PRODUCT AGENT 11 Nov 23:1x (SQL read-only teknikalidnew-db-1): baseline register 14d = 13 (google 10, credentials 3); BLIND (tanpa PageView pra-register via initialAnonId) = 10/13 (77%); first-touch register 14d: no-first-touch 11, chatgpt.com 2; akar = jalur OAuth google TIDAK pernah menulis User.initialAnonId (coverage 3/44 user; auth.ts signIn/createUser tak menyentuh anonId; hanya register/route.ts credentials yang menulis); banner quota click 7d = 163 tak terhubung register. Skema event register_step didefinisikan di PRD. VERDICT PRD: LANJUT -> prd-2026-11-11-01 (spec_ready; gate ACK owner area auth). DONE-WHEN idea terpenuhi.",
+      "note": " | VERDICT COUNCIL 22 Nov: SUPERSEDE oleh prd-2026-11-11-01 — DONE-WHEN riset TERPENUHI (baseline register 14d=13, 77% blind tanpa PageView pra-register; skema event register_step didefinisikan; verdict PRD-lanjut tertulis). Entry mandat selesai, pekerjaan lanjutan hidup di PRD tersebut.",
+      "status_at": "2026-11-22"
     },
     {
       "id": "idea-2026-11-10-2",
       "date": "2026-11-10",
       "type": "idea",
       "priority": "P2",
-      "status": "dispatched",
+      "status": "done",
       "source": "North-Star-Review 9 Nov rekomendasi #1 (reviewer)",
       "north_star": "STICKY+AI_SEARCH+TRUST (instrumen KPI akurat)",
       "title": "PATCH INSTRUMEN KPI northstar: returning beralih basis IP->anonId (admin exclude via User.initialAnonId) + ai_search_views baca utmSource — host-script teknikalid_northstar_kpi.py ±15 baris, 0 deploy",
@@ -2749,7 +2753,9 @@
       "DONE-WHEN": "kpi.json versi baru: field returning_anonid_pct + ai_search_views_utm 7d; kartu North Star dashboard :8790 pakai angka baru; baseline lama dicatat di entry ini.",
       "research_brief": "RESEARCHER 10 Nov 2026 (riset web eksternal): VERDICT: BUILD (patch instrumen ±15 baris, host-only — arah IP->anonId TEPAT sesuai best practice). Bukti bahwa IP bukan proxy visitor yang valid itu kuat dan multi-dekade: (1) CGNAT — carrier mobile (Telkomsel/XL dkk) menaruh ratusan-ribuan subscriber di belakang satu IP publik: 'unique-visitor counts based on address are compressed on mobile AND inflated on rotating networks, both errors invisible in dashboard' (guarda.net CGNAT explained; blog.cloudflare.com/multi-user-ip-address-detection — Cloudflare pakai distinct user-agents+source ports utk deteksi CGNAT justru KARENA IP tak valid; APNIC blog shared-address). (2) DHCP/rotasi mobile WiFi<->5G = satu orang terhitung 2 visitor (onlinebrandambassadors.com). (3) Akademik: unique-IP DAN unique-cookie sama-sama bias utk unique visitors (ResearchGate 221023597, overestimation study) — anonId first-party bukan lebih buruk, malah lebih stabil dari IP; standar industri (GA4/Plausible) = cookie/client-ID, bukan IP. (4) Pembacaan metric: GA4 returning basis device/browser 'strong behavioral signal, not exact head count' — ganti basis = ubah makna angka, wajib re-baseline (siegemedia.com/research/new-vs-returning-visitors, 18.4B sessions/410 situs). BEST PRACTICE: (1) lanjutkan re-baseline sesuai entry: catat IP-baseline lama BERSAMA angka baru (di kpi.json note / entry) — jangan overwrite diam-diam; (2) exclude admin via User.initialAnonId = tepat (self-traffic guard, konsisten ops-11-10-03); (3) ai_search_views via utmSource = benar: ChatGPT strips referrer utk link eksternal dan menandai utm_source=chatgpt.com, Perplexity kirim referrer/utm_source=perplexity.ai — GA4 regex per-domain (chatgpt.com|perplexity.ai|gemini|copilot...) = pola standar (semrush.com/blog/ai-referral-traffic; strynal.com; generativevisibility.com); (4) pertahankan IP-basis sbg kolom sekunder 1-2 pekan utk smooth transition, lalu retire; (5) dokumentasikan definisi metric baru di north-star.md (apa itu anonId, berapa lama window) — risk utama metric-switch adalah kehilangan comparability, bukan implementasi. ANTI-PATTERN: (a) bandingkan returning IP-4.5% dgn anonId-7.1% sbg 'naik/turun' — beda instrumen, bukan pergerakan; (b) matikan kolom lama sebelum 1 pekan paralel; (c) fingerprinting tambahan (canvas/UA hash) demi presisi — overhead consent + rapuh (UA reduction). BUKTI: KUAT utk premis IP rusak sbg instrumen visitor; angka absolut (4.5/7.1%) tetap klaim internal org — eksternal hanya mendukung arah fix.",
       "research_note": "PRODUCT AGENT 11 Nov 23:1x (SQL read-only): baseline instrumen IP vs anonId — returning_ip_pct resmi 5,7% (kpi.json 11 Nov 07:05) vs returning_anonid_7d riil 17,1% (140 anonId, exclude admin initialAnonId + qa-%); ai_search resmi 0 (referrer ILIKE) vs utmSource chatgpt.com 21 views/15 anon. Konsumen: teknikalid_page.py L296/400/502 -> dashboard :8790. VERDICT PRD: LANJUT -> prd-2026-11-11-02 (spec_ready, slot SRE Rabu 12 Nov 09:30, host-only).",
-      "baseline_instrument_2026_11_11": "IP 5,7% + ai-referrer 0 (kpi.json 11 Nov 07:05) vs riil anonId 17,1% (140 anon) + ai-utm chatgpt.com 21 views — INSTRUMEN BARU LIVE 13 Nov 23:1x (prd-2026-11-11-02 night_ready): kpi.json kini memuat returning_anonid_pct + ai_search_views_utm_7d; field IP/referrer lama tetap sbg baseline komparatif"
+      "baseline_instrument_2026_11_11": "IP 5,7% + ai-referrer 0 (kpi.json 11 Nov 07:05) vs riil anonId 17,1% (140 anon) + ai-utm chatgpt.com 21 views — INSTRUMEN BARU LIVE 13 Nov 23:1x (prd-2026-11-11-02 night_ready): kpi.json kini memuat returning_anonid_pct + ai_search_views_utm_7d; field IP/referrer lama tetap sbg baseline komparatif",
+      "note": " | VERDICT COUNCIL 22 Nov: DONE — instrumen live 13 Nov (prd-2026-11-11-02): kpi.json 22-Nov 07:05 memuat returning_anonid_pct=7,5 + ai-search utm; dashboard North Star pakai angka baru. Baseline lama (IP 5,7 vs anonId 17,1) tercatat di entry.",
+      "status_at": "2026-11-22"
     },
     {
       "id": "adm-2026-11-10-01",
@@ -2792,7 +2798,7 @@
       "id": "ux-2026-11-11-02",
       "title": "[DISPATCH→CTO] Blok retensi artikel (Saham Terkait/Sinyal Terkait/Artikel Terkait) di 73% scroll — tak pernah dilihat user",
       "priority": "P1",
-      "status": "dispatched",
+      "status": "done",
       "source": "ux-audit",
       "pillar": "STICKY+GROWTH",
       "evidence": "CDP 375px 11 Nov: Sinyal Terkait top 5305px/7246 (73%), Artikel Terkait 79%; EngagementEvent 7d: median scroll_max artikel = 23%, 0/11 event mencapai >=73%, 0/11 >=50%; dwell median 15s; cta_click dari /berita/* 14d = 1 klik. Loop baca-berlanjut praktis mati.",
@@ -2849,7 +2855,9 @@
       },
       "research_brief": "RESEARCHER 13 Nov 2026 (riset web eksternal utk PRD prd-2026-11-12-01): VERDICT: BUILD dengan 1 catatan posisi (BP1). PRD Opsi A (RelatedSignals mid-article, modul bawah dipertahankan, tanpa sticky chip) selaras bukti industri. (1) PREMIS 'MODUL 73% TAK TERLIHAT' = KUAT: decay viewership Chartbeat (25M sesi) - puncak viewability sedikit di atas fold (~550px, >80% pembaca), ~50% pembaca berhenti ~1500px; NN/g 2018: 74% waktu perhatian di 2 screenful pertama; Contentsquare DXB 2026 (99 miliar sesi, 6.500 situs): scroll-rate rata-rata 45,2% mobile / 50,5% desktop -> median scroll_max teknikal.id 21% DI BAWAH benchmark; modul di 73-79% halaman praktis di luar jangkauan median pembaca - premis entry terverifikasi lintas industri. (2) LIFT PENEMPATAN = SEDANG: TNW A/B 'read more' in-view +42% CTR related (signifikansi 100%, kasus tunggal); vendor blogs (MediaMind, LeakyPaywall): rekomendasi mid-article di natural break mengungguli bottom-only, 1 link related menaikkan pages/visit ~20% - bukan RCT; target AC4 (>=5 views/14d atau share>=50% scroll naik ke >=30%) tetap acuan internal yang sehat. (3) SEO DUPLIKAT-ANCHOR = KUAT aman: Mueller (SEJ Apr+Jul 2026) membantah teori first-link-priority; >=4 link identik satu halaman = umum & diterima Google, tanpa penalty - klaim AC3 'anchor kembar = SEO neutral' berdiri; catatan Mueller: jangan SEMBUNYIKAN link utk manipulasi anchor (modul tetap visible SSR, sudah di AC3). BEST PRACTICE: (1) SISIPKAN DI AKHIR SEKSI H2 KEDUA (setelah paragraf seksinya, sebelum H2 ketiga), BUKAN persis setelah baris heading - kartu di antara heading dan jawaban pertamanya = posisi buruk terdokumentasi (memutus thread bacaan); jika implementasi membaca 'persis setelah heading', geser 1 blok ke bawah - perbaikan kecil tanpa ubah arsitektur. (2) Pertahankan modul bawah sebagai completion-path; 2 permukaan (mid+bottom) cukup, JANGAN permukaan ketiga (sticky chip ditolak PRD, tepat). (3) Isi kartu relevan-tematik per ticker, bukan artikel-terbaru generik - relevance-driven recs yang mengungguli tag-based. (4) Ukur per-template /berita/* (persen scroll beda makna antar panjang halaman; benchmark silang = units error) - replay SQL per-template di AC4 sudah benar. (5) 0 ticker = tidak render (AC1 sudah benar, empty-state = anti-pattern). ANTI-PATTERN: sticky/interstitial client-JS (trigger scroll>50% hanya dicapai 5,3% event - PRD sudah tolak, benar); menumpuk >2 permukaan rekomendasi per artikel; menilai sukses dari rata-rata scroll lintas halaman; menyembunyikan duplikat anchor demi manipulasi (warning Mueller). SUMBER: chartbeat.com/resources/research/recirculation-by-category-device-loyalty/; blog.chartbeat.com/2013/08/12/scroll-behavior-across-the-web/ (25M sesi); blog.chartbeat.com/2018/06/19/what-we-thought-we-knew-about-mobile-readers/; bigdelta.com/blog/scroll-depth-benchmarks (ringkasan terverifikasi NN/g 2018 & Contentsquare DXB 2026 45,2% mobile); shorthand.com/the-craft/whats-working-content-data-dive/ (54k story: scroll median ~33%); thenextweb.com/news/marketing-the-tnw-way-3-learnings-from-our-ab-tests/ (+42% A/B); searchenginejournal.com/google-says-it-can-handle-multiple-urls-to-the-same-content/571424/; searchenginejournal.com/googles-internal-anchor-text/372827/. BUKTI: SEDANG (premis scroll-behavior & duplikat-anchor = KUAT dari data besar Chartbeat/NN-g/Contentsquare + pernyataan Google; besaran lift penempatan = kasus tunggal/vendor, transfer ke situs IDX belum teruji - validasi via gate AC4 2 minggu seperti PRD).",
       "dispatched_at": "2026-11-14",
-      "train": "T-1114-M"
+      "train": "T-1114-M",
+      "note": " | VERDICT COUNCIL 22 Nov: DONE (bookkeeping sync) — deployed 14 Nov 22:22, queue qa_pass + qa_verified reviewer-0715 (bukti live /berita/analis-pagi-2026-11-13-mpmx Sinyal Terkait=4 EXACT baseline). Entry backlog tertinggal status dispatched.",
+      "status_at": "2026-11-22"
     },
     {
       "id": "sre-2026-11-11-1",
@@ -3074,7 +3082,7 @@
       "date": "2026-11-16",
       "type": "idea",
       "priority": "P2",
-      "status": "spec_ready",
+      "status": "superseded_deployed",
       "source": "product-t3-diagnosa (mandat idea-2026-11-11-1)",
       "pillar": "STICKY+GROWTH",
       "title": "[KONVERSI][STICKY] Jalur T3->T5 putus: 13 klik tombol Pantau-Telegram 6-14 Nov menghasilkan 0 watch baru — deep-link bot tak auto-create watch, user harus ketik ticker manual",
@@ -3234,19 +3242,23 @@
       "date": "2026-11-20",
       "type": "product-mandate",
       "priority": "P1",
-      "status": "idea",
+      "status": "dispatched",
       "source": "CEO-0815-1120 (mandat Product Agent Senin 23 Nov 10:15)",
       "north_star": "STICKY — Weekly Returning Visitor Ratio (metric inti, target >=8% per 25 Nov)",
       "title": "[STICKY] MANDAT CEO: returning anonId rolling-7d JATUH 8,8% -> 6,7% (numerator 17->13, denominator stabil 194) 5 hari sebelum deadline 25-Nov >=8% — diagnose penyebab drop + usulan intervensi FREEZE-SAFE",
       "spec": "MANDAT utk Product Agent Senin 23 Nov 10:15 (riset SQL read-only): (1) identifikasi 13 returning-anon minggu ini vs 17 minggu lalu — 4 anon mana yang hilang, halaman apa yang dulu mereka kunjungi (klaster pivot? screener? berita?); (2) korelasikan dgn perubahan 14-19 Nov (quota-wall v2, t5-habit, fuel-pivot belum deploy); (3) usulan intervensi FREEZE-SAFE saja (konten/alasan-balik/internal-link/tracking — bukan fitur baru) dgn estimasi delta numerator; (4) output: entry insight di file ini + verdict (dispatch konten / HOLD dgn data) — bukan dispatch engineering. Baseline: BO replay 20 Nov 03:00 (13/194=6,7%).",
-      "done_when": "entry insight tertulis di product-backlog.json dgn breakdown anon hilang + 1 usulan intervensi freeze-safe terkuantifikasi (estimasi numerator delta) atau verdict HOLD dgn bukti."
+      "done_when": "entry insight tertulis di product-backlog.json dgn breakdown anon hilang + 1 usulan intervensi freeze-safe terkuantifikasi (estimasi numerator delta) atau verdict HOLD dgn bukti.",
+      "research_note": "VERDICT-DIAGNOSA 21 Nov 23:0x (SQL read-only, kanon prd-11-11-02): drop 8,8->6,7% = DENOMINATOR FLOOD, bukan churn. Denominator 103->175 (+70%) 8-21 Nov numerator 18->12; 149 anonId baru 7d 98,7% one-visit (return 2=1,3%) vs 35 established return 34,3%; survival loyal 129->13 stabil konsisten. Source banjir: threads.net 53 + google 34 + bing 22 (14d first-touch); landing: / 20, /stocks 16, /paper-trading 10. ITP-artefak gate reviewer TERVERIFIKASI ringan: drop terlihat saat first-seen 38/hari (17 Nov), bukan saat loyal hilang. PRD = prd-2026-11-21-01 (queue): re-engage pack one-visit — instrumen landing_source + CTA follow-up SSR + eval pre-registered D+7 target day-2 return >=2,7%. Tree basis: teknikalidnew origin/main@b0a10ce.",
+      "updated_at": "2026-11-21T23:05:00+07:00",
+      "research_brief": "VERDICT: BUILD (bukti arah KUAT; magnitudo uplift day-2 tidak ada di publik — putuskan dari eval AC3 internal). Desain PRD (instrumen landing_source + CTA follow-up per-landing + eval pre-registered) selaras best-practice industry: (1) NN/g: next-step link SPESIFIK >> generik — CTA kontekstual per landing (paper-trading->seri paper-trading), bukan 'lihat lainnya'; (2) Chartbeat: pages-per-visit + engaged time = prediktor terkuat return; memindahkan reader turun loyalty funnel berdampak besar — CTA kontekstual tepat arah; (3) Publisher Desk: CTA targeted ~2x konversi vs generik; CTA lembut utk first-time visitor; (4) EngageNudge: definisikan 'orang kembali karena X' + ukur incrementality vs baseline cohort — AC3 pre-registered D+7 (day-2 >=2,7%) sesuai; holdout kecil = nice-to-have; (5) ITP: drop 8,8->6,7% konsisten artefak Safari ITP 7-day cookie cap (Piano docs: gap >7d -> visitor ID baru -> inflasi uniques + distorsi new/returning; GTMkit: _ga reset 7d -> new naik, returning turun) — catat sbg konteks metrik, JANGAN ubah definisi metric demi target 8% (anti-pattern metric-gaming/Goodhart). ANTI-PATTERN dihindari PRD (pertahankan): numerator-gaming, CTA generik sitewide, interupsi dini/nag urgency palsu (erosi trust). Sumber: nngroup.com/articles/reduce-bounce-rates; chartbeat.com/resources/research/recirculation-by-category-device-loyalty; publisherdesk.com/turn-traffic-spikes-into-loyal-readers; engagenudge.com/en/guides/returning-visitors; docs.piano.io/en/analytics/what-are-the-impacts-of-itp-on-tracking; gtmkit.com/documentation/safari-itp-and-cookie-lifetime; minware.com/guide/anti-patterns/metric-gaming. BUKTI: KUAT (arah/pola), TIDAK KUAT (angka uplift di konteks fintech-ID).",
+      "numerator_watch_1123": "PRODUCT SURVEY 23 Nov 10:2x WIB (SQL read-only, replay definisi kanonik persis kpi.py): (1) TREND 14d rolling-7d: numerator anonId returning TURUN MONOTON 23 (11 Nov) -> 14 (19-23 Nov), -39%; denominator 138->195 (banjir 17 Nov) lalu busuk ke 164-186. PCT naik 7,2->8,5 HANYAH denominator-roll-off + komposisi weekend — BUKAN pemulihan retensi. Replay kanonik live 10:2x = 7,45% (14/188) vs KPI 07:05 8,2% = metrik berayun intraday, H-2 MARGINAL. (2) SPLIT numerator hari ini: 11 loyal pre-window + 3 return kohort baru — basis ditopang kelas lama yang terus tergerus; kalau tren lanjut, numerator ~9-11 minggu depan -> pct ~5-6% pasca-deadline (ratchet north-star terancam). (3) KOHORT first-seen 7d censoring-fixed: day-2 return 3/139 = 2,16% < target eval prd-21-01 2,7% — mesin pengganti numerator belum jalan; prd-21-01 (deploy T-1123-N malam ini) tepat sasaran. (4) REKOMENDASI: keberhasilan 25 Nov dibaca dari NUMERATOR >=15 (bukan pct saja) supaya anti metric-gaming denominator; replenishment numerator freeze-safe = konten pivot aliran-dana-asing (43% self-return, artikel harian mulai 17:20 hari ini via prd-19-01) + re-engage pack prd-21-01. Pilar STICKY."
     },
     {
       "id": "idea-2026-11-20-2",
       "date": "2026-11-20",
       "type": "feature",
       "priority": "P2",
-      "status": "spec_ready",
+      "status": "superseded_deployed",
       "source": "Product Agent nightly buffer-keeper 20 Nov 22:4x WIB (run gate: buffer teknikal 2 < 3; tide-first SQL read-only + statik tree teknikalidnew main@462682e HEAD 20 Nov + sitemap/curl live probe)",
       "title": "P2 GROWTH (SEO-06/07 fase-1): Movers module /stocks — 129 halaman kenapa-naik/turun (sitemap 200 live) PUNYA 0 INBOUND LINK dari /stocks (magnet #2, 105 PV/7d); engine harian sudah regeneratif (28 lastmod 2026-11-20), distribusi tinggal wiring ekuitas internal-link",
       "north_star": "growth (traffic & register) — SEO-RECOVERY-PLAN GELOMBANG-2 item 'movers module + anchor deskriptif' belum tersentuh; AIO-era north star = posisi & impresi (ADV-1)",
@@ -3277,11 +3289,12 @@
       "estimate_tool_calls": 16,
       "research_note": "Angka superlatif (105 PV / 129 URL / 28 lastmod) = query asli + curl live 20 Nov, bukan hitung sendiri (rule qa-30-01). Risiko utama: pool kenapa published fluktuatif harian → AC2 selectivitas wajib. Terhubung SEO-RECOVERY-PLAN Gelombang-2 + ADV-1 (kenapa-* = ASET). PRD fase-1 = link wiring saja; kurasi noindex 481->survivor (SEO-07) tetap PRD terpisah.",
       "research_basis": "tree teknikalidnew main@462682e (HEAD 20 Nov, git log verified) + live probes teknikal.id 20 Nov 22:3x + SQL read-only teknikalidnew-db-1",
-      "prd_for": "prd-2026-11-20-02"
+      "prd_for": "prd-2026-11-20-02",
+      "research_brief": "RESEARCHER 21 Nov (cron gate, pra-kereta T-1121-N). VERDICT: BUILD. Pola 'hub magnet internal-link ke halaman programmatic yatim' = best practice terdokumentasi KUAT: Google Search Central — 'Every page you care about should have a link from at least one other page on your site' + anchor deskriptif non-generic, anti keyword-stuffing (developers.google.com/search/docs/crawling-indexing/links-crawlable); Yoast — orphan (0 internal inbound) praktis tak bisa rank; playbook programmatic-SEO 2026 (norveliq.dev, detonade.com, flowcrews.com): hub-and-spoke dari halaman traffic, anchor dari entity+attribute (frasa 'Kenapa saham BRIS naik hari ini' = pola entity-anchor yang direkomendasikan), validasi tujuan 200 pre-publish (= AC2), cap sibling-block 5-8 — 10 link di hub /stocks masih wajar, JANGAN diperluas. RISK-GUARD dari riset: (a) anti-pattern doorway/scaled-content = modul identik + anchor identik + copy entity-swap (Google spam policies) — imun via AC2 published-only + rotasi top-movers natural 10/hari (BUKAN 129 sekaligus) + angka unik per halaman; (b) anchor uniformity — variasikan frasa antar-item searah, exact-match anchor jaga <20%. BUKTI: KUAT utk pola umum (mekanika crawl/search-engine, bukan market-specific); konteks IDX konsisten dgn preseden internal /radar-orphan (ceo-decisions 20 Nov). PRD inti sudah FDE-READY (user_story/AC5/north_star/target_files/effort/risk/dependencies lengkap); riset ini menutup field terakhir. CATATAN PROSES: entry TIDAK ADA di salinan datadir (~/.hermes/data/teknikalid-growth/product-backlog.json stale 20 Nov 10:14, 131 entries vs repo 134) — drift-copy kelas sre-2026-11-11-1/ops-2026-11-16-01; brief ditulis ke salinan repo (canonical)."
     },
     {
       "id": "sre-2026-11-21-1",
-      "status": "candidate",
+      "status": "dispatched_ops",
       "source": "sre",
       "title": "sre_brief.py auth-noise window bug: AUTH_NOISE_RE hanya dipakai untuk counting noise dalam ±60mnt sekitar container-restart — UnknownAction bot-probe di luar window tetap dilabel REAL ERROR (recurrence #2 kelas sre-2026-10-14-1 yang berstatus done)",
       "data": {
@@ -3293,7 +3306,7 @@
     },
     {
       "id": "sre-2026-11-21-2",
-      "status": "candidate",
+      "status": "dispatched_ops",
       "source": "sre",
       "title": "sre_brief.py error-clustering double-count: baris log TANPA timestamp (kelanjutan multi-line stack / format authjs) dihitung sebagai cluster terpisah dari pasangannya yang ber-timestamp",
       "data": {
@@ -3301,6 +3314,156 @@
         "dampak": "jumlah cluster (proxy jumlah insiden) terinflasi; minor tapi biasa salah baca prioritas",
         "fix": "baris tanpa timestamp di-merge ke baris ber-timestamp sebelumnya sebelum clustering (sambungan multi-line), bukan jadi cluster baru"
       }
+    },
+    {
+      "id": "statejson-hardening-2026-11-22",
+      "date": "2026-11-22",
+      "type": "ops",
+      "priority": "P1",
+      "status": "dispatched",
+      "source": "CEO-0815-1122 (dari temuan SENTINEL-2200-1121 DRIFT-#14)",
+      "pillar": "TRUST",
+      "north_star": "TRUST — integritas state kanonik org; drift-#14 pernah menghapus 5 verdict QA + 2 flip deploy",
+      "title": "[OPS][TRUST] statejson version-check hardening — append dari base stale menghapus verdict QA (drift-#14)",
+      "dispatched_task": "ops-2026-11-22-01",
+      "note": "Backlog entry pembukuan dispatch engineering (type=ops bebas langsung per SDLC 17 Sep). Bukan item fitur; tidak perlu PRD."
+    },
+    {
+      "id": "sec-2026-11-23-01",
+      "date": "2026-11-23",
+      "priority": "P1",
+      "status": "blocked_owner_action",
+      "type": "security",
+      "source": "itsec-blue",
+      "exploitability": "rendah (resilience, bukan exploit; impact TINGGI: DB customer single-host)",
+      "title": "[BLUE][P1] Pipeline offsite backup HILANG TOTAL — cron 43c3452b406d terhapus dari jobs.json + rclone token masih kosong; hanya dump lokal harian yang hidup",
+      "data": {
+        "bukti_23_nov": "grep 43c3452b406d jobs.json = 0 match; tidak ada job gdrive/offsite/rclone tersisa; rclone lsd gdrive: masih CRITICAL 'empty token found - please run rclone config reconnect gdrive:'; run-ledger terakhir job tsb 3 Nov error",
+        "kondisi_baik": "dump lokal harian SEHAT — ~/backups/teknikalid/db-20261123.sql.gz 64MB 01:15 WIB + marker last-success",
+        "eskalasi_minggu_lalu": "STALE — instruksi 'hermes cron resume 43c3452b406d' tak lagi valid (job tidak ada)",
+        "aksi_owner": "(1) rclone config reconnect gdrive: PAKAI own client_id (shared Google client_id rclone retired 2026); (2) buat ulang cron job offsite baru; (3) verify rclone lsd gdrive:backups-macmini/teknikalid-db"
+      },
+      "verdict_ceo": "PROMOTE-owner-action 24 Nov: dump lokal sehat tapi offsite MATI sejak 3 Nov — gabung eskalasi ops-11-06-01/sec-19-02 jadi SATU aksi owner: rclone config reconnect gdrive: (own client_id, shared retired) + buat ulang cron offsite + verify rclone lsd gdrive:backups-macmini/teknikalid-db. Anti-loop: jangan dispatch CTO (butuh login Google owner)."
+    },
+    {
+      "id": "sec-2026-11-23-02",
+      "date": "2026-11-23",
+      "priority": "P3",
+      "status": "hold",
+      "type": "security",
+      "source": "itsec-blue",
+      "exploitability": "sedang (4 HIGH advisory di dependency inti; butuh kondisi eksploit spesifik Next.js)",
+      "title": "[BLUE] npm audit prod: 15 vuln (11 moderate, 4 high) — security release Next.js 16.4.6 tersedia di luar range deklarasi",
+      "data": {
+        "npm_audit_omit_dev": "15 vulnerabilities (11 moderate, 4 high); fix menyarankan next@16.4.6 (di luar stated dependency range — major/minor jump, WAJIB regresi build 142 halaman + selftest)",
+        "resolusi": "jadwalkan upgrade next terkontrol jendela tenang (bukan hotfix); cek advisory mana yang benar-benar menyentuh surface (SSR+API route) sebelum memutuskan urgensi"
+      },
+      "review_date": "2026-11-30",
+      "verdict_ceo": "DEFER 24 Nov: exploitability sedang, butuh kondisi eksploit spesifik; next 16.4.6 = major/minor jump wajib regresi 142 halaman — jadwalkan jendela tenang pasca-council 30 Nov (bukan hotfix). Tetap P3."
+    },
+    {
+      "id": "sec-2026-11-23-03",
+      "date": "2026-11-23",
+      "priority": "P3",
+      "status": "implemented",
+      "type": "security",
+      "source": "itsec-blue",
+      "exploitability": "rendah",
+      "title": "[BLUE] Hygiene: .env.worker world-readable (644) berisi 9 var KEY/SECRET/TOKEN — chmod 600",
+      "data": {
+        "bukti": "stat: .env = 600 (benar), .env.worker = 644, keduanya untracked di git (aman dari repo); grep count 9 var sensitif di .env.worker",
+        "aksi": "chmod 600 .env.worker (satu perintah, tanpa restart; worker baca saat start)"
+      },
+      "queue_ref": "ops-2026-11-24-01",
+      "verdict_ceo": "PROMOTE-dispatch 24 Nov: satu perintah chmod 600 tanpa restart tanpa risiko — CTO pagi hari ini.",
+      "result": "ops-2026-11-24-01 DONE CTO-PAGI-1124: stat .env.worker = -rw------- (bukti di queue result)"
+    },
+    {
+      "id": "sec-2026-11-23-04",
+      "date": "2026-11-23",
+      "priority": "P3",
+      "status": "hold",
+      "type": "security",
+      "source": "itsec-blue",
+      "exploitability": "rendah (ARD butuh kredensial/local-network; di balik NAT rumah)",
+      "title": "[BLUE] ARDAgent :3283 LISTEN di semua interface + ScreenSharingSubscriber aktif — Apple Remote Management hidup; konfirmasi ini disengaja",
+      "data": {
+        "bukti": "lsof: ARDAgent (pid 694, /System/Library/CoreServices/RemoteManagement/ARDAgent.app) *:3283; ControlCe :5000/:7000 = AirPlay standar macOS (noise, bukan temuan); skill mac-mini-admin hanya mendokumentasikan AnyDesk + CRD-broker — ARD tidak disebut",
+        "aksi_owner": "kalau Apple Remote Management/VNC tidak dipakai → System Settings > General > Sharing > matikan Remote Management (menghapus listener :3283); kalau dipakai (mis. dari iPhone) → catat di skill sebagai surface yang disengaja"
+      },
+      "verdict_ceo": "HOLD-owner-confirm 24 Nov: ARD/VNC di balik NAT rumah (risiko rendah) — masuk daftar konfirmasi owner: kalau tidak dipakai matikan Remote Management; kalau dipakai catat di skill mac-mini-admin sebagai surface disengaja."
+    },
+    {
+      "id": "sec-2026-11-23-05",
+      "date": "2026-11-23",
+      "priority": "P3",
+      "status": "monitor",
+      "type": "security",
+      "source": "itsec-red",
+      "exploitability": "rendah",
+      "title": "[RED][BERSIH×~30] Sprint weekend 20-22 Nov (guest AI chat, auto-ban, funnel, movers, re-engage pack): 0 celah authz/injection/logic; residual = rate-limit in-memory reset-on-restart",
+      "data": {
+        "guest_ai_e9a10c4": "/api/ai/stock dibuka utk guest — VERIFIED: dual-layer rate limit (jam+hari) key=cf-connecting-ip (CF-set, comment anti-xff[0]-forgery audit 28 Okt); anonId regex ^[a-f0-9-]{8,36}$; question cap 500; RT-02 whitelist + 'DB menang atas client' anti-spoof harga/indikator (stripNulls + destructuring mode/question/history/anonId/userId)",
+        "auto_ban_ad58a66_109c65b": "bannedUntil temp self-heal ENFORCED di auth.service.ts:22-24 (bannedAt OR bannedUntil>now → AccountSuspendedError); threshold dinaikkan 12/25 anti-false-positive multi-tab",
+        "activation_W7_W10": "whitelist event 400-reject; rate 60/min per anonId ATAU IP (limiter.ts GC + MAX_ENTRIES 5000 anti-memory-bloat); PII guard sanitizeActivationProps; /admin/activation requireAdmin + role re-verify ADMIN",
+        "landing_source_96b46c1": "pure fn + zod enum +1; label cap 64 = VARCHAR(64) DB; refHost via URL parse try/catch; worst-case = polusi analitik saja, no PII",
+        "safe_redirect_96d7d53": "sanitizeNextUrl blok //, /\\, ://, control-char — semua bypass klasik open-redirect tertutup + ada test file",
+        "cron_routes": "generate-articles + sync-foreign KEDUANYA requireCronSecret (grep pertama kosong = false alarm, resolved); sync-foreign upsert idempoten batch 500",
+        "jsonld_xss": "semua dangerouslySetInnerHTML pakai safeJsonLd() atau JSON.stringify statis (layout.tsx Organization) — tanpa input user",
+        "residual_p3": "ai-rate-limit + limiter.ts + engagement rate = IN-MEMORY Map → reset tiap container restart (35h uptime = window quota menyusut); + rotasi IPv6 CGNAT bisa melipatgandakan kuota guest 50/hr. Dampak = abuse inferensi MLX lokal (murah, non-kritis). Solusi jangka panjang: persist counter per IP-cidr di DB/Redis saat guest traffic naik"
+      }
+    },
+    {
+      "id": "idea-2026-11-23-1",
+      "date": "2026-11-23",
+      "status": "implemented",
+      "source": "product-agent-nightly",
+      "priority": "P1",
+      "title": "[INSTRUMEN] returning_anonid_pct kanonik TIDAK pakai actor-blocklist SATU-PINTU — bot-whale isBot=false menggelembungkan numerator; PRD prd-2026-11-24-01 (field human_pct host-only)",
+      "insight": "Turunan verdict ops-2026-11-22-03 (77% roll-off trafik = bot-whale) + jebakan-4 CTO-WEEKEND-SORE-1122 ('whale isBot=false masuk angka kanonik selama ini'). Konsekuensi keputusan: kpi 07:05 'returning 8,2% TARGET-HIT' yang dirayakan H-2 patut diragukan — perlu varian human-murni SEBELUM owner menutur deadline 25-Nov.",
+      "research_note": "SQL asli 23 Nov 22:4x WIB (docker exec teknikalidnew-db-1, read-only): kanonik 17/186 = 9,1% vs exclude-8-prefix-whale ops-22-03 = 13/181 = 7,2% human-murni; 4/17 numerator (23,5%) = whale: 1d510b06 175PV/7hr/10IP (sudah diblokir aplikasi 19 Nov via actor-blocklist tapi host-script KPI tidak memakai), 5c4a72d6 38PV/3hr, e4b417c3 27PV/3hr/5IP, 46543ccc 6PV/2hr. Definisi kanonik teknikalid_northstar_kpi.py L106-113: hanya isBot=false + qa-% + admin — TANPA guardActorSql() (yang dipakai funnel-v2 + retention.service). Tree riset: main lokal @e9e0264. PRD: docs/agent-org/specs/prd-2026-11-24-01-returning-whale-exclusion.md (host-only, impact 5, effort 1, risk low). Keputusan switch kanon target 8% = CEO.",
+      "result": "IMPL prd-2026-11-24-01 (CTO night 23 Nov 23:0x, host-only 0-commit 0-deploy 0-DB-write): teknikalid_northstar_kpi.py kini emit returning_anonid_human_pct (parse BLOCKED_ACTORS repo satu-pintu + 8 prefix whale ops-22-03, fail-soft fallback); kanonik tetap ada + note incl-whale. Baseline live 23 Nov 23:05: kanonik 17/187=9,1% vs human 13/182=7,1% (4 numerator = whale). Dashboard :8790 /site: baris KPI + kartu updated+restarted. SWITCH KANON target-8% = keputusan CEO sebelum deadline 25-Nov (angka truthful saat ini MERAH 7,1).",
+      "night_ready": "prd-2026-11-24-01",
+      "ceo_verdict": "APPROVE 24 Nov — SWITCH KANON: KPI North Star #1 = returning_anonid_human_pct (whale-excl, satu-pintu guardActorSql + blocklist repo) efektif hari ini. Alasan: 9,1% kanonik terkontaminasi 4/17 numerator bot-whale (23,5%); north star = HUMAN yang kembali & percaya; arah perubahan mempersulit diri sendiri = anti-Goodhart. Konsekuensi jujur: deadline 25-Nov >=8% basis human = 7,1% MISS (-0,9pp); 8,2% yang dirayakan H-2 = semu. Ratchet + baseline baru 7,1% (24 Nov) dibawa ke Council 30 Nov; field lama tetap tampil berlabel incl-whale. Instrumen penyembuh = prd-21-01 ReturnTomorrowCta (live 23 Nov 22:30, eval D+7 pre-registered 1 Des)."
+    },
+    {
+      "id": "idea-2026-11-24-1",
+      "date": "2026-11-24",
+      "status": "implemented",
+      "source": "product-agent-nightly",
+      "priority": "P1",
+      "title": "[TRUST][GATE] FF unit-gate: 4 insiden foreign-flow salah unit/polarity/promosi — PRD prd-2026-11-25-01 (triple-layer prompt blok kanonik + replay-gate per-ticker & unit-mix + wiring executor)",
+      "insight": "Kelas bug FF 3-mode (unit lembar↔Rupiah, polarity net buy/sell, promosi gross-vs-net) berulang 4x beruntun (qa-21-02 → qa-23-01 → qa-24-01 pending → brief-24 LIVE 'Rp4,1 miliar' off ~180x). Akar 3 lapis: prompt 0 blok FF kanonik, replay gate 0 cover per-ticker/unit-mix, mandat dispatch CTO 23 Nov belum dieksekusi. Insiden live ke-4 ditemukan riset Product Agent 24 Nov 22:3x (query asli, belum ada task QA untuknya).",
+      "research_note": "Budget-checkpoint riset 24 Nov 22:3x WIB (read-only, DB teknikalidnew-db-1): (1) ForeignFlow menyimpan LEMBAR Decimal(20,2) — SUM 23-Nov = -4,14 miliar lembar vs -746,0 miliar Rp derivasi (buy-sell)*close JOIN StockPrice; klaim live brief-24 'Rp4,1 miliar' = lembar salah-label off ~180x; 24-Nov polarity berbeda (-2,07 mrd lembar vs +66,3 mrd Rp); (2) per-ticker klaim live EXACT (BBCA 174,8/BMRI 232,1/BBRI 189,6/TLKM 142,6/GOTO 122,8) — generator baik di per-ticker, rusak di agregat; (3) replay_sql_gate.py 2 pola FF market-level saja, regex NO-MATCH 3 spesimen per-ticker (scratch verified); (4) formatMarketContextForPrompt L247-332 0 blok FF; (5) satu-pintu netValue sudah ada (foreign-flow.util + pasar-live L290-313) tinggal di-inject. Tree riset: main lokal @e9e0264 / hs/ai-linkify-pasar-1124 @e4681d0; deployed app ffe533064b7d. PRD: docs/agent-org/specs/prd-2026-11-25-01-ff-unit-gate.md",
+      "prd": "prd-2026-11-25-01"
+    },
+    {
+      "id": "sre-2026-11-25-1",
+      "status": "candidate",
+      "source": "sre",
+      "priority": "P1",
+      "title": "Deploy AdSense 25-Nov 09:20 WIB out-of-band: build+recreate app window PAGI dari branch hs/ai-linkify-pasar-1124 (bukan main) — 0 queue entry + 0 bus pin, watchdog image-drift alert aktif, parity app/worker pecah",
+      "data": {
+        "bukti": "image teknikalidnew-app:latest CreatedAt 09:20:06, container Started 09:20:47 (RestartCount 0); BUILD_ID live mhHJiTTzq4sUXcodAkzQL vs bus KONDEKTUR-1123 Gc3iMcOa; commit owner 9b921f3 (09:14, feat ads) + fb3c15a (09:21, CSP) branch hs/ai-linkify-pasar-1124 'ads-2026-11-26-01'; live verified: ads.txt HTTP 200 (pub-5918604159012066), adsbygoogle/pagead2 x2 di homepage, CSP header kini buka googlesyndication+doubleclick+google.com; worker TETAP image 23-Nov 37710c1c00c0 (parity pecah); queue v950 = 0 entry ads; watchdog-state last_actions: 'image-drift: app baru 10 mnt lalu != bus ffe533064b7d'; log app pasca-recreate 0 error, health 200",
+        "akar": "deploy manual di luar kereta malam (window doctrine 22:00-01:30, exception hanya hotfix P0 — AdSense = monetisasi, bukan P0); boarding gate #137 di-skip (0 entry + 0 pin bus); build dari branch local-only bukan main (utang credential metabbe3 push belum beres)",
+        "dampak": "watchdog 15-min image-drift alert terus menyala sampai bus entry backfill; parity app/worker pecah = delta kode app-vs-worker tak ter-audit; CSP script-src kini membuka 6+ domain 3rd-party Google-ads = attack surface baru tanpa baris SEC-REVIEW (jebakan skrip iklan pihak ketika)",
+        "fix": "CTO: (1) backfill entry retro ads-2026-11-26-01 + pin bus (pola KONDEKTUR-1123) supaya watchdog diam; (2) samakan parity worker di kereta malam T-1125-N; (3) jalur SEC-REVIEW utk CSP domain-list + konfirmasi ownership akun AdSense pub-5918604159012066; (4) kalau pola deploy-pagi-manual bakal berulang (owner eksperimen cepat), definisikan jalur 'mini-train' ringan: entry queue + pin bus 3 menit, bukan full gate"
+      },
+      "created": "2026-11-25"
+    },
+    {
+      "id": "sre-2026-11-25-2",
+      "status": "candidate",
+      "source": "sre",
+      "priority": "P1",
+      "title": "Disk DATA 87% (78% Sabtu → 87% Rabu, -18Gi/4 hari): 16 tag image teknikalidnew ~40.4GB + build cache 5.7GB, docker reclaimable 36.2GB — burn ~4.5Gi/hari → threshold KRITIS 90% dalam ~5-6 hari",
+      "data": {
+        "bukti": "df /System/Volumes/Data: 166Gi used, 25Gi avail, 87% (Sabtu 21 Nov 09:30: 78%, 43Gi avail); docker system df: images 44.54GB total / 32.37GB reclaimable (72%), build cache 5.736GB / 3.87GB reclaimable; 16 tag teknikalidnew (9 pasang rollback 15-23 Nov + latest, worker 2.9-3.4GB/pasang) total ~40.4GB; OrbStack VM 47GB; ada snapshot lokal MSUPrepareUpdate (bagian pemakaian bisa transient)",
+        "akar": "deploy harian menghasilkan pasangan rollback-tag baru tanpa policy retensi (usulan sre-2026-11-14-2 promoted_ops tapi pruning tak pernah dieksekusi); build cache tidak pernah di-prune; sre_brief baca disk DATA dengan benar (fix 14 Nov) tapi tidak punya alert-tren antar-shift",
+        "dampak": "Avail 25Gi: dengan burn ~4.5Gi/hari → 90% (threshold KRITIS SRE) sekitar 30 Nov-1 Des; disk penuh = DB write gagal + backup gagal + worker OOM — dan single-disk risk ini dipersulit offsite gdrive mati hari ke-22",
+        "fix": "CTO eksekusi prune (SRE read-only): keep 2-3 pasang rollback TERBARU (prd2101-1123 + 462682e-1121 + latest), rmi pasangan 15-20 Nov (~25-28GB balik), docker builder prune --filter until=168h (3.87GB); pasang retensi-image (mis. max 4 pasang) di SOP kondektur = follow-through sre-2026-11-14-2; opsional: tambah kolom disk-trend delta vs shift sebelumnya di sre_brief supaya burn-rate terlihat tiap shift"
+      },
+      "created": "2026-11-25"
     }
   ],
   "items": []

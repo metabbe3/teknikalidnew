@@ -48,7 +48,7 @@ import {
 } from "@/components/stock/guest-quota";
 import { StockLogo } from "@/components/stock/stock-logo";
 import { StockPortfolioCta } from "@/components/stock/stock-portfolio-cta";
-import { Breadcrumbs } from "@/components/layout/breadcrumbs";
+import { Breadcrumbs, buildCrumbs } from "@/components/layout/breadcrumbs";
 import { IndicatorTooltip } from "@/components/ui/indicator-tooltip";
 import { technicalAnalysisService, computeSignalScore } from "@/domains/stock/technical-analysis.service";
 import { stockRepository } from "@/domains/stock/stock.repository";
@@ -56,7 +56,7 @@ import { compareService } from "@/domains/stock/compare.service";
 import { calculatePivotPoints } from "@/lib/indicators";
 import { summarizeVerdict, toSnapshot } from "@/lib/verdict-prose";
 import { subDays } from "date-fns";
-import { SITE_URL, isCryptoTicker } from "@/lib/constants";
+import { SITE_URL, IDX40_TICKERS, isCryptoTicker } from "@/lib/constants";
 import { sectorToBahasa, getSectorSlug } from "@/lib/sectors";
 import { ShareButtons } from "@/components/ui/share-buttons";
 import { articleRepository } from "@/domains/article/article.repository";
@@ -68,6 +68,7 @@ import { prisma } from "@/lib/prisma";
 import { buildForeignRows } from "@/domains/stock/foreign-flow.util";
 import { portfolioService } from "@/domains/portfolio/portfolio.service";
 import DailyAnalysisSection from "@/components/stock/daily-analysis-section";
+import { DailyAnalysisBlock } from "@/components/stock/daily-analysis-block";
 import { LoginGate } from "@/components/auth/login-gate";
 import { GuestStockTracker } from "@/components/ui/guest-stock-tracker";
 import { GuestOverlimitBanner } from "@/components/ui/guest-overlimit-banner";
@@ -75,10 +76,8 @@ import { guestHasQuota } from "@/lib/guest-pass";
 import { auth } from "@/lib/auth";
 import { BouncerHook } from "@/components/stock/bouncer-hook";
 import { StrongerPeersStrip } from "@/components/stock/stronger-peers-strip";
-import { StockAiPromptChips } from "@/components/stock/stock-ai-prompt-chips";
-import { UhuStockTrigger } from "@/components/uhu/uhu-provider";
 import { WatchTelegramButton } from "@/components/telegram/watch-button";
-import { AlertTriangle, Banknote, MessageCircle, Newspaper, Star } from "lucide-react";
+import { AlertTriangle, Banknote, Newspaper, Star } from "lucide-react";
 
 // ponytail: page is per-request SSR (auth-gated data varies by session — can't be SSG).
 export const dynamic = "force-dynamic";
@@ -154,6 +153,7 @@ export async function generateMetadata({
       `sinyal ${name}`,
     ],
     alternates: { canonical: canonicalPath },
+    ...(stock.stock.isActive === false ? { robots: { index: false, follow: true } } : {}),
     openGraph: {
       title,
       description: description,
@@ -856,32 +856,17 @@ export default async function StockDetailPage({
                       message="Daftar gratis untuk membuka rencana trading, target profit, dan batas cut loss."
                     />
                   )}
-                  {/* Target B: Card Tanya AI disederhanakan jadi 1 baris kecil di bawah trading plan */}
-                  <div>
-                    <UhuStockTrigger
-                      ticker={ticker}
-                      data-engagement="agent_deeplink_compact"
-                      className="w-full flex items-center justify-between rounded-lg border border-border/80 bg-bg-card/70 px-3 py-2 text-xs font-medium text-text-secondary hover:text-accent hover:border-accent/40 transition-colors"
-                    >
-                      <span className="flex items-center gap-1.5 truncate">
-                        <span>🤖 Tanya AI soal {stripJk(ticker)} · gratis 3x →</span>
-                      </span>
-                    </UhuStockTrigger>
-                    {/* Panduan cepat: 3 tombol prompt chips di dalam collapse <details> default tertutup */}
-                    <details className="group mt-1.5 text-xs text-text-tertiary">
-                      <summary className="cursor-pointer text-[11px] font-medium text-text-tertiary hover:text-text-secondary list-none flex items-center gap-1 px-1 py-0.5 [&::-webkit-details-marker]:hidden">
-                        <span>💡 Panduan cepat tanya AI</span>
-                        <span className="transition-transform duration-200 group-open:rotate-180" aria-hidden="true">▾</span>
-                      </summary>
-                      <div className="mt-1">
-                        <StockAiPromptChips
-                          ticker={ticker}
-                          rsi14={indicators?.rsi14 ?? null}
-                          signalScore={indicators?.signalScore ?? null}
-                        />
-                      </div>
-                    </details>
-                  </div>
+                  {/* Contextual Akademi bridge right beneath Trading Plan */}
+                  <EduCard
+                    rsi14={indicators?.rsi14 ?? null}
+                    macdSignal={
+                      indicators?.macdLine != null && indicators?.macdSignal != null
+                        ? indicators.macdLine >= indicators.macdSignal
+                          ? "bullish"
+                          : "bearish"
+                        : null
+                    }
+                  />
                 </div>
               )}
 
@@ -931,6 +916,7 @@ export default async function StockDetailPage({
                           </div>
                         </div>
                       </div>
+                      <DailyAnalysisBlock ticker={ticker} />
                       <GuestSignalBreakdownGate breakdown={signalBreakdown} ticker={stripJk(ticker)} isAuthed={isAuthed} />
                       {/* ret-qw7: arah skor 5 sesi — reason-to-check-back-later */}
                       {(() => {
@@ -1206,16 +1192,7 @@ export default async function StockDetailPage({
       <div className="max-w-7xl mx-auto px-4 py-4 space-y-5">
         <Breadcrumbs
           currentUrl={`/stocks/${ticker}`}
-          items={[
-            { label: "Beranda", href: "/" },
-            { label: "Saham", href: "/stocks" },
-            ...(stock.sector && getSectorSlug(stock.sector)
-              ? [{ label: sectorToBahasa(stock.sector), href: `/sektor/${getSectorSlug(stock.sector)}` }]
-              : stock.sector
-                ? [{ label: sectorToBahasa(stock.sector), href: "/stocks" }]
-                : []),
-            { label: stripJk(ticker) },
-          ]}
+          items={buildCrumbs(`/stocks/${ticker}`, stripJk(ticker))}
         />
         {/* Tracker harus jalan utk SEMUA anon (guest pass v2.1): beacon-nya yang
             men-claim quota server-side. Banner overlimit hanya saat gate aktif. */}
@@ -1337,19 +1314,6 @@ export default async function StockDetailPage({
           </section>
         )}
 
-        {/* Tanya analisa via Agent (funnel agent-first) — guest-visible, no-login */}
-        <section className="bg-bg-card rounded-xl border border-border p-5 space-y-2" aria-label={`Tanya analisa apa pun soal ${stripJk(ticker)}`}>
-          <h2 className="font-serif text-base font-semibold text-text-primary">Tanya analisa apa pun soal {stripJk(ticker)}</h2>
-          <p className="text-sm text-text-secondary">Skor sinyal, level support/resistance, dan jawaban instan lainnya — 3x gratis.</p>
-          <UhuStockTrigger
-            ticker={ticker}
-            data-engagement="tg_tanya_agent_card"
-            className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-white hover:opacity-90"
-          >
-            <MessageCircle className="h-4 w-4" aria-hidden="true" /> Tanya AI Gratis
-          </UhuStockTrigger>
-        </section>
-
         {/* Pantau via Telegram (retention-2026-10-28) — guest-visible, no-login, bahasa awam, tap target 44px */}
         <section className="bg-bg-card rounded-xl border border-border p-5 space-y-2" aria-label="Pantau via Telegram">
           <h2 className="font-serif text-base font-semibold text-text-primary">Pantau {ticker.replace(/\.JK$/, "")} tiap hari</h2>
@@ -1421,17 +1385,18 @@ export default async function StockDetailPage({
             </Link>
           );
         })()}
-        {/* seo-2026-10-29-p0 (audit #1): internal link ke artikel kenapa-naik —
-            575 halaman artikel dapat backlink kontekstual dari stock page (sebelumnya 0) */}
-        <p className="text-xs text-text-tertiary">
-          Butuh konteks pergerakan?{" "}
-          <Link
-            href={`/saham/${stripJk(ticker).toLowerCase()}/kenapa-naik-hari-ini`}
-            className="text-accent hover:underline"
-          >
-            Kenapa saham {stripJk(ticker)} naik/turun hari ini →
-          </Link>
-        </p>
+        {/* Only link indexed IDX40 movement pages matching actual session direction */}
+        {(IDX40_TICKERS as readonly string[]).includes(stock.ticker) && changePercent !== null && changePercent !== 0 && (
+          <p className="text-xs text-text-tertiary">
+            Butuh konteks pergerakan?{" "}
+            <Link
+              href={`/saham/${stripJk(ticker).toLowerCase()}/${changePercent < 0 ? "kenapa-turun-hari-ini" : "kenapa-naik-hari-ini"}`}
+              className="text-accent hover:underline"
+            >
+              Kenapa saham {stripJk(ticker)} {changePercent < 0 ? "turun" : "naik"} hari ini →
+            </Link>
+          </p>
+        )}
         {fullAccess && close !== null ? (
             <DailyAnalysisSection
               ticker={ticker}
@@ -1526,17 +1491,6 @@ export default async function StockDetailPage({
               changePercent={changePercent}
               signalLabel={indicators?.signalLabel ?? null}
               signalScore={indicators?.signalScore ?? null}
-            />
-            {/* Owner 24 Okt: funnel belajar — EduCard kontekstual (RSI/MACD → akademi) */}
-            <EduCard
-              rsi14={indicators?.rsi14 ?? null}
-              macdSignal={
-                indicators?.macdLine != null && indicators?.macdSignal != null
-                  ? indicators.macdLine >= indicators.macdSignal
-                    ? "bullish"
-                    : "bearish"
-                  : null
-              }
             />
             {/* Key Stats + Fundamentals pindah ke kiri (owner 21 Okt): rail kanan
                 terlalu panjang (4 card stacked 1.809px) sementara kolom kiri

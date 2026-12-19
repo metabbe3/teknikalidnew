@@ -99,7 +99,12 @@ function collectTickers(o: unknown, out: Set<string>): void {
   }
   if (typeof o === "string") {
     const s = o.replace(/\.JK$/i, "").trim();
-    if (/^[A-Z]{4}$/.test(s)) out.add(s);
+    if (/^[A-Z]{4}$/.test(s)) {
+      // Lapis-9 (loop 24 Nov): IHSG = indeks, bukan emiten — /stocks/IHSG.JK tidak ada.
+      // Masuk via allowlist pasar-context (field ihsg) → jangan pernah di-linkify.
+      if (s.toUpperCase() === "IHSG") return;
+      out.add(s);
+    }
   }
 }
 
@@ -244,7 +249,7 @@ function fmtRp(v: number): string {
 const SR_WORD_RE = /\b(support|resistance)\b/gi;
 const IDN_NUM_RE = /(?:Rp\s?)?(\d{1,3}(?:\.\d{3})+|\d{3,7})(?:,\d{1,3})?/g;
 const SMA_REL_RE =
-  /\b(di\s+(?:atas|bawah))\s+(SMA(?:20|50|200))\s*(?:\((?:Rp\s?)?([\d.,]+)\)|(?:Rp\s?)?([\d.,]+))/gi;
+  /\b(di\s+(?:atas|bawah))\s+(SMA(?:200|50|20))(?:-nya)?\b\s*(?:\((?:Rp\s?)?([\d.,]+)\)|(?:Rp\s?)?([\d.,]+))?/gi;
 
 /** Batas kalimat: titik di antara dua digit = pemisah ribuan/desimal, BUKAN akhir kalimat. */
 function sentenceSpan(text: string, idx: number): [number, number] {
@@ -331,17 +336,34 @@ function fixSmaRelations(text: string, stocks: KeyLevelDatum[]): string {
     const rel = m[1].toLowerCase();
     const smaName = m[2];
     const val = parseIdn(m[3] ?? m[4] ?? "");
-    if (val === null || val <= 0) continue;
-    // ground ke saham yang SMA-nya cocok dgn angka disebut (aman utk jawaban compare 2 saham)
-    const d = stocks.find((s) => {
-      const sv = Number((s as Record<string, unknown>)[smaField(smaName)]);
-      return Number.isFinite(sv) && sv > 0 && Math.abs(sv - val) <= val * 0.005;
-    });
+    // Loop 23 Nov (juri eval #4): bentuk TANPA nilai ("di atas SMA20-nya") — ground per
+    // kalimat via ticker yang disebut di klausa itu; tanpa ticker eksplisit → hanya
+    // bila cuma 1 kandidat saham (anti salah-patch di jawaban compare).
+    let d: KeyLevelDatum | undefined;
+    if (val !== null && val > 0) {
+      d = stocks.find((s) => {
+        const sv = Number((s as Record<string, unknown>)[smaField(smaName)]);
+        return Number.isFinite(sv) && sv > 0 && Math.abs(sv - val) <= val * 0.005;
+      });
+    } else {
+      // nearest-ticker-wins: ticker yang disebut paling dekat SEBELUM klaim = pemilik klausa
+      const sStart = sentenceSpan(text, m.index)[0];
+      const before = text.slice(sStart, m.index).toUpperCase();
+      let best: { d: KeyLevelDatum; pos: number } | null = null;
+      for (const s of stocks) {
+        if (!s.ticker) continue;
+        const pos = before.lastIndexOf(String(s.ticker).replace(/\.JK/i, "").toUpperCase());
+        if (pos >= 0 && (!best || pos > best.pos)) best = { d: s, pos };
+      }
+      d = best ? best.d : stocks.length === 1 ? stocks[0] : undefined;
+    }
     if (!d) continue;
     const close = Number(d.close);
     if (!Number.isFinite(close) || close <= 0) continue;
-    if (Math.abs(close - val) <= val * 0.005) continue; // sekitar sama → biarkan
-    const closeAbove = close > val;
+    const sv = Number((d as Record<string, unknown>)[smaField(smaName)]);
+    if (!Number.isFinite(sv) || sv <= 0) continue;
+    if (val !== null && Math.abs(close - val) <= val * 0.005) continue; // sekitar sama → biarkan
+    const closeAbove = close > sv;
     if (rel.includes("bawah") && closeAbove) fixes.push({ s: m.index, e: m.index + m[1].length, rep: "di atas" });
     else if (rel.includes("atas") && !closeAbove) fixes.push({ s: m.index, e: m.index + m[1].length, rep: "di bawah" });
   }

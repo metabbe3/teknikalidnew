@@ -125,6 +125,7 @@ src/app/not-found.tsx
 src/app/robots.ts
 src/app/sitemap.ts
 src/components/engagement-instrument.tsx
+src/components/return-tomorrow-cta.tsx
 src/config/env.ts
 src/hooks/use-articles.ts
 src/hooks/use-block.ts
@@ -157,6 +158,8 @@ src/hooks/use-stock-room.ts
 src/hooks/use-thesis.ts
 src/hooks/use-watchlist.ts
 src/lib/access-limit.ts
+src/lib/activation-events.selftest.ts
+src/lib/activation-events.ts
 src/lib/activity-log.ts
 src/lib/actor-blocklist.ts
 src/lib/admin-content-performance.service.ts
@@ -188,6 +191,8 @@ src/lib/datetime-wib.ts
 src/lib/domain-error.ts
 src/lib/event-bus.ts
 src/lib/events-init.ts
+src/lib/faq-jsonld.selftest.ts
+src/lib/faq-jsonld.ts
 src/lib/format-number.ts
 src/lib/funnel-labels.ts
 src/lib/generate-avatar.ts
@@ -198,6 +203,7 @@ src/lib/guest-pass-limit.ts
 src/lib/guest-pass.ts
 src/lib/guest-quota.ts
 src/lib/guest-storage.ts
+src/lib/guest-suggestions.ts
 src/lib/hsc-stocks.ts
 src/lib/idx-api.ts
 src/lib/idx-indices.ts
@@ -210,6 +216,7 @@ src/lib/indodax.ts
 src/lib/ip-asn.ts
 src/lib/ip-blocklist.ts
 src/lib/kenapa-meta.ts
+src/lib/landing-source.ts
 src/lib/mailer.ts
 src/lib/market-engine.ts
 src/lib/market-hours.client.ts
@@ -229,6 +236,8 @@ src/lib/remark-callouts.ts
 src/lib/retention-email.service.ts
 src/lib/retention.service.ts
 src/lib/safe-json-ld.ts
+src/lib/safe-redirect.test.ts
+src/lib/safe-redirect.ts
 src/lib/sectors.ts
 src/lib/serialize.ts
 src/lib/short-links.ts
@@ -257,6 +266,7 @@ tests/compare-slug.test.ts
 tests/format-number.test.ts
 tests/funnel-gate-tracking.test.ts
 tests/kenapa-meta.test.ts
+tests/landing-source.test.ts
 tests/ohlcv-session-label.test.ts
 tests/register-funnel.test.ts
 tests/shortname-sanitizer.test.ts
@@ -266,7 +276,7 @@ tests/web-retention-w1.test.tsx
 
 === EXPORTS (function/class/const publik) ===
 src/app/(public)/about/page.tsx:8:export const metadata → Metadata = {
-src/app/(public)/agent/page.tsx:11:export const metadata → Metadata = {
+src/app/(public)/agent/page.tsx:12:export const metadata → Metadata = {
 src/app/(public)/akademi/[slug]/page.tsx:18:export async function generateMetadata({
 src/app/(public)/akademi/akademi-grid.tsx:53:export function AkademiGrid({
 src/app/(public)/akademi/glosarium/[term]/page.tsx:11:export const revalidate = 86400;
@@ -292,6 +302,17 @@ src/app/(public)/disclaimer/page.tsx:10:export const revalidate = 86400;
 src/app/(public)/disclaimer/page.tsx:4:export const metadata → Metadata = {
 src/app/(public)/harga-saham-hari-ini/page.tsx:15:export const revalidate = 30; // 12 Okt → failed-bake 5mnt bikin 'tidak ada data' pasca-deploy; 30s self-heal
 src/app/(public)/harga-saham-hari-ini/page.tsx:19:export async function generateMetadata() → Promise<Metadata> {
+src/app/(public)/harga/page.tsx:12:export const metadata → Metadata = {
+src/app/(public)/harga/pricing-data.ts:15:export const PAYMENT_NOTE =
+src/app/(public)/harga/pricing-data.ts:18:export const PRICING_DISCLAIMER =
+src/app/(public)/harga/pricing-data.ts:1:export interface PricingCard {
+src/app/(public)/harga/pricing-data.ts:21:export interface HargaFaqItem {
+src/app/(public)/harga/pricing-data.ts:26:export const HARGA_FAQS → HargaFaqItem[] = [
+src/app/(public)/harga/pricing-data.ts:49:export function getHargaFaqs() → HargaFaqItem[] {
+src/app/(public)/harga/pricing-data.ts:53:export function getPricingDisclaimer() → string {
+src/app/(public)/harga/pricing-data.ts:57:export interface TierPriceSummary {
+src/app/(public)/harga/pricing-data.ts:69:export function getTierPrice(tier → string): TierPriceSummary | undefined {
+src/app/(public)/harga/pricing-data.ts:90:export function buildPricingCards() → PricingCard[] {
 src/app/(public)/indeks/[slug]/page.tsx:15:export const dynamic = "force-dynamic";
 src/app/(public)/indeks/[slug]/page.tsx:16:export const revalidate = 3600;
 src/app/(public)/indeks/[slug]/page.tsx:18:export async function generateMetadata({
@@ -308,9 +329,10 @@ src/app/(public)/laporan-pasar/page.tsx:8:export const revalidate = 3600;
 src/app/(public)/market-structure/page.tsx:14:export const dynamic = "force-dynamic";
 src/app/(public)/market-structure/page.tsx:16:export const metadata → Metadata = {
 src/app/(public)/metodologi/page.tsx:15:export const metadata → Metadata = {
-src/app/(public)/page.tsx:38:export const metadata → Metadata = {
-src/app/(public)/page.tsx:46:export const dynamic = "force-dynamic";
+src/app/(public)/page.tsx:40:export const metadata → Metadata = {
+src/app/(public)/page.tsx:48:export const dynamic = "force-dynamic";
 src/app/(public)/paper-trading/layout.tsx:3:export const metadata → Metadata = {
+src/app/(public)/paper-trading/page.tsx:5:export const metadata → Metadata = {
 src/app/(public)/pasar/page.tsx:35:export const dynamic = "force-dynamic";
 src/app/(public)/pasar/page.tsx:37:export const metadata → Metadata = {
 src/app/(public)/pasar/radar-section.tsx:31:export function RadarSection() {
@@ -380,10 +402,10 @@ src/app/(public)/sektor/[slug]/page.tsx:27:export function generateStaticParams(
 src/app/(public)/sektor/[slug]/page.tsx:31:export async function generateMetadata({
 src/app/(public)/stocks/[ticker]/indikator/page.tsx:14:export const revalidate = 3600; // ISR — past rows immutable, latest day refreshes hourly
 src/app/(public)/stocks/[ticker]/indikator/page.tsx:89:export async function generateMetadata({
-src/app/(public)/stocks/[ticker]/page.tsx:104:export async function generateMetadata({
-src/app/(public)/stocks/[ticker]/page.tsx:84:export const dynamic = "force-dynamic";
-src/app/(public)/stocks/page.tsx:24:export const dynamic = "force-dynamic";
-src/app/(public)/stocks/page.tsx:52:export const metadata → Metadata = {
+src/app/(public)/stocks/[ticker]/page.tsx:105:export async function generateMetadata({
+src/app/(public)/stocks/[ticker]/page.tsx:85:export const dynamic = "force-dynamic";
+src/app/(public)/stocks/page.tsx:26:export const dynamic = "force-dynamic";
+src/app/(public)/stocks/page.tsx:57:export const metadata → Metadata = {
 src/app/(public)/swing/page.tsx:12:export const dynamic = "force-dynamic";
 src/app/(public)/swing/page.tsx:14:export const metadata → Metadata = {
 src/app/(public)/terms/page.tsx:10:export const revalidate = 86400;
@@ -392,8 +414,8 @@ src/app/(public)/track-record/page.tsx:11:export const dynamic = "force-dynamic"
 src/app/(public)/track-record/page.tsx:14:export function generateMetadata() → Metadata {
 src/app/(public)/trading-plan/page.tsx:16:export const revalidate = 60;
 src/app/(public)/trading-plan/page.tsx:18:export const metadata → Metadata = {
-src/app/(public)/watchlist/page.tsx:11:export const metadata → Metadata = {
-src/app/(public)/watchlist/page.tsx:19:export const revalidate = 60;
+src/app/(public)/watchlist/page.tsx:12:export const metadata → Metadata = {
+src/app/(public)/watchlist/page.tsx:20:export const revalidate = 60;
 src/app/admin/_components/agentbot-tab.tsx:60:export function AgentBotTab() {
 src/app/admin/_components/analytics-tab.tsx:175:export function AnalyticsTab() {
 src/app/admin/_components/auth-tab.tsx:33:export function AuthTab() {
@@ -411,6 +433,8 @@ src/app/admin/_components/tab-config.ts:26:export const VISIBLE_TABS = TABS.filt
 src/app/admin/_components/tab-config.ts:3:export const TABS = [
 src/app/admin/_components/user-management-tab.tsx:88:export function UserManagementTab() {
 src/app/admin/_components/users-tab.tsx:36:export function UsersTab() {
+src/app/admin/activation/page.tsx:18:export const dynamic = "force-dynamic";
+src/app/admin/activation/page.tsx:20:export const metadata → Metadata = {
 src/app/admin/announcements/announcements-view.tsx:19:export function AnnouncementsView() {
 src/app/admin/announcements/page.tsx:5:export const metadata → Metadata = { title: "Broadcast — Admin" };
 src/app/admin/reports/page.tsx:7:export const revalidate = 60;
@@ -425,6 +449,8 @@ src/app/admin/retention/page.tsx:8:export const metadata = { title → "Retentio
 src/app/admin/shares/page.tsx:4:export const metadata → Metadata = { title: "Share Tracking — Admin" };
 src/app/admin/shares/shares-view.tsx:45:export function SharesView() {
 src/app/api/achievements/route.ts:6:export async function GET(request → NextRequest) {
+src/app/api/admin/activation-funnel/route.ts:15:export async function GET() {
+src/app/api/admin/activation-funnel/route.ts:6:export const dynamic = "force-dynamic";
 src/app/api/admin/agent-bot/action/route.ts:47:export async function POST(request → NextRequest) {
 src/app/api/admin/agent-bot/route.ts:11:export async function GET() {
 src/app/api/admin/agent-bot/user/[chatId]/route.ts:8:export async function GET(
@@ -525,8 +551,8 @@ src/app/api/ai/eval/route.ts:83:export async function POST(req → Request) {
 src/app/api/ai/eval/route.ts:9:export const dynamic = "force-dynamic";
 src/app/api/ai/screener/route.ts:188:export async function POST(req → NextRequest) {
 src/app/api/ai/stock/context.ts:16:export async function buildStockAiContext(ticker → string): Promise<Record<string, unknown>> {
-src/app/api/ai/stock/route.ts:124:export interface StockAiContext {
-src/app/api/ai/stock/route.ts:151:export async function POST(req → NextRequest) {
+src/app/api/ai/stock/route.ts:123:export async function POST(req → NextRequest) {
+src/app/api/ai/stock/route.ts:96:export interface StockAiContext {
 src/app/api/articles/route.ts:6:export const dynamic = "force-dynamic";
 src/app/api/articles/route.ts:8:export async function GET(request → NextRequest) {
 src/app/api/auth/register/route.ts:14:export async function POST(request → NextRequest) {
@@ -649,19 +675,3 @@ src/app/api/screener/route.ts:54:export const dynamic = "force-dynamic";
 src/app/api/screener/route.ts:6:export const revalidate = 300;
 src/app/api/screener/route.ts:8:export async function GET(request → NextRequest) {
 src/app/api/screener/saved/[id]/route.ts:20:export async function PUT(
-src/app/api/screener/saved/[id]/route.ts:43:export async function DELETE(
-src/app/api/screener/saved/[id]/route.ts:6:export async function GET(
-src/app/api/screener/saved/route.ts:16:export async function POST(request → NextRequest) {
-src/app/api/screener/saved/route.ts:6:export async function GET() {
-src/app/api/stock-follow/route.ts:19:export async function GET(request → Request) {
-src/app/api/stock-follow/route.ts:6:export async function POST(request → Request) {
-src/app/api/stocks/[ticker]/comments/route.ts:27:export async function POST(
-src/app/api/stocks/[ticker]/comments/route.ts:7:export async function GET(
-src/app/api/stocks/[ticker]/feedback/route.ts:11:export async function POST(
-src/app/api/stocks/[ticker]/history/route.ts:10:export const dynamic = "force-dynamic";
-src/app/api/stocks/[ticker]/history/route.ts:16:export async function GET(
-src/app/api/stocks/[ticker]/indicators/route.ts:15:export async function GET(
-src/app/api/stocks/[ticker]/indicators/route.ts:9:export const dynamic = "force-dynamic";
-src/app/api/stocks/[ticker]/route.ts:5:export const revalidate = 60;
-src/app/api/stocks/[ticker]/route.ts:7:export async function GET(
-src/app/api/stocks/[ticker]/sentiment/route.ts:5:export const revalidate = 300;

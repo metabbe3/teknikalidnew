@@ -74,5 +74,8 @@ cto-queue.json.bak*
 deploy.log
 docs/agent-org/*.bak-*
 
+# Heimdall tool state
+.heimdall/
+
 # verify tool: local database + screenshots (never committed)
 .verify/

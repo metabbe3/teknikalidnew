@@ -3,6 +3,8 @@ import { safeJsonLd } from "@/lib/safe-json-ld";
 import { PageHero } from "@/components/layout/page-hero";
 import Link from "next/link";
 import { SITE_URL } from "@/lib/constants";
+import { AdsenseScript } from "@/components/ads/adsense-script";
+import { BrokerFeeCalculator } from "@/components/broker/broker-fee-calculator";
 
 export const metadata: Metadata = {
   title: "Perbandingan Broker Saham Terbaik 2026 — Fee Termurah & Aplikasi Terbaik",
@@ -175,6 +177,7 @@ export default function BrokerComparisonPage() {
 
   return (
     <>
+      <AdsenseScript />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }} />
 
       <PageHero
@@ -183,6 +186,7 @@ export default function BrokerComparisonPage() {
         description="Bandingkan fee, minimum deposit, dan fitur semua broker saham Indonesia untuk trading IDX."
       />
       <div className="mx-auto max-w-5xl px-4 py-8">
+        <BrokerFeeCalculator />
 
         {/* Comparison Table */}
         <div className="mt-6 overflow-x-auto">
@@ -273,9 +277,14 @@ export default function BrokerComparisonPage() {
         <div className="mt-8 rounded-lg bg-blue-600 p-6 text-center text-white">
           <h3 className="text-xl font-bold">Sudah punya broker?</h3>
           <p className="mt-1 text-blue-100">Analisa saham gratis di TeknikalID sebelum beli. Chart, RSI, MACD, screener untuk 956+ saham IDX.</p>
-          <Link href="/screener" className="mt-3 inline-block rounded-lg bg-white px-6 py-2 font-semibold text-blue-600 hover:bg-blue-50">
-            Mulai Analisa Sekarang →
-          </Link>
+          <div className="mt-3 flex flex-wrap justify-center gap-3">
+            <Link href="/stocks?view=screener" className="inline-block rounded-lg bg-white px-6 py-2 font-semibold text-blue-600 hover:bg-blue-50">
+              Mulai Analisa Sekarang →
+            </Link>
+            <Link href="/akademi/panduan-lengkap-cara-beli-saham-pertama-kali-untuk-pemula-2025" className="inline-block rounded-lg border border-white/40 px-6 py-2 font-semibold text-white hover:bg-white/10">
+              Panduan Beli Saham Pemula
+            </Link>
+          </div>
         </div>
       </div>
     </>
