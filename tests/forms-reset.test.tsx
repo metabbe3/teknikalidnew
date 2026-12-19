@@ -1,10 +1,10 @@
 // @vitest-environment happy-dom
-// T-002 lint slice 3 — characterisation of the three forms that reset themselves when they open, and of the
-// AskAiFab thinking animation, written BEFORE the resetting setState left the effects
-// (react-hooks/set-state-in-effect).
+// T-002 lint slice 3 — characterisation of the three forms that reset themselves when they open,
+// written BEFORE the resetting setState left the effects (react-hooks/set-state-in-effect).
+// (The AskAiFab block left with its component when main removed the AI features, PR #6.)
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import React from "react";
-import { render, screen, fireEvent, cleanup, act } from "@testing-library/react";
+import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 
 const mut = vi.hoisted(() => ({ add: vi.fn(), update: vi.fn(), invalidate: vi.fn(), toast: vi.fn(), sonner: vi.fn() }));
 vi.mock("@tanstack/react-query", () => ({
@@ -17,9 +17,6 @@ vi.mock("../src/hooks/use-portfolio", () => ({
   useUpdateHolding: () => ({ mutateAsync: mut.update, isPending: false }),
 }));
 vi.mock("../src/components/paper-trading/toast", () => ({ useToast: () => ({ toast: mut.toast }) }));
-vi.mock("../src/components/ai/ai-markdown", () => ({
-  AiMarkdown: ({ text }: { text: string }) => <div data-md>{text}</div>,
-}));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: () => {} }), usePathname: () => "/" }));
 const session = vi.hoisted(() => ({
   status: "unauthenticated" as string,
@@ -32,7 +29,6 @@ vi.mock("next-auth/react", () => ({
 import { ArticleEditModal } from "../src/components/admin/article-edit-modal";
 import { AddHoldingForm } from "../src/components/portfolio/add-holding-form";
 import { EditHoldingForm } from "../src/components/portfolio/edit-holding-form";
-import { AskAiFab } from "../src/components/ai/ask-ai-fab";
 import { IDX_STOCKS } from "../src/lib/constants";
 import type { HoldingItem } from "../src/hooks/use-portfolio";
 
@@ -150,43 +146,5 @@ describe("EditHoldingForm", () => {
     rerender(<EditHoldingForm holding={holding("TLKM.JK", 3800)} open onClose={() => {}} />);
     expect(screen.getByDisplayValue("3800")).toBeTruthy();
     expect(screen.getByDisplayValue("TLKM.JK catatan")).toBeTruthy();
-  });
-});
-
-describe("AskAiFab thinking animation", () => {
-  let resolveAsk: (v: unknown) => void;
-  const phases = ["Membaca data pasar…", "Cek pergerakan asing…", "Hitung indikator teknikal…", "Nyusun jawaban…"];
-
-  beforeEach(() => {
-    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
-    session.status = "authenticated";
-    session.data = { user: { id: "u1" } };
-    vi.stubGlobal("fetch", () => new Promise((r) => (resolveAsk = r)));
-  });
-
-  it("cycles through the four phases every 1.4 s while thinking and restarts on the next question", async () => {
-    render(<AskAiFab />);
-    fireEvent.click(screen.getByRole("button", { name: "Tanya AI apa saja" }));
-
-    fireEvent.change(screen.getByPlaceholderText("Tanya apa saja… mis. BBCA kenapa turun?"), { target: { value: "BBCA kenapa turun?" } });
-    fireEvent.click(screen.getByRole("button", { name: "Kirim pertanyaan" }));
-    expect(screen.getByText(phases[0])).toBeTruthy();
-    act(() => {
-      vi.advanceTimersByTime(1400);
-    });
-    expect(screen.getByText(phases[1])).toBeTruthy();
-    act(() => {
-      vi.advanceTimersByTime(2800);
-    });
-    expect(screen.getByText(phases[3])).toBeTruthy();
-    await act(async () => {
-      resolveAsk({ ok: true, json: () => Promise.resolve({ ok: true, text: "Jawaban" }) });
-    });
-    expect(screen.queryByText(phases[3])).toBeNull();
-
-    // second question: the animation starts over from the first phase
-    fireEvent.change(screen.getByPlaceholderText("Tanya apa saja… mis. BBCA kenapa turun?"), { target: { value: "Bagaimana TLKM?" } });
-    fireEvent.click(screen.getByRole("button", { name: "Kirim pertanyaan" }));
-    expect(screen.getByText(phases[0])).toBeTruthy();
   });
 });
