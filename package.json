@@ -10,7 +10,7 @@
     "backfill": "tsx --tsconfig tsconfig.json scripts/backfill-historical.ts",
     "update-prices": "tsx --tsconfig tsconfig.json scripts/update-prices.ts",
     "calc-indicators": "tsx --tsconfig tsconfig.json scripts/recalculate-indicators.ts",
-    "test": "vitest run",
+    "test": "vitest run && tsx --test tests/verify/*.test.ts",
     "test:watch": "vitest",
     "coverage": "vitest run --coverage",
     "coverage:report": "node scripts/coverage-by-area.mjs",

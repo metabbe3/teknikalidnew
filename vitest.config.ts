@@ -1,4 +1,4 @@
-import { defineConfig } from "vitest/config";
+import { configDefaults, defineConfig } from "vitest/config";
 import path from "node:path";
 import { COVERAGE_EXCLUDE, COVERAGE_INCLUDE } from "./scripts/lib/scope.mjs";
 
@@ -14,6 +14,8 @@ export default defineConfig({
   },
   test: {
     include: ["tests/**/*.test.{ts,tsx}", "src/**/*.test.{ts,tsx}"],
+    // tests/verify are node:test suites (the verify CLI); npm test runs them with tsx --test, vitest does not collect them
+    exclude: [...configDefaults.exclude, "tests/verify/**"],
     environment: "node",
     testTimeout: 30_000,
     coverage: {
