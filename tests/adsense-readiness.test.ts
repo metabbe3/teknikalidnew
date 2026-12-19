@@ -1,4 +1,4 @@
-import { test } from "node:test";
+import { test } from "vitest"; // was node:test on main; T-034 runs the unit suites with vitest
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -42,21 +42,17 @@ test("homepage surfaces Akademi guides and uses findLatestFeaturedMarketBrief", 
   assert.ok(home.includes("/akademi/${guide.slug}"), "homepage missing Akademi article cards");
 });
 
-test("berita/[slug] and akademi/tanya/[slug] do not emit machine-generated system/AI bylines", () => {
+// akademi/tanya/[slug] left with the web AI features (2d1eaac2): the route's byline and noindex
+// assertions went with it; the sitemap side is T-022.
+test("berita/[slug] does not emit a machine-generated system byline", () => {
   const beritaSlug = read("src/app/(public)/berita/[slug]/page.tsx");
-  const faqSlug = read("src/app/(public)/akademi/tanya/[slug]/page.tsx");
   assert.ok(!beritaSlug.includes("Diproduksi oleh sistem TeknikalID"));
   assert.ok(beritaSlug.includes("Tim Editorial TeknikalID"));
-  assert.ok(!faqSlug.includes("Dijawab oleh AI"));
-  assert.ok(faqSlug.includes("Tim Editorial TeknikalID"));
 });
 
-test("thin FAQ (<1500 chars), thin glossary stubs, and /compare are noindexed", () => {
-  const faqSlug = read("src/app/(public)/akademi/tanya/[slug]/page.tsx");
+test("thin glossary stubs and /compare are noindexed", () => {
   const glosSlug = read("src/app/(public)/akademi/glosarium/[term]/page.tsx");
   const comparePage = read("src/app/(public)/compare/page.tsx");
-  assert.ok(faqSlug.includes("answerLen < 1500"));
-  assert.ok(faqSlug.includes("index: false"));
   assert.ok(glosSlug.includes("passesDepthGate(entry)"));
   assert.ok(glosSlug.includes("index: false"));
   assert.ok(comparePage.includes("index: false"));

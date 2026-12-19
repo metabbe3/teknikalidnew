@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import { useHydrated } from "@/hooks/use-hydrated";
 import { formatPercentPlain } from "@/lib/utils";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -56,14 +57,12 @@ export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [toolsOpen, setToolsOpen] = useState(false);
   const [mobileToolsOpen, setMobileToolsOpen] = useState(false);
-  const [isScreener, setIsScreener] = useState(false);
+  const mounted = useHydrated();
   const pathname = usePathname();
+  // ?view=screener is read from the URL at render time, once on the client (was state set in an effect on pathname change)
+  const isScreener = mounted && window.location.search.includes("view=screener");
   const { data: session } = useSession();
   const { data: ihsg } = useIhsg();
-
-  useEffect(() => {
-    setIsScreener(typeof window !== "undefined" && window.location.search.includes("view=screener"));
-  }, [pathname]);
 
   return (
     <header className="glass-header sticky top-0 z-50">

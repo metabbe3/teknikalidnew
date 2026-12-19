@@ -110,7 +110,7 @@ describe("TickerTape", () => {
 describe("GuestWatchlistView", () => {
   it("empty list: the empty state, no fetch", () => {
     render(<GuestWatchlistView />);
-    expect(document.body.textContent).toContain("Belum ada saham");
+    expect(document.body.textContent).toContain("Belum ada pantauan"); // main 0b5e53e8 copy
     expect(calls).toEqual([]);
   });
 

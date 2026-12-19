@@ -13,7 +13,7 @@
  * tanpa JS), lalu useEffect append tgAnonSuffix(). Suffix 15 char + base
  * ≤48 = ≤63 char — dalam limit Telegram 64.
  */
-import { useEffect, useState } from "react";
+import { useHydrated } from "@/hooks/use-hydrated";
 import { tgAnonSuffix } from "@/lib/tg-deeplink";
 
 interface StockAiChipProps {
@@ -25,6 +25,23 @@ interface StockAiChipProps {
   ariaLabel?: string;
 }
 
+/**
+ * baseHref with the anon suffix appended to the start= payload. baseHref unchanged when
+ * there is no usable id or no start= marker.
+ */
+export function withAnonSuffix(baseHref: string): string {
+  const suffix = tgAnonSuffix();
+  if (!suffix) return baseHref;
+  // baseHref: https://t.me/TeknikalidAgentBot?start=<payload (encoded)>
+  const marker = "start=";
+  const idx = baseHref.indexOf(marker);
+  if (idx === -1) return baseHref;
+  const head = baseHref.slice(0, idx + marker.length);
+  const encoded = baseHref.slice(idx + marker.length);
+  const payload = decodeURIComponent(encoded) + suffix;
+  return head + encodeURIComponent(payload);
+}
+
 export function StockAiChip({
   baseHref,
   children,
@@ -33,20 +50,9 @@ export function StockAiChip({
   className,
   ariaLabel,
 }: StockAiChipProps) {
-  const [href, setHref] = useState(baseHref);
-
-  useEffect(() => {
-    const suffix = tgAnonSuffix();
-    if (!suffix) return;
-    // baseHref: https://t.me/TeknikalidAgentBot?start=<payload (encoded)>
-    const marker = "start=";
-    const idx = baseHref.indexOf(marker);
-    if (idx === -1) return;
-    const head = baseHref.slice(0, idx + marker.length);
-    const encoded = baseHref.slice(idx + marker.length);
-    const payload = decodeURIComponent(encoded) + suffix;
-    setHref(head + encodeURIComponent(payload));
-  }, [baseHref]);
+  // suffix only once on the client: localStorage is empty on the server and during hydration
+  const mounted = useHydrated();
+  const href = mounted ? withAnonSuffix(baseHref) : baseHref;
 
   return (
     <a

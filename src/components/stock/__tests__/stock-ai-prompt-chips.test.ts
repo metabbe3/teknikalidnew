@@ -1,5 +1,6 @@
 import { test } from "vitest";
 import assert from "node:assert/strict";
+import type { ReactElement, ReactNode } from "react";
 import { StockAiPromptChips } from "../stock-ai-prompt-chips";
 
 test("StockAiPromptChips: renders 3 base chips when RSI is normal and score is <= 0.6", () => {
@@ -15,8 +16,9 @@ test("StockAiPromptChips: renders 3 base chips when RSI is normal and score is <
   assert.equal(chips.length, 3, "Harus tepat 3 chips jika tidak ada kondisi adaptif terpenuhi");
 
   // Helper untuk membaca engagement & deeplink pada StockAiChip props
-  const getEngagement = (chip: any) => chip.props.engagement ?? chip.props["data-engagement"];
-  const getHref = (chip: any) => chip.props.baseHref ?? chip.props.href;
+  type ChipProps = { engagement?: string; "data-engagement"?: string; baseHref?: string; href?: string; children?: ReactNode };
+  const getEngagement = (chip: ReactElement<ChipProps>) => chip.props.engagement ?? chip.props["data-engagement"];
+  const getHref = (chip: ReactElement<ChipProps>) => chip.props.baseHref ?? chip.props.href;
 
   // Chip 1: entry
   assert.equal(getEngagement(chips[0]), "chip_aiPromptEntry");

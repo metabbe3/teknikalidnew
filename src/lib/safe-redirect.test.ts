@@ -1,4 +1,4 @@
-import { describe, it } from "node:test";
+import { describe, it } from "vitest"; // was node:test on main; T-034 runs the unit suites with vitest
 import assert from "node:assert/strict";
 import { sanitizeNextUrl } from "./safe-redirect";
 

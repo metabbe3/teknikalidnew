@@ -8,12 +8,8 @@ import { renderToString } from "react-dom/server";
 import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 
 const session = vi.hoisted(() => ({ status: "unauthenticated" as string }));
-const uhu = vi.hoisted(() => ({ openUhu: vi.fn() }));
 vi.mock("next-auth/react", () => ({
   useSession: () => ({ data: null, status: session.status, update: async () => null }),
-}));
-vi.mock("../src/components/uhu/uhu-provider", () => ({
-  useUhu: () => ({ openUhu: uhu.openUhu, setInput: () => {} }),
 }));
 
 import BouncerHook from "../src/components/stock/bouncer-hook";
@@ -25,7 +21,6 @@ const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 beforeEach(() => {
   session.status = "unauthenticated";
   localStorage.clear();
-  uhu.openUhu.mockReset();
   // the scroll handler is throttled through requestAnimationFrame: run it synchronously
   vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) => {
     cb(0);
@@ -44,14 +39,15 @@ describe("BouncerHook", () => {
     expect(renderToString(<BouncerHook ticker="BBCA.JK" />)).toBe("");
   });
 
-  it("guest: shows the strip with the question and the alert link for the ticker", () => {
+  it("guest: shows the strip with the question, the score and the alert link for the ticker; no AI button", () => {
     render(<BouncerHook ticker="BBCA.JK" signalScore={72.5} signalLabel="Akumulasi" />);
     const strip = screen.getByRole("complementary", { name: "Aksi cepat harga saham BBCA" });
     expect(strip.textContent).toContain("Mau analisa BBCA?");
     expect(strip.textContent).toContain("72,5");
     expect(screen.getByText("Pasang alert harga").getAttribute("href")).toBe(tgDeepLink(["BBCA.JK"]));
-    fireEvent.click(screen.getByRole("button", { name: /Tanya AI/ }));
-    expect(uhu.openUhu).toHaveBeenCalledWith("BBCA.JK");
+    // main removed the web AI features (PR #6): the strip keeps only the dismiss button
+    expect(screen.queryByRole("button", { name: /Tanya AI/ })).toBeNull();
+    expect(screen.getByRole("button", { name: "Tutup strip aksi" })).toBeTruthy();
   });
 
   it("without a score there is no score badge", () => {

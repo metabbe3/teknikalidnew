@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { Prisma } from "@/generated/prisma/client";
 import { stripJk, formatVolume } from "@/lib/utils";
 import { signalLabelId } from "@/lib/signal-label-id";
-import { detectAnomalies } from "./daily-anomaly";
+import { detectAnomalies, type DailyAnomaly } from "./daily-anomaly";
 import { safeJsonLd } from "@/lib/safe-json-ld";
 import {
   buildFaqJsonLd,
@@ -193,10 +193,26 @@ export async function withTimeoutGuard<T>(
   }
 }
 
-export async function DailyAnalysisBlock({
-  ticker,
-  className,
-}: DailyAnalysisBlockProps) {
+export interface DailyAnalysisModel {
+  clean: string;
+  faqJsonLd: FaqPageJsonLd | null;
+  asOf: string;
+  verdictLine: string;
+  topAnomalies: DailyAnomaly[];
+  scoreFormatted: string;
+  labelText: string;
+  scoreColor: string;
+  crossFact: string;
+  volumeFact: string;
+}
+
+/**
+ * Data and facts for the block. null — and one throttled log — when a query fails or times
+ * out, or the data is missing or stale. Kept apart from the JSX so the component has no
+ * try/catch around rendering (react-hooks/error-boundaries): rendering errors were never
+ * caught by it anyway; only the loading errors were, and still are.
+ */
+export async function loadDailyAnalysisModel(ticker: string): Promise<DailyAnalysisModel | null> {
   try {
     const clean = stripJk(ticker).toUpperCase();
     const canonicalTicker = `${clean}.JK`;
@@ -370,97 +386,108 @@ export async function DailyAnalysisBlock({
       asOf,
     });
 
-    return (
-      <section
-        id="analis-hari-ini"
-        className={className ?? "mt-3 pt-3 border-t border-border/60 space-y-2.5"}
-        aria-label={`Analis hari ini ${clean}`}
-      >
-        {faqJsonLd && (
-          <script
-            type="application/ld+json"
-            dangerouslySetInnerHTML={{ __html: safeJsonLd(faqJsonLd) }}
-          />
-        )}
-        <div className="flex items-center justify-between gap-2 flex-wrap">
-          <h3 className="font-serif text-sm font-semibold text-text-primary">
-            Analis Hari Ini · {clean}
-          </h3>
-          {asOf && (
-            <span className="text-[11px] font-medium text-text-tertiary">
-              Data per {asOf}
-            </span>
-          )}
-        </div>
-
-        {/* (a) Verdict 1 baris */}
-        <p className="text-xs sm:text-sm text-text-secondary leading-relaxed">
-          <strong className="font-semibold text-text-primary">Verdict:</strong>{" "}
-          {verdictLine}
-        </p>
-
-        {/* Top-2 anomali hari ini (bullet badge, tidak render jika kosong) */}
-        {topAnomalies.length > 0 && (
-          <div className="flex flex-wrap gap-1.5 pt-0.5" aria-label="Anomali teknikal hari ini">
-            {topAnomalies.map((anomali, idx) => (
-              <div
-                key={idx}
-                className="inline-flex items-center gap-1.5 rounded-full border border-accent/30 bg-accent/5 px-2.5 py-0.5 text-xs text-text-secondary"
-              >
-                <span className="h-1.5 w-1.5 rounded-full bg-accent shrink-0" aria-hidden="true" />
-                <strong className="font-semibold text-text-primary">{anomali.label}:</strong>
-                <span>{anomali.detail}</span>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {/* (b) 3 bullet fakta angka */}
-        <ul className="space-y-1 text-xs text-text-secondary">
-          <li className="flex items-start gap-1.5">
-            <span className="text-accent shrink-0 font-bold">•</span>
-            <span>
-              <strong className="font-semibold text-text-primary">Skor sinyal:</strong>{" "}
-              <span className={scoreColor}>
-                {scoreFormatted} ({labelText})
-              </span>
-              <span className="text-text-tertiary"> pada skala −1 s.d. +1</span>
-            </span>
-          </li>
-          <li className="flex items-start gap-1.5">
-            <span className="text-accent shrink-0 font-bold">•</span>
-            <span>
-              <strong className="font-semibold text-text-primary">Moving Average:</strong>{" "}
-              {crossFact}
-            </span>
-          </li>
-          <li className="flex items-start gap-1.5">
-            <span className="text-accent shrink-0 font-bold">•</span>
-            <span>
-              <strong className="font-semibold text-text-primary">Volume:</strong>{" "}
-              {volumeFact}
-            </span>
-          </li>
-        </ul>
-
-        {/* Link internal sinyal screener */}
-        <div className="pt-0.5">
-          <Link
-            href="/stocks?view=screener"
-            className="inline-flex items-center text-xs font-medium text-accent hover:underline"
-          >
-            Lihat semua sinyal hari ini →
-          </Link>
-        </div>
-
-        {/* (c) Link Tanya AI (Wave-7: instrumented via DailyAnalysisCta) */}
-        <div className="pt-0.5">
-        </div>
-      </section>
-    );
+    return { clean, faqJsonLd, asOf, verdictLine, topAnomalies, scoreFormatted, labelText, scoreColor, crossFact, volumeFact };
   } catch (err) {
     logDailyAnalysisError(err, ticker);
     return null;
   }
+}
+
+export async function DailyAnalysisBlock({
+  ticker,
+  className,
+}: DailyAnalysisBlockProps) {
+  const model = await loadDailyAnalysisModel(ticker);
+  if (!model) return null;
+  const { clean, faqJsonLd, asOf, verdictLine, topAnomalies, scoreFormatted, labelText, scoreColor, crossFact, volumeFact } = model;
+
+  return (
+    <section
+      id="analis-hari-ini"
+      className={className ?? "mt-3 pt-3 border-t border-border/60 space-y-2.5"}
+      aria-label={`Analis hari ini ${clean}`}
+    >
+      {faqJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: safeJsonLd(faqJsonLd) }}
+        />
+      )}
+      <div className="flex items-center justify-between gap-2 flex-wrap">
+        <h3 className="font-serif text-sm font-semibold text-text-primary">
+          Analis Hari Ini · {clean}
+        </h3>
+        {asOf && (
+          <span className="text-[11px] font-medium text-text-tertiary">
+            Data per {asOf}
+          </span>
+        )}
+      </div>
+
+      {/* (a) Verdict 1 baris */}
+      <p className="text-xs sm:text-sm text-text-secondary leading-relaxed">
+        <strong className="font-semibold text-text-primary">Verdict:</strong>{" "}
+        {verdictLine}
+      </p>
+
+      {/* Top-2 anomali hari ini (bullet badge, tidak render jika kosong) */}
+      {topAnomalies.length > 0 && (
+        <div className="flex flex-wrap gap-1.5 pt-0.5" aria-label="Anomali teknikal hari ini">
+          {topAnomalies.map((anomali, idx) => (
+            <div
+              key={idx}
+              className="inline-flex items-center gap-1.5 rounded-full border border-accent/30 bg-accent/5 px-2.5 py-0.5 text-xs text-text-secondary"
+            >
+              <span className="h-1.5 w-1.5 rounded-full bg-accent shrink-0" aria-hidden="true" />
+              <strong className="font-semibold text-text-primary">{anomali.label}:</strong>
+              <span>{anomali.detail}</span>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* (b) 3 bullet fakta angka */}
+      <ul className="space-y-1 text-xs text-text-secondary">
+        <li className="flex items-start gap-1.5">
+          <span className="text-accent shrink-0 font-bold">•</span>
+          <span>
+            <strong className="font-semibold text-text-primary">Skor sinyal:</strong>{" "}
+            <span className={scoreColor}>
+              {scoreFormatted} ({labelText})
+            </span>
+            <span className="text-text-tertiary"> pada skala −1 s.d. +1</span>
+          </span>
+        </li>
+        <li className="flex items-start gap-1.5">
+          <span className="text-accent shrink-0 font-bold">•</span>
+          <span>
+            <strong className="font-semibold text-text-primary">Moving Average:</strong>{" "}
+            {crossFact}
+          </span>
+        </li>
+        <li className="flex items-start gap-1.5">
+          <span className="text-accent shrink-0 font-bold">•</span>
+          <span>
+            <strong className="font-semibold text-text-primary">Volume:</strong>{" "}
+            {volumeFact}
+          </span>
+        </li>
+      </ul>
+
+      {/* Link internal sinyal screener */}
+      <div className="pt-0.5">
+        <Link
+          href="/stocks?view=screener"
+          className="inline-flex items-center text-xs font-medium text-accent hover:underline"
+        >
+          Lihat semua sinyal hari ini →
+        </Link>
+      </div>
+
+      {/* (c) Link Tanya AI (Wave-7: instrumented via DailyAnalysisCta) */}
+      <div className="pt-0.5">
+      </div>
+    </section>
+  );
 }
 export default DailyAnalysisBlock;
