@@ -269,24 +269,7 @@ export async function buildSitemap(): Promise<MetadataRoute.Sitemap> {
     };
   });
 
-  // FAQ pages — seo-dr-2: hanya jawaban kaya (>=1500 char ≈ 250 kata) yang masuk sitemap;
-  // 115 halaman tanya tipis (122-158 kata) ditarik keluar demi crawl budget.
-  const faqPages = await prisma.question.findMany({
-    where: { status: "ANSWERED" },
-    select: { slug: true, updatedAt: true, shortAnswer: true, longAnswer: true },
-  });
-
-  const faqSitemapEntries = faqPages
-    .filter((q) => ((q.longAnswer ?? q.shortAnswer)?.length ?? 0) >= 1500)
-    // seo-2026-11-05 (audit 955): exclude URL yang 301 via next.config redirects —
-    // single source of truth: tambah redirect baru = otomatis keluar dari sitemap.
-    .filter((q) => !redirectPaths.has(`/akademi/tanya/${q.slug}`))
-    .map((q) => ({
-      url: `${baseUrl}/akademi/tanya/${q.slug}`,
-      lastModified: q.updatedAt,
-      changeFrequency: "monthly" as const,
-      priority: 0.7,
-    }));
+  // T-022: /akademi/tanya/[slug] route was removed — gone pages never go into the sitemap.
 
   // Profile pages — removed from sitemap (noindex via robots meta).
   // Keeping low-value UGC pages in the sitemap wastes crawl budget.
@@ -379,7 +362,7 @@ export async function buildSitemap(): Promise<MetadataRoute.Sitemap> {
     ...kenapaPages,
     ...indicatorHistoryPages,
     ...articlePages,
-    ...faqSitemapEntries,indexIndex,
+    indexIndex,
     ...indexPages,
     glossaryIndex,
     // seo-dr-2 verdict tetap utk 45 istilah thin; re-entry selektif prd-2026-11-02-03:
