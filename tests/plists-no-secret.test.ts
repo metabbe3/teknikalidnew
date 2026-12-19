@@ -107,7 +107,7 @@ function cronCommands(): { file: string; cmd: string }[] {
     .map(({ file, text }) => {
       const c = /<string>-c<\/string>\s*<string>(.*?)<\/string>/.exec(text);
       if (c) return { file, cmd: c[1] };
-      const block = /<key>ProgramArguments<\/key>\s*<array>(.*?)<\/array>/s.exec(text)?.[1];
+      const block = /<key>ProgramArguments<\/key>\s*<array>([\s\S]*?)<\/array>/.exec(text)?.[1];
       assert.ok(block, `${file}: no ProgramArguments array`);
       const items = [...block.matchAll(/<string>(.*?)<\/string>/g)].map((m) => m[1]);
       return { file, cmd: items.map((it) => (BARE.test(it) ? it : `'${it.replace("'", "'\"'\"'")}'`)).join(' ').replace(/\/usr\/bin\/curl /, '/usr/bin/curl ') };
@@ -132,7 +132,8 @@ test('every cron plist command fails closed: without cron.env the job exits non-
     // only the curl binary path is substituted (the fake); the env file path is the plist's own, absent on this computer
     const text = cmd.replace('/usr/bin/curl', curl);
     const log = join(dir, 'log');
-    const r = spawnSync('/bin/sh', ['-c', text], { env: { PATH: dir, FAKE_CURL_LOG: log, EXPECT: 'unit-test-token' }, encoding: 'utf8' });
+    // NODE_ENV: the ProcessEnv type (Next's) requires it; nothing in the chain reads it
+    const r = spawnSync('/bin/sh', ['-c', text], { env: { PATH: dir, FAKE_CURL_LOG: log, EXPECT: 'unit-test-token', NODE_ENV: 'test' }, encoding: 'utf8' });
     return { file, status: r.status, sent: existsSync(log) };
   }));
   assert.deepEqual(results.filter((r) => r.status === 0 || r.sent), [], 'a job that ran or sent without cron.env');
@@ -148,7 +149,7 @@ test('every cron plist command sends the header from cron.env when the file hold
       // two substitutions only: the env file path and the curl binary; the chain and the header are the plist's own
       const text = cmd.replace(ENV_FILE, `. ${envFile}`).replace('/usr/bin/curl', curl);
       const log = join(dir, `log-${i}`);
-      const r = spawnSync('/bin/sh', ['-c', text], { env: { PATH: dir, FAKE_CURL_LOG: log, EXPECT: 'unit-test-token' }, encoding: 'utf8' });
+      const r = spawnSync('/bin/sh', ['-c', text], { env: { PATH: dir, FAKE_CURL_LOG: log, EXPECT: 'unit-test-token', NODE_ENV: 'test' }, encoding: 'utf8' });
       return { file, status: r.status, log: existsSync(log) ? readFileSync(log, 'utf8').trim() : 'no request' };
     });
   });
