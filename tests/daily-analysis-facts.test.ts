@@ -15,6 +15,7 @@ import {
   resetDailyAnalysisErrorThrottle,
 } from "../src/components/stock/daily-analysis-block";
 import { formatVolume } from "../src/lib/utils";
+import { safeJsonLd } from "../src/lib/safe-json-ld";
 
 const DAY = 86_400_000;
 const iso = (msAgo: number) => new Date(Date.now() - msAgo);
@@ -171,6 +172,8 @@ describe("loadDailyAnalysisModel facts (daily-analysis-block)", () => {
     const faq = JSON.stringify(m!.faqJsonLd);
     expect(faq).toContain(`Moving Average: ${m!.crossFact}`);
     expect(faq).toContain(`Volume: ${m!.volumeFact}`);
+    // the serialized script is built inside the loader (inside its catch), the JSX only prints it
+    expect(m!.faqJsonLdHtml).toBe(safeJsonLd(m!.faqJsonLd));
   });
 
   it("an indicator 5 days and one minute old is stale: null, nothing logged", async () => {

@@ -196,6 +196,8 @@ export async function withTimeoutGuard<T>(
 export interface DailyAnalysisModel {
   clean: string;
   faqJsonLd: FaqPageJsonLd | null;
+  /** safeJsonLd(faqJsonLd), built inside the loader so the component only prints it. */
+  faqJsonLdHtml: string | null;
   asOf: string;
   verdictLine: string;
   topAnomalies: DailyAnomaly[];
@@ -438,7 +440,9 @@ export async function loadDailyAnalysisModel(ticker: string): Promise<DailyAnaly
       asOf,
     });
 
-    return { clean, faqJsonLd, asOf, verdictLine, topAnomalies, scoreFormatted, labelText, scoreColor, crossFact, volumeFact };
+    const faqJsonLdHtml = faqJsonLd ? safeJsonLd(faqJsonLd) : null;
+
+    return { clean, faqJsonLd, faqJsonLdHtml, asOf, verdictLine, topAnomalies, scoreFormatted, labelText, scoreColor, crossFact, volumeFact };
   } catch (err) {
     logDailyAnalysisError(err, ticker);
     return null;
@@ -451,7 +455,7 @@ export async function DailyAnalysisBlock({
 }: DailyAnalysisBlockProps) {
   const model = await loadDailyAnalysisModel(ticker);
   if (!model) return null;
-  const { clean, faqJsonLd, asOf, verdictLine, topAnomalies, scoreFormatted, labelText, scoreColor, crossFact, volumeFact } = model;
+  const { clean, faqJsonLd, faqJsonLdHtml, asOf, verdictLine, topAnomalies, scoreFormatted, labelText, scoreColor, crossFact, volumeFact } = model;
 
   return (
     <section
@@ -462,7 +466,7 @@ export async function DailyAnalysisBlock({
       {faqJsonLd && (
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: safeJsonLd(faqJsonLd) }}
+          dangerouslySetInnerHTML={{ __html: faqJsonLdHtml ?? "" }}
         />
       )}
       <div className="flex items-center justify-between gap-2 flex-wrap">
