@@ -28,3 +28,23 @@ describe("marketEngine.movers — filtered by the sign of the change before top-
     assert.deepStrictEqual(losers.map((r) => r.ticker), ["F", "E", "D", "C", "B"]);
   });
 });
+
+describe("marketEngine.movers — P6 boundaries", () => {
+  it("exactly n falling stocks gives exactly n losers, worst first", () => {
+    const rows = [row("A", 1), row("B", -1), row("C", -2), row("D", -3), row("E", -4), row("F", -5), row("Z", 0)];
+    assert.deepStrictEqual(marketEngine.movers(rows, 5).losers.map((r) => r.ticker), ["F", "E", "D", "C", "B"]);
+  });
+  it("n minus one falling stocks gives n minus one losers", () => {
+    const rows = [row("B", -1), row("C", -2), row("D", -3), row("E", -4), row("Z", 0)];
+    assert.strictEqual(marketEngine.movers(rows, 5).losers.length, 4);
+  });
+  it("only zero-change rows gives empty gainers and losers", () => {
+    assert.deepStrictEqual(marketEngine.movers([row("Z", 0), row("Y", 0)], 5), { gainers: [], losers: [] });
+  });
+  it("a NaN row is in neither list and does not disturb the others", () => {
+    const rows = [row("N", NaN), row("A", 2), row("B", -2), row("C", -1)];
+    const { gainers, losers } = marketEngine.movers(rows, 5);
+    assert.deepStrictEqual(gainers.map((r) => r.ticker), ["A"]);
+    assert.deepStrictEqual(losers.map((r) => r.ticker), ["B", "C"]);
+  });
+});
