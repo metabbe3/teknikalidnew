@@ -166,7 +166,7 @@ export function PostComposer({ onPostCreated }: PostComposerProps) {
           return;
         } else if (e.key === "Enter" && !e.shiftKey) {
           e.preventDefault();
-          selectMention(mentionUsers[mentionIndex], textareaEl);
+          selectMention(mentionUsers[mentionIndex]);
           return;
         } else if (e.key === "Escape") {
           setMentionOpen(false);
@@ -190,7 +190,7 @@ export function PostComposer({ onPostCreated }: PostComposerProps) {
         setShowSuggestions(false);
       }
     },
-    [showSuggestions, filteredTickers, suggestionIndex, selectTicker, mentionOpen, mentionUsers, mentionIndex, selectMention, textareaEl]
+    [showSuggestions, filteredTickers, suggestionIndex, selectTicker, mentionOpen, mentionUsers, mentionIndex, selectMention]
   );
 
   const selectStockFromSearch = (ticker: string) => {
@@ -316,7 +316,7 @@ export function PostComposer({ onPostCreated }: PostComposerProps) {
                       <button
                         key={user.id}
                         type="button"
-                        onClick={() => selectMention(user, textareaEl)}
+                        onClick={() => selectMention(user)}
                         onMouseEnter={() => setMentionIndex(i)}
                         className={`w-full text-left px-3 py-2 flex items-center gap-2.5 transition-colors ${
                           i === mentionIndex
@@ -348,7 +348,7 @@ export function PostComposer({ onPostCreated }: PostComposerProps) {
                       <button
                         key={user.id}
                         type="button"
-                        onClick={() => selectMention(user, textareaEl)}
+                        onClick={() => selectMention(user)}
                         onMouseEnter={() => setMentionIndex(i)}
                         className={`w-full text-left px-3 py-2 flex items-center gap-2.5 transition-colors ${
                           i === mentionIndex

@@ -22,7 +22,7 @@ test("summarizeComplexity: counts functions strictly above the limit, groups by 
   assert.equal(s.total, 4);
   assert.equal(s.maxCcn, 40);
   assert.equal(s.over.length, 2); // 16 and 40; 15 is not above the limit
-  assert.deepEqual(s.over.map((r) => r.ccn), [40, 16]); // worst first
+  assert.deepEqual(s.over.map((r: { ccn: number; dir: string }) => r.ccn), [40, 16]); // worst first
   assert.deepEqual(s.byDir, { "src/app": 1, "src/lib": 1 });
   assert.equal(s.over[0].dir, "src/app");
   assert.equal(s.over[1].dir, "src/lib");
@@ -31,7 +31,7 @@ test("summarizeComplexity: counts functions strictly above the limit, groups by 
 
 test("summarizeComplexity: domains are grouped by sub-domain, scripts as one area", () => {
   const s = summarizeComplexity(csv, 0); // everything is "over" when the limit is 0
-  const dirs = s.over.map((r) => r.dir);
+  const dirs = s.over.map((r: { ccn: number; dir: string }) => r.dir);
   assert.ok(dirs.includes("src/domains/stock"));
   assert.ok(dirs.includes("scripts"));
 });

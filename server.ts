@@ -23,6 +23,7 @@ async function start() {
     port,
     hostname: process.env.HOSTNAME || "0.0.0.0",
     dev: false,
+    onDevServerCleanup: undefined,
     minimalMode: false,
     quiet: false,
   });

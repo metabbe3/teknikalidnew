@@ -44,7 +44,7 @@ export const authRepository = {
     });
   },
 
-  updateUser(id: string, data: { name?: string; bio?: string; username?: string; image?: string; socialLinks?: Prisma.InputJsonValue | null }) {
+  updateUser(id: string, data: { name?: string; bio?: string; username?: string; image?: string; socialLinks?: Prisma.InputJsonValue | Prisma.NullableJsonNullValueInput }) {
     return prisma.user.update({
       where: { id },
       data,
